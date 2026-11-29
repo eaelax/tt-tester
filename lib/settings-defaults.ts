@@ -1,7 +1,8 @@
+// File: lib/settings-defaults.ts
 export interface AdPlacement {
   id: string;
   name: string;
-  placement: 'modal' | 'header' | 'above_grid' | 'in_grid' | 'footer' | 'sidebar';
+  placement: 'header' | 'above_grid' | 'in_grid' | 'footer' | 'sidebar';
   dimension: 'responsive' | '728x90' | '300x250' | '336x280' | '320x100' | '300x600';
   code: string;
   enabled: boolean;
@@ -18,6 +19,10 @@ export interface SiteSettings {
   announcementText: string;
   announcementLink?: string;
   customHeadCode?: string;
+  adsTxtContent: string;
+  consentModeEnabled: boolean;
+  googleSiteVerification: string;
+  bingSiteVerification: string;
   ads: AdPlacement[];
 }
 
@@ -31,16 +36,11 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   announcementText: 'New: High-speed HD Video and MP3 Audio Downloader without watermarks.',
   announcementLink: '/tiktok-video-downloader',
   customHeadCode: '',
+  adsTxtContent: '',
+  consentModeEnabled: true,
+  googleSiteVerification: '',
+  bingSiteVerification: '',
   ads: [
-    {
-      id: 'ad-modal-1',
-      name: 'Download Modal Sponsored Banner',
-      placement: 'modal',
-      dimension: '300x250',
-      code: '',
-      enabled: false,
-      notes: 'Shown inside the countdown download modal while preparing the video.',
-    },
     {
       id: 'ad-header-1',
       name: 'Header Top Leaderboard',
@@ -48,7 +48,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
       dimension: '728x90',
       code: '',
       enabled: false,
-      notes: 'Displayed on top of pages under navigation.',
+      notes: 'Displayed below navigation on tool and directory pages.',
     },
     {
       id: 'ad-above-grid-1',
@@ -57,7 +57,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
       dimension: 'responsive',
       code: '',
       enabled: false,
-      notes: 'Placed above the TikTok videos grid for high engagement.',
+      notes: 'Placed above the TikTok videos grid when profile results load.',
     },
     {
       id: 'ad-footer-1',
@@ -68,11 +68,19 @@ export const DEFAULT_SETTINGS: SiteSettings = {
       enabled: false,
       notes: 'Placed directly above the main footer columns.',
     },
+    {
+      id: 'ad-sidebar-1',
+      name: 'Sidebar Rectangle Banner',
+      placement: 'sidebar',
+      dimension: '300x250',
+      code: '',
+      enabled: false,
+      notes: 'Optional sidebar slot for desktop layouts.',
+    },
   ],
 };
 
 const VALID_PLACEMENTS = new Set<AdPlacement['placement']>([
-  'modal',
   'header',
   'above_grid',
   'in_grid',
@@ -89,8 +97,62 @@ const VALID_DIMENSIONS = new Set<AdPlacement['dimension']>([
   '300x600',
 ]);
 
+const VERIFICATION_TOKEN_REGEX = /^[a-zA-Z0-9._=-]{4,128}$/;
+
+export function sanitizeVerificationCode(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+
+  let candidate = trimmed;
+  if (trimmed.startsWith('<')) {
+    const contentMatch = trimmed.match(/\bcontent\s*=\s*["']([^"']+)["']/i);
+    candidate = contentMatch?.[1]?.trim() || '';
+  }
+
+  if (!candidate || !VERIFICATION_TOKEN_REGEX.test(candidate)) {
+    return '';
+  }
+
+  return candidate;
+}
+
+export function sanitizeAdsTxtContent(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  const normalized = raw
+    .replace(/\r\n/g, '\n')
+    .replace(/\r/g, '\n')
+    .slice(0, 12000);
+
+  const cleanLines = normalized
+    .split('\n')
+    .slice(0, 200)
+    .map((line) =>
+      line
+        .replace(/[<>]/g, '')
+        .replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, '')
+        .trimEnd()
+    );
+
+  return cleanLines.join('\n').trim();
+}
+
+export function hasActiveAdSlots(settings: SiteSettings): boolean {
+  return (
+    Array.isArray(settings.ads) &&
+    settings.ads.some(
+      (ad) =>
+        Boolean(ad) &&
+        ad.enabled &&
+        typeof ad.code === 'string' &&
+        ad.code.trim().length > 0 &&
+        !ad.code.includes('ad-placeholder')
+    )
+  );
+}
+
 export function sanitizeSiteSettings(input: unknown): SiteSettings {
-  if (!input || typeof input !== 'object') {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
     return DEFAULT_SETTINGS;
   }
 
@@ -106,21 +168,28 @@ export function sanitizeSiteSettings(input: unknown): SiteSettings {
 
   const ads: AdPlacement[] = Array.isArray(raw.ads)
     ? raw.ads
-        .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
+        .filter((item): item is Record<string, unknown> => {
+          if (!item || typeof item !== 'object' || Array.isArray(item)) return false;
+          const placement = String(item.placement || '');
+          return placement !== 'modal';
+        })
         .slice(0, 25)
         .map((ad, idx) => {
-          const placementRaw = String(ad.placement || 'modal') as AdPlacement['placement'];
+          const placementRaw = String(ad.placement || 'header') as AdPlacement['placement'];
           const dimensionRaw = String(ad.dimension || 'responsive') as AdPlacement['dimension'];
           const code = typeof ad.code === 'string' ? ad.code.slice(0, 12000) : '';
           const isPlaceholder = code.includes('ad-placeholder');
 
           return {
-            id: typeof ad.id === 'string' && ad.id.trim() ? ad.id.trim().slice(0, 64) : `ad-${idx + 1}`,
+            id:
+              typeof ad.id === 'string' && ad.id.trim()
+                ? ad.id.trim().slice(0, 64)
+                : `ad-${idx + 1}`,
             name:
               typeof ad.name === 'string' && ad.name.trim()
                 ? ad.name.trim().slice(0, 100)
                 : `Ad Slot ${idx + 1}`,
-            placement: VALID_PLACEMENTS.has(placementRaw) ? placementRaw : 'modal',
+            placement: VALID_PLACEMENTS.has(placementRaw) ? placementRaw : 'header',
             dimension: VALID_DIMENSIONS.has(dimensionRaw) ? dimensionRaw : 'responsive',
             code: isPlaceholder ? '' : code,
             enabled: isPlaceholder ? false : Boolean(ad.enabled),
@@ -158,6 +227,76 @@ export function sanitizeSiteSettings(input: unknown): SiteSettings {
         : DEFAULT_SETTINGS.announcementLink,
     customHeadCode:
       typeof raw.customHeadCode === 'string' ? raw.customHeadCode.slice(0, 16000) : '',
+    adsTxtContent: sanitizeAdsTxtContent(raw.adsTxtContent),
+    consentModeEnabled:
+      typeof raw.consentModeEnabled === 'boolean'
+        ? raw.consentModeEnabled
+        : DEFAULT_SETTINGS.consentModeEnabled,
+    googleSiteVerification: sanitizeVerificationCode(raw.googleSiteVerification),
+    bingSiteVerification: sanitizeVerificationCode(raw.bingSiteVerification),
     ads,
+  };
+}
+
+export function validateSiteSettingsInput(input: unknown): {
+  valid: boolean;
+  error?: string;
+  settings?: SiteSettings;
+} {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    return {
+      valid: false,
+      error: 'Settings payload must be a valid JSON object.',
+    };
+  }
+
+  const raw = input as Record<string, unknown>;
+
+  if (raw.ads !== undefined && !Array.isArray(raw.ads)) {
+    return {
+      valid: false,
+      error: 'Ad placements field must be an array.',
+    };
+  }
+
+  if (Array.isArray(raw.ads)) {
+    for (const item of raw.ads) {
+      if (item && typeof item === 'object' && !Array.isArray(item)) {
+        const placement = String((item as Record<string, unknown>).placement || '');
+        if (placement === 'modal') {
+          return {
+            valid: false,
+            error: 'Modal ad placement is disabled for AdSense policy compliance.',
+          };
+        }
+      }
+    }
+  }
+
+  if (
+    typeof raw.googleSiteVerification === 'string' &&
+    raw.googleSiteVerification.trim() &&
+    !sanitizeVerificationCode(raw.googleSiteVerification)
+  ) {
+    return {
+      valid: false,
+      error: 'Invalid Google Site Verification token or meta tag.',
+    };
+  }
+
+  if (
+    typeof raw.bingSiteVerification === 'string' &&
+    raw.bingSiteVerification.trim() &&
+    !sanitizeVerificationCode(raw.bingSiteVerification)
+  ) {
+    return {
+      valid: false,
+      error: 'Invalid Bing Webmaster Verification token or meta tag.',
+    };
+  }
+
+  return {
+    valid: true,
+    settings: sanitizeSiteSettings(raw),
   };
 }

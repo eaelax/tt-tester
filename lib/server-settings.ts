@@ -1,7 +1,9 @@
+// File: lib/server-settings.ts
 import {
   DEFAULT_SETTINGS,
   SiteSettings,
   sanitizeSiteSettings,
+  validateSiteSettingsInput,
 } from './settings-defaults';
 
 const SETTINGS_KEY = 'tpv_site_settings_v1';
@@ -15,6 +17,15 @@ export interface SaveSettingsResult {
   backend: SettingsBackend;
   notice?: string;
 }
+
+export class InvalidSettingsError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'InvalidSettingsError';
+  }
+}
+
+let inMemoryFallbackSettings: SiteSettings | null = null;
 
 function getUpstashConfig(): { url: string; token: string } | null {
   const url = (process.env.UPSTASH_REDIS_REST_URL || '').trim().replace(/\/+$/, '');
@@ -118,13 +129,21 @@ export async function getServerSettings(): Promise<{
     return { settings: DEFAULT_SETTINGS, backend: 'vercel_edge_config' };
   }
 
-  return { settings: DEFAULT_SETTINGS, backend: 'none' };
+  return {
+    settings: inMemoryFallbackSettings ?? DEFAULT_SETTINGS,
+    backend: 'none',
+  };
 }
 
 export async function saveServerSettings(
   candidate: unknown
 ): Promise<SaveSettingsResult> {
-  const sanitized = sanitizeSiteSettings(candidate);
+  const validation = validateSiteSettingsInput(candidate);
+  if (!validation.valid || !validation.settings) {
+    throw new InvalidSettingsError(validation.error || 'Invalid settings payload.');
+  }
+
+  const sanitized = validation.settings;
 
   const upstash = getUpstashConfig();
   if (upstash) {
@@ -153,6 +172,7 @@ export async function saveServerSettings(
   const edge = getEdgeConfigDetails();
   if (edge) {
     if (!edge.vercelApiToken) {
+      inMemoryFallbackSettings = sanitized;
       return {
         settings: sanitized,
         persisted: false,
@@ -199,11 +219,13 @@ export async function saveServerSettings(
     };
   }
 
+  inMemoryFallbackSettings = sanitized;
+
   return {
     settings: sanitized,
     persisted: false,
     backend: 'none',
     notice:
-      'No external storage env vars configured (UPSTASH_REDIS_REST_URL/TOKEN or EDGE_CONFIG + VERCEL_API_TOKEN). Using browser preview fallback and DEFAULT_SETTINGS.',
+      'No external storage env vars configured (UPSTASH_REDIS_REST_URL/TOKEN or EDGE_CONFIG + VERCEL_API_TOKEN). Using temporary runtime memory and DEFAULT_SETTINGS.',
   };
 }

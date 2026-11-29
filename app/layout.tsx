@@ -11,8 +11,50 @@ import {
 } from '@/lib/i18n/types';
 import { getBaseUrl } from '@/lib/seo/sitemap';
 import { getServerSettings } from '@/lib/server-settings';
+import {
+  DEFAULT_SETTINGS,
+  hasActiveAdSlots,
+  sanitizeVerificationCode,
+} from '@/lib/settings-defaults';
 import CustomHeadScripts from '@/components/CustomHeadScripts';
+import ConsentBanner from '@/components/ConsentBanner';
 import './globals.css';
+
+const EEA_UK_CH_COUNTRIES = new Set([
+  'AT',
+  'BE',
+  'BG',
+  'HR',
+  'CY',
+  'CZ',
+  'DK',
+  'EE',
+  'FI',
+  'FR',
+  'DE',
+  'GR',
+  'HU',
+  'IS',
+  'IE',
+  'IT',
+  'LV',
+  'LI',
+  'LT',
+  'LU',
+  'MT',
+  'NL',
+  'NO',
+  'PL',
+  'PT',
+  'RO',
+  'SK',
+  'SI',
+  'ES',
+  'SE',
+  'GB',
+  'UK',
+  'CH',
+]);
 
 export const metadata: Metadata = {
   metadataBase: new URL(getBaseUrl()),
@@ -69,18 +111,46 @@ export default async function RootLayout({
   const { uiDict, pageDict } = getLocaleDictionaries(lang);
   const googleFontsHref = buildGoogleFontsHref(lang);
 
-  let customHeadCode = '';
+  const countryCode = (
+    reqHeaders.get('cf-ipcountry') ||
+    reqHeaders.get('x-vercel-ip-country') ||
+    ''
+  )
+    .trim()
+    .toUpperCase();
+  const isEeaRegion = !countryCode || EEA_UK_CH_COUNTRIES.has(countryCode);
+
+  let settings = DEFAULT_SETTINGS;
   try {
-    const { settings } = await getServerSettings();
-    customHeadCode = settings.customHeadCode || '';
+    const resolved = await getServerSettings();
+    settings = resolved.settings;
   } catch {
-    customHeadCode = '';
+    settings = DEFAULT_SETTINGS;
   }
+
+  const customHeadCode = settings.customHeadCode || '';
+  const googleSiteVerification = sanitizeVerificationCode(
+    settings.googleSiteVerification
+  );
+  const bingSiteVerification = sanitizeVerificationCode(
+    settings.bingSiteVerification
+  );
+  const consentInitialEnabled =
+    Boolean(settings.consentModeEnabled) && hasActiveAdSlots(settings);
 
   return (
     <html lang={langInfo.code} dir={langInfo.dir} suppressHydrationWarning>
       <head>
         <meta name="referrer" content="no-referrer" />
+        {googleSiteVerification ? (
+          <meta
+            name="google-site-verification"
+            content={googleSiteVerification}
+          />
+        ) : null}
+        {bingSiteVerification ? (
+          <meta name="msvalidate.01" content={bingSiteVerification} />
+        ) : null}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
@@ -99,7 +169,7 @@ export default async function RootLayout({
           href="/assets/aistudio/tik-profiles-viewer-logo_c4487561.png"
         />
       </head>
-      <body className="min-h-screen bg-[var(--surface-canvas)] text-[var(--ink-primary)] font-sans antialiased overflow-x-hidden selection:bg-[var(--accent-soft)] selection:text-[var(--accent-primary-text)]">
+      <body className="min-h-screen bg-[var(--surface-canvas)] text-[var(--ink-primary)] font-sans antialiased overflow-x-clip selection:bg-[var(--accent-soft)] selection:text-[var(--accent-primary-text)]">
         <I18nProvider
           initialLang={lang}
           initialUiDict={uiDict}
@@ -107,6 +177,10 @@ export default async function RootLayout({
         >
           <CustomHeadScripts initialCode={customHeadCode} />
           {children}
+          <ConsentBanner
+            initialEnabled={consentInitialEnabled}
+            isEeaRegion={isEeaRegion}
+          />
         </I18nProvider>
       </body>
     </html>

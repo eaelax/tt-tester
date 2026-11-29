@@ -1,6 +1,12 @@
+// File: app/api/settings/route.ts
+import { revalidatePath } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
 import { isRequestAuthenticated } from '@/lib/admin-auth';
-import { getServerSettings, saveServerSettings } from '@/lib/server-settings';
+import {
+  InvalidSettingsError,
+  getServerSettings,
+  saveServerSettings,
+} from '@/lib/server-settings';
 import {
   API_SECURITY_HEADERS,
   checkRateLimit,
@@ -89,11 +95,29 @@ export async function PUT(req: NextRequest) {
 
   try {
     const result = await saveServerSettings(body);
+
+    try {
+      revalidatePath('/ads.txt');
+      revalidatePath('/', 'layout');
+    } catch {
+      // Ignore revalidation errors outside standard request lifecycle
+    }
+
     return NextResponse.json(result, {
       status: 200,
       headers: baseHeaders,
     });
-  } catch {
+  } catch (err: unknown) {
+    if (err instanceof InvalidSettingsError) {
+      return NextResponse.json(
+        { error: err.message },
+        {
+          status: 400,
+          headers: baseHeaders,
+        }
+      );
+    }
+
     return NextResponse.json(
       { error: 'Failed to save global settings.' },
       {

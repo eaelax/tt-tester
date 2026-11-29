@@ -43,9 +43,27 @@ const EN_UI: TranslationMap = {
   'footer.creatorTools': 'Creator Analytics & Tools',
   'footer.exploreHeading': 'Explore & Guides',
   'footer.legalHeading': 'Legal & Protection',
+  'footer.privacyPreferences': 'Privacy Preferences',
   'footer.copyright': 'TikProfilesViewer.com. All rights reserved.',
   'footer.disclaimer':
     'Disclaimer: Tik Profiles Viewer is an independent web utility and is not affiliated with, endorsed by, or associated with TikTok or ByteDance Ltd.',
+
+  'consent.title': 'Cookie & Ad Preferences',
+  'consent.description':
+    'We use basic browser storage for site settings and advertising cookies to support free tools. Choose what you allow.',
+  'consent.essentialOnly': 'Reject Optional',
+  'consent.acceptAll': 'Accept All',
+  'consent.customize': 'Manage Choices',
+  'consent.savePreferences': 'Save Preferences',
+  'consent.necessaryLabel': 'Necessary Storage',
+  'consent.necessaryDesc': 'Required for language selection and core site functions.',
+  'consent.analyticsLabel': 'Analytics Storage',
+  'consent.analyticsDesc': 'Helps measure site speed and fix technical issues.',
+  'consent.adsLabel': 'Advertising & Personalization',
+  'consent.adsDesc': 'Allows ad storage and personalized ads to keep tools free.',
+  'consent.alwaysOn': 'Always On',
+  'consent.privacyPolicy': 'Privacy Policy',
+  'consent.close': 'Close privacy preferences',
 
   'breadcrumb.home': 'Home',
   'breadcrumb.legalCenter': 'Legal Center',
@@ -351,9 +369,27 @@ const AR_UI: TranslationMap = {
   'footer.creatorTools': 'أدوات وإحصائيات المبدعين',
   'footer.exploreHeading': 'استكشف والأدلة',
   'footer.legalHeading': 'الشؤون القانونية والحماية',
+  'footer.privacyPreferences': 'تفضيلات الخصوصية',
   'footer.copyright': 'TikProfilesViewer.com. جميع الحقوق محفوظة.',
   'footer.disclaimer':
     'إخلاء مسؤولية: عارض حسابات تيك توك أداة ويب مستقلة ولا يرتبط أو يحظى برعاية أو موافقة شركة TikTok أو ByteDance Ltd.',
+
+  'consent.title': 'تفضيلات ملفات الارتباط والإعلانات',
+  'consent.description':
+    'نستخدم مساحة تخزين أساسية لحفظ إعداداتك وملفات ارتباط إعلانية لإبقاء الموقع مجانياً. اختر ما تسمح به.',
+  'consent.essentialOnly': 'رفض الاختيارية',
+  'consent.acceptAll': 'قبول الكل',
+  'consent.customize': 'إدارة الخيارات',
+  'consent.savePreferences': 'حفظ التفضيلات',
+  'consent.necessaryLabel': 'التخزين الضروري',
+  'consent.necessaryDesc': 'مطلوب لحفظ اللغة المختارة وتشغيل وظائف الموقع الأساسية.',
+  'consent.analyticsLabel': 'تخزين التحليلات',
+  'consent.analyticsDesc': 'يساعد في قياس سرعة الصفحات وإصلاح الأعطال الفنية.',
+  'consent.adsLabel': 'الإعلانات والتخصيص',
+  'consent.adsDesc': 'يسمح بتخزين الإعلانات وعرض إعلانات مناسبة لدعم مجانية الأدوات.',
+  'consent.alwaysOn': 'مفعل دائماً',
+  'consent.privacyPolicy': 'سياسة الخصوصية',
+  'consent.close': 'إغلاق تفضيلات الخصوصية',
 
   'breadcrumb.home': 'الرئيسية',
   'breadcrumb.legalCenter': 'المركز القانوني',
@@ -653,9 +689,27 @@ const FR_UI: TranslationMap = {
   'footer.creatorTools': 'Analytique & Calculateurs',
   'footer.exploreHeading': 'Explorer & Guides',
   'footer.legalHeading': 'Légal & Protection',
+  'footer.privacyPreferences': 'Préférences de confidentialité',
   'footer.copyright': 'TikProfilesViewer.com. Tous droits réservés.',
   'footer.disclaimer':
     'Avertissement : Tik Profiles Viewer est un outil web indépendant et n’est affilié ni à TikTok ni à ByteDance Ltd.',
+
+  'consent.title': 'Préférences des cookies et annonces',
+  'consent.description':
+    'Nous utilisons le stockage local pour vos réglages et des cookies publicitaires pour garder les outils gratuits. Choisissez vos préférences.',
+  'consent.essentialOnly': 'Refuser l’optionnel',
+  'consent.acceptAll': 'Tout accepter',
+  'consent.customize': 'Gérer les choix',
+  'consent.savePreferences': 'Enregistrer',
+  'consent.necessaryLabel': 'Stockage nécessaire',
+  'consent.necessaryDesc': 'Indispensable pour retenir votre langue et faire fonctionner le site.',
+  'consent.analyticsLabel': 'Mesure d’audience',
+  'consent.analyticsDesc': 'Aide à mesurer la vitesse des pages et corriger les erreurs.',
+  'consent.adsLabel': 'Publicité et personnalisation',
+  'consent.adsDesc': 'Autorise le stockage publicitaire et les annonces adaptées pour financer le site.',
+  'consent.alwaysOn': 'Toujours actif',
+  'consent.privacyPolicy': 'Politique de confidentialité',
+  'consent.close': 'Fermer les préférences',
 
   'breadcrumb.home': 'Accueil',
   'breadcrumb.legalCenter': 'Centre Légal',
@@ -958,9 +1012,27 @@ const ES_UI: TranslationMap = {
   'footer.creatorTools': 'Analítica y Calculadoras',
   'footer.exploreHeading': 'Explorar y Guías',
   'footer.legalHeading': 'Legal y Protección',
+  'footer.privacyPreferences': 'Preferencias de privacidad',
   'footer.copyright': 'TikProfilesViewer.com. Todos los derechos reservados.',
   'footer.disclaimer':
     'Aviso: Tik Profiles Viewer es una utilidad web independiente y no está afiliada ni asociada con TikTok ni ByteDance Ltd.',
+
+  'consent.title': 'Preferencias de cookies y anuncios',
+  'consent.description':
+    'Usamos almacenamiento básico para guardar tus ajustes y cookies publicitarias para mantener las herramientas gratis. Elige qué permites.',
+  'consent.essentialOnly': 'Rechazar opcionales',
+  'consent.acceptAll': 'Aceptar todo',
+  'consent.customize': 'Gestionar opciones',
+  'consent.savePreferences': 'Guardar preferencias',
+  'consent.necessaryLabel': 'Almacenamiento necesario',
+  'consent.necessaryDesc': 'Necesario para recordar tu idioma y las funciones básicas del sitio.',
+  'consent.analyticsLabel': 'Almacenamiento de analítica',
+  'consent.analyticsDesc': 'Ayuda a medir la velocidad y corregir fallos técnicos.',
+  'consent.adsLabel': 'Publicidad y personalización',
+  'consent.adsDesc': 'Permite cookies publicitarias y anuncios adaptados para ofrecer el servicio gratis.',
+  'consent.alwaysOn': 'Siempre activo',
+  'consent.privacyPolicy': 'Política de privacidad',
+  'consent.close': 'Cerrar preferencias',
 
   'breadcrumb.home': 'Inicio',
   'breadcrumb.legalCenter': 'Centro Legal',
@@ -1263,9 +1335,27 @@ const DE_UI: TranslationMap = {
   'footer.creatorTools': 'Analytik & Rechner',
   'footer.exploreHeading': 'Entdecken & Guides',
   'footer.legalHeading': 'Rechtliches & Schutz',
+  'footer.privacyPreferences': 'Datenschutzeinstellungen',
   'footer.copyright': 'TikProfilesViewer.com. Alle Rechte vorbehalten.',
   'footer.disclaimer':
     'Hinweis: Tik Profiles Viewer ist ein unabhängiges Web-Tool und steht in keiner Verbindung zu TikTok oder ByteDance Ltd.',
+
+  'consent.title': 'Cookie- und Anzeigeneinstellungen',
+  'consent.description':
+    'Wir nutzen einfachen Browserspeicher für Einstellungen und Werbe-Cookies, damit unsere Tools kostenlos bleiben. Wähle aus, was du erlaubst.',
+  'consent.essentialOnly': 'Optionale ablehnen',
+  'consent.acceptAll': 'Alle akzeptieren',
+  'consent.customize': 'Auswahl verwalten',
+  'consent.savePreferences': 'Auswahl speichern',
+  'consent.necessaryLabel': 'Notwendiger Speicher',
+  'consent.necessaryDesc': 'Erforderlich für deine Sprachwahl und die Grundfunktionen der Seite.',
+  'consent.analyticsLabel': 'Analysespeicher',
+  'consent.analyticsDesc': 'Hilft beim Messen der Ladegeschwindigkeit und beim Beheben technischer Fehler.',
+  'consent.adsLabel': 'Werbung & Personalisierung',
+  'consent.adsDesc': 'Erlaubt Anzeigenspeicher und passende Werbung zur Finanzierung kostenloser Tools.',
+  'consent.alwaysOn': 'Immer aktiv',
+  'consent.privacyPolicy': 'Datenschutzerklärung',
+  'consent.close': 'Datenschutzeinstellungen schließen',
 
   'breadcrumb.home': 'Startseite',
   'breadcrumb.legalCenter': 'Rechtszentrum',
@@ -1488,11 +1578,9 @@ const DE_UI: TranslationMap = {
   'faq.a4':
     'Ja. Jedes Video hat eine eigene Schaltfläche zum Speichern der Tonspur im MP3-Format.',
   'faq.q5': 'Welche Geräte und Browser werden unterstützt?',
-  'faq.a5':
-    'Alle modernen Browser auf iPhone, iPad, Android, Windows, Mac und Linux.',
+  'faq.a5': 'Alle modernen Browser auf iPhone, iPad, Android, Windows, Mac und Linux.',
   'faq.q6': 'Wie lade ich ein Profilbild in hoher Qualität herunter?',
-  'faq.a6':
-    'Suche nach einem Benutzernamen und klicke im Profilbereich auf Avatar speichern.',
+  'faq.a6': 'Suche nach einem Benutzernamen und klicke im Profilbereich auf Avatar speichern.',
 
   'home.trendingTitle': 'Beliebte TikTok-Creator',
   'home.trendingSubtitle': 'Bekannte öffentliche Creator zum direkten Ansehen.',
@@ -1518,8 +1606,7 @@ const DE_UI: TranslationMap = {
   'schema.faq2A':
     'Ja. Tik Profiles Viewer ist kostenlos und anonym, ganz ohne Login oder TikTok-Konto.',
   'schema.faq3Q': 'Wie speichere ich nur die Musik oder den Ton eines Videos?',
-  'schema.faq3A':
-    'Öffne ein Video im Player und klicke auf Audio laden (MP3).',
+  'schema.faq3A': 'Öffne ein Video im Player und klicke auf Audio laden (MP3).',
   'schema.faq4Q': 'Wie viele Videos kann ich auf einem Profil sehen?',
   'schema.faq4A':
     'Die ersten 30 Videos werden sofort geladen; mit Mehr Videos laden erscheinen jeweils 15 weitere.',
@@ -1567,9 +1654,27 @@ const RU_UI: TranslationMap = {
   'footer.creatorTools': 'Аналитика и калькуляторы',
   'footer.exploreHeading': 'Разделы и гиды',
   'footer.legalHeading': 'Право и защита',
+  'footer.privacyPreferences': 'Настройки приватности',
   'footer.copyright': 'TikProfilesViewer.com. Все права защищены.',
   'footer.disclaimer':
     'Отказ от ответственности: Tik Profiles Viewer является независимым сервисом и не связан с TikTok или ByteDance Ltd.',
+
+  'consent.title': 'Настройки cookie и рекламы',
+  'consent.description':
+    'Мы используем локальное хранилище для настроек сайта и рекламные cookie, чтобы сервис оставался бесплатным. Выберите, что разрешить.',
+  'consent.essentialOnly': 'Отклонить лишнее',
+  'consent.acceptAll': 'Принять все',
+  'consent.customize': 'Настроить выбор',
+  'consent.savePreferences': 'Сохранить выбор',
+  'consent.necessaryLabel': 'Необходимое хранилище',
+  'consent.necessaryDesc': 'Нужно для сохранения языка и основной работы сайта.',
+  'consent.analyticsLabel': 'Хранилище аналитики',
+  'consent.analyticsDesc': 'Помогает измерять скорость страниц и исправлять ошибки.',
+  'consent.adsLabel': 'Реклама и персонализация',
+  'consent.adsDesc': 'Разрешает рекламные cookie и подбор объявлений для поддержки бесплатных инструментов.',
+  'consent.alwaysOn': 'Всегда включено',
+  'consent.privacyPolicy': 'Политика конфиденциальности',
+  'consent.close': 'Закрыть настройки приватности',
 
   'breadcrumb.home': 'Главная',
   'breadcrumb.legalCenter': 'Правовой центр',
@@ -1696,7 +1801,8 @@ const RU_UI: TranslationMap = {
   'steps.instantPlayer': 'Быстрый плеер',
   'steps.videosCount': '30+ видео',
   'steps.s2Title': 'Смотрите видео и статистику',
-  'steps.s2Desc': 'Изучайте подписчиков, лайки и ролики. Нажмите на видео для просмотра прямо в браузере.',
+  'steps.s2Desc':
+    'Изучайте подписчиков, лайки и ролики. Нажмите на видео для просмотра прямо в браузере.',
   'steps.exportMedia': 'Экспорт медиа',
   'steps.mp4Title': 'Видео MP4 1080p',
   'steps.watermarkFree': 'Без водяного знака',
@@ -1706,10 +1812,12 @@ const RU_UI: TranslationMap = {
   'steps.directSave': 'Прямое сохранение',
   'steps.ready': 'Готово',
   'steps.s3Title': 'Скачайте в высоком качестве',
-  'steps.s3Desc': 'Нажмите Скачать HD видео для MP4 без знака или Скачать аудио для сохранения MP3.',
+  'steps.s3Desc':
+    'Нажмите Скачать HD видео для MP4 без знака или Скачать аудио для сохранения MP3.',
 
   'niches.title': 'Категории и форматы TikTok',
-  'niches.subtitle': 'От кулинарии и обзоров техники до комедии, красоты, науки, путешествий и питомцев: открывайте публичные аккаунты по темам.',
+  'niches.subtitle':
+    'От кулинарии и обзоров техники до комедии, красоты, науки, путешествий и питомцев: открывайте публичные аккаунты по темам.',
   'niches.allCategories': 'Все категории',
   'niches.c1': 'Юмор и развлечения',
   'niches.c1Desc': 'Вирусные скетчи, пародии и реакции.',
@@ -1741,7 +1849,8 @@ const RU_UI: TranslationMap = {
   'niches.cta': 'Найти автора в любимой категории',
 
   'tools.title': 'Бесплатные инструменты загрузки и аналитики',
-  'tools.subtitle': 'Выберите бесплатный инструмент для скачивания видео, просмотра профилей, расчетов или удаления знака.',
+  'tools.subtitle':
+    'Выберите бесплатный инструмент для скачивания видео, просмотра профилей, расчетов или удаления знака.',
   'tools.openTool': 'Открыть',
   'tools.t1Title': 'Загрузчик видео HD',
   'tools.t1Desc': 'Сохраняйте оригинальные MP4 1080p без водяных знаков.',
@@ -1800,11 +1909,9 @@ const RU_UI: TranslationMap = {
   'schema.faq1A':
     'Введите ник автора в поиск, выберите видео и нажмите Скачать HD видео. Ролик сохранится без водяного знака.',
   'schema.faq2Q': 'Можно ли смотреть профили TikTok без аккаунта?',
-  'schema.faq2A':
-    'Да. Tik Profiles Viewer работает бесплатно и анонимно без входа в TikTok.',
+  'schema.faq2A': 'Да. Tik Profiles Viewer работает бесплатно и анонимно без входа в TikTok.',
   'schema.faq3Q': 'Как скачать только звук или музыку из видео?',
-  'schema.faq3A':
-    'Откройте любое видео и нажмите кнопку Скачать аудио (MP3).',
+  'schema.faq3A': 'Откройте любое видео и нажмите кнопку Скачать аудио (MP3).',
   'schema.faq4Q': 'Сколько видео можно посмотреть в профиле?',
   'schema.faq4A':
     'Первые 30 видео загружаются сразу, далее кнопка Показать еще видео добавляет по 15 роликов.',
@@ -1852,9 +1959,27 @@ const ZH_UI: TranslationMap = {
   'footer.creatorTools': '创作者分析与工具',
   'footer.exploreHeading': '探索与指南',
   'footer.legalHeading': '法律与保护',
+  'footer.privacyPreferences': '隐私偏好设置',
   'footer.copyright': 'TikProfilesViewer.com. 保留所有权利。',
   'footer.disclaimer':
     '免责声明：Tik Profiles Viewer 是独立网页工具，与 TikTok 或字节跳动没有任何关联或授权关系。',
+
+  'consent.title': 'Cookie 与广告偏好设置',
+  'consent.description':
+    '我们使用基础浏览器存储保存您的站点设置，并使用广告 Cookie 以维持免费工具运行。请选择您允许的项目。',
+  'consent.essentialOnly': '仅保留必要项',
+  'consent.acceptAll': '全部接受',
+  'consent.customize': '管理选项',
+  'consent.savePreferences': '保存设置',
+  'consent.necessaryLabel': '必要存储',
+  'consent.necessaryDesc': '用于记住您选择的语言并维持网站核心功能正常运行。',
+  'consent.analyticsLabel': '统计分析存储',
+  'consent.analyticsDesc': '帮助测量页面加载速度并排查技术故障。',
+  'consent.adsLabel': '广告与个性化',
+  'consent.adsDesc': '允许广告存储和个性化广告，以保障免费工具持续运行。',
+  'consent.alwaysOn': '始终开启',
+  'consent.privacyPolicy': '隐私政策',
+  'consent.close': '关闭隐私偏好设置',
 
   'breadcrumb.home': '首页',
   'breadcrumb.legalCenter': '法律中心',
@@ -1991,7 +2116,8 @@ const ZH_UI: TranslationMap = {
   'steps.s3Desc': '点击下载高清视频保存无水印 MP4，或点击下载音频一键保存 MP3 音乐。',
 
   'niches.title': '按领域探索 TikTok 创作者分类',
-  'niches.subtitle': '涵盖美食教程、科技评测、搞笑短剧、美妆、科普、旅行与萌宠等分类，按主题浏览公开账号并保存高清视频。',
+  'niches.subtitle':
+    '涵盖美食教程、科技评测、搞笑短剧、美妆、科普、旅行与萌宠等分类，按主题浏览公开账号并保存高清视频。',
   'niches.allCategories': '全部分类',
   'niches.c1': '喜剧与娱乐',
   'niches.c1Desc': '热门搞笑短剧、模仿和趣味反应视频。',
@@ -2130,9 +2256,27 @@ const PT_UI: TranslationMap = {
   'footer.creatorTools': 'Analítica e Calculadoras',
   'footer.exploreHeading': 'Explorar e Guias',
   'footer.legalHeading': 'Legal e Proteção',
+  'footer.privacyPreferences': 'Preferências de privacidade',
   'footer.copyright': 'TikProfilesViewer.com. Todos os direitos reservados.',
   'footer.disclaimer':
     'Aviso: O Tik Profiles Viewer é uma ferramenta independente e não é afiliado nem endossado pelo TikTok ou ByteDance Ltd.',
+
+  'consent.title': 'Preferências de cookies e anúncios',
+  'consent.description':
+    'Usamos armazenamento básico do navegador para seus ajustes e cookies de anúncios para manter o site gratuito. Escolha o que permitir.',
+  'consent.essentialOnly': 'Recusar opcionais',
+  'consent.acceptAll': 'Aceitar tudo',
+  'consent.customize': 'Gerenciar opções',
+  'consent.savePreferences': 'Salvar preferências',
+  'consent.necessaryLabel': 'Armazenamento necessário',
+  'consent.necessaryDesc': 'Necessário para salvar o idioma escolhido e manter o site funcionando.',
+  'consent.analyticsLabel': 'Armazenamento de análises',
+  'consent.analyticsDesc': 'Ajuda a medir a velocidade das páginas e corrigir falhas técnicas.',
+  'consent.adsLabel': 'Publicidade e personalização',
+  'consent.adsDesc': 'Permite cookies publicitários e anúncios ajustados para manter as ferramentas grátis.',
+  'consent.alwaysOn': 'Sempre ativo',
+  'consent.privacyPolicy': 'Política de privacidade',
+  'consent.close': 'Fechar preferências de privacidade',
 
   'breadcrumb.home': 'Início',
   'breadcrumb.legalCenter': 'Central Legal',
@@ -2272,7 +2416,8 @@ const PT_UI: TranslationMap = {
   'steps.s3Desc': 'Clique em Baixar Vídeo HD para MP4 sem marca ou Baixar Áudio para salvar MP3.',
 
   'niches.title': 'Explore Nichos e Categorias do TikTok',
-  'niches.subtitle': 'De receitas e tecnologia até comédia, beleza, ciência, viagens e pets, navegue por tópicos e baixe vídeos em HD.',
+  'niches.subtitle':
+    'De receitas e tecnologia até comédia, beleza, ciência, viagens e pets, navegue por tópicos e baixe vídeos em HD.',
   'niches.allCategories': 'Todas categorias',
   'niches.c1': 'Comédia e Entretenimento',
   'niches.c1Desc': 'Esquetes virais, paródias e criadores de humor.',
@@ -2304,7 +2449,8 @@ const PT_UI: TranslationMap = {
   'niches.cta': 'Buscar criador no seu nicho favorito',
 
   'tools.title': 'Ferramentas Gratuitas de Download e Criadores',
-  'tools.subtitle': 'Escolha uma ferramenta para baixar mídia HD, ver perfis, calcular engajamento ou remover marcas.',
+  'tools.subtitle':
+    'Escolha uma ferramenta para baixar mídia HD, ver perfis, calcular engajamento ou remover marcas.',
   'tools.openTool': 'Abrir ferramenta',
   'tools.t1Title': 'Baixador Vídeo HD',
   'tools.t1Desc': 'Salve vídeos MP4 1080p originais sem marca d’água.',
@@ -2363,11 +2509,9 @@ const PT_UI: TranslationMap = {
   'schema.faq1A':
     'Digite o usuário na busca, clique no vídeo desejado e clique em Baixar Vídeo HD para salvar sem marca d’água.',
   'schema.faq2Q': 'Posso ver perfis do TikTok sem ter conta?',
-  'schema.faq2A':
-    'Sim. O Tik Profiles Viewer é grátis e anônimo, sem login ou conta no TikTok.',
+  'schema.faq2A': 'Sim. O Tik Profiles Viewer é grátis e anônimo, sem login ou conta no TikTok.',
   'schema.faq3Q': 'Como baixar apenas o áudio ou música de um vídeo?',
-  'schema.faq3A':
-    'Abra qualquer vídeo e clique em Baixar Áudio (MP3) para salvar a faixa.',
+  'schema.faq3A': 'Abra qualquer vídeo e clique em Baixar Áudio (MP3) para salvar a faixa.',
   'schema.faq4Q': 'Quantos vídeos posso ver em um perfil?',
   'schema.faq4A':
     'Os primeiros 30 vídeos carregam na hora e você pode clicar em Mostrar mais vídeos para carregar mais 15 por vez.',
@@ -2415,9 +2559,27 @@ const HE_UI: TranslationMap = {
   'footer.creatorTools': 'אנליטיקה ומחשבונים',
   'footer.exploreHeading': 'גלה ומדריכים',
   'footer.legalHeading': 'משפטי והגנה',
+  'footer.privacyPreferences': 'העדפות פרטיות',
   'footer.copyright': 'TikProfilesViewer.com. כל הזכויות שמורות.',
   'footer.disclaimer':
     'הבהרה: Tik Profiles Viewer הוא כלי אינטרנט עצמאי ואינו קשור או מאושר על ידי TikTok או ByteDance Ltd.',
+
+  'consent.title': 'העדפות עוגיות ופרסומות',
+  'consent.description':
+    'אנו משתמשים באחסון בסיסי בדפדפן עבור הגדרות האתר ובעוגיות פרסום כדי לשמור על השירות חינמי. בחר מה לאשר.',
+  'consent.essentialOnly': 'דחה אפשרויות נוספות',
+  'consent.acceptAll': 'אשר הכול',
+  'consent.customize': 'ניהול בחירות',
+  'consent.savePreferences': 'שמור העדפות',
+  'consent.necessaryLabel': 'אחסון הכרחי',
+  'consent.necessaryDesc': 'נדרש לשמירת השפה שבחרת ולהפעלת האתר.',
+  'consent.analyticsLabel': 'אחסון אנליטיקה',
+  'consent.analyticsDesc': 'מסייע במדידת מהירות הדפים ותיקון תקלות טכניות.',
+  'consent.adsLabel': 'פרסום והתאמה אישית',
+  'consent.adsDesc': 'מאפשר אחסון עוגיות פרסום ומודעות מותאמות לתמיכה בכלים החינמיים.',
+  'consent.alwaysOn': 'תמיד פעיל',
+  'consent.privacyPolicy': 'מדיניות פרטיות',
+  'consent.close': 'סגור העדפות פרטיות',
 
   'breadcrumb.home': 'בית',
   'breadcrumb.legalCenter': 'מרכז משפטי',
@@ -2555,7 +2717,8 @@ const HE_UI: TranslationMap = {
   'steps.s3Desc': 'לחץ על הורד וידאו HD לשמירת MP4 ללא סימן מים, או הורד אודיו ל-MP3.',
 
   'niches.title': 'חקור קטגוריות ופורמטים בטיקטוק',
-  'niches.subtitle': 'מבישול וטכנולוגיה ועד קומדיה, יופי, מדע, טיולים וחיות מחמד, גלה חשבונות ציבוריים והורד סרטוני HD.',
+  'niches.subtitle':
+    'מבישול וטכנולוגיה ועד קומדיה, יופי, מדע, טיולים וחיות מחמד, גלה חשבונות ציבוריים והורד סרטוני HD.',
   'niches.allCategories': 'כל הקטגוריות',
   'niches.c1': 'קומדיה ובידור',
   'niches.c1Desc': 'מערכונים ויראליים, פרודיות וסרטוני תגובה.',
@@ -2587,7 +2750,8 @@ const HE_UI: TranslationMap = {
   'niches.cta': 'חפש יוצר בקטגוריה המועדפת עליך',
 
   'tools.title': 'כלי הורדה ויוצרים חינמיים',
-  'tools.subtitle': 'בחר כלי חינמי להורדת מדיה ב-HD, צפייה בפרופילים, חישוב מעורבות או הסרת סימני מים.',
+  'tools.subtitle':
+    'בחר כלי חינמי להורדת מדיה ב-HD, צפייה בפרופילים, חישוב מעורבות או הסרת סימני מים.',
   'tools.openTool': 'פתח כלי',
   'tools.t1Title': 'מוריד וידאו HD',
   'tools.t1Desc': 'שמור סרטוני 1080p MP4 מקוריים ללא סימן מים.',
@@ -2646,14 +2810,11 @@ const HE_UI: TranslationMap = {
   'schema.faq1A':
     'הזן את שם המשתמש בתיבת החיפוש, לחץ על הסרטון ובחר הורד וידאו HD לשמירה ללא סימן מים.',
   'schema.faq2Q': 'האם אפשר לצפות בפרופילים בטיקטוק בלי חשבון?',
-  'schema.faq2A':
-    'כן. Tik Profiles Viewer חינמי ואנונימי ללא צורך בהתחברות או חשבון טיקטוק.',
+  'schema.faq2A': 'כן. Tik Profiles Viewer חינמי ואנונימי ללא צורך בהתחברות או חשבון טיקטוק.',
   'schema.faq3Q': 'איך מורידים רק את השמע או המוזיקה מסרטון?',
-  'schema.faq3A':
-    'לחץ על כל סרטון לפתיחת הנגן ובחר הורד אודיו (MP3).',
+  'schema.faq3A': 'לחץ על כל סרטון לפתיחת הנגן ובחר הורד אודיו (MP3).',
   'schema.faq4Q': 'כמה סרטונים ניתן לראות בפרופיל?',
-  'schema.faq4A':
-    '30 הסרטונים הראשונים נטענים מיד, ולחיצה על הצג עוד סרטונים טוענת עוד 15 בכל פעם.',
+  'schema.faq4A': '30 הסרטונים הראשונים נטענים מיד, ולחיצה על הצג עוד סרטונים טוענת עוד 15 בכל פעם.',
 };
 
 const HI_UI: TranslationMap = {
@@ -2698,9 +2859,27 @@ const HI_UI: TranslationMap = {
   'footer.creatorTools': 'क्रिएटर एनालिटिक्स और टूल्स',
   'footer.exploreHeading': 'एक्सप्लोर और गाइड',
   'footer.legalHeading': 'कानूनी और सुरक्षा',
+  'footer.privacyPreferences': 'गोपनीयता प्राथमिकताएं',
   'footer.copyright': 'TikProfilesViewer.com. सर्वाधिकार सुरक्षित।',
   'footer.disclaimer':
     'अस्वीकरण: Tik Profiles Viewer एक स्वतंत्र वेब टूल है और TikTok या ByteDance Ltd से संबद्ध नहीं है।',
+
+  'consent.title': 'कुकी और विज्ञापन प्राथमिकताएं',
+  'consent.description':
+    'हम साइट सेटिंग्स सहेजने के लिए बेसिक ब्राउज़र स्टोरेज और सेवाओं को मुफ्त रखने के लिए विज्ञापन कुकीज़ का उपयोग करते हैं। चुनें कि आप क्या अनुमति देते हैं।',
+  'consent.essentialOnly': 'वैकल्पिक अस्वीकार करें',
+  'consent.acceptAll': 'सभी स्वीकार करें',
+  'consent.customize': 'विकल्प प्रबंधित करें',
+  'consent.savePreferences': 'प्राथमिकताएं सहेजें',
+  'consent.necessaryLabel': 'आवश्यक स्टोरेज',
+  'consent.necessaryDesc': 'चुनी गई भाषा सहेजने और साइट के मुख्य कार्य चलाने के लिए ज़रूरी।',
+  'consent.analyticsLabel': 'एनालिटिक्स स्टोरेज',
+  'consent.analyticsDesc': 'पेज स्पीड मापने और तकनीकी त्रुटियां सुधारने में मदद करता है।',
+  'consent.adsLabel': 'विज्ञापन और वैयक्तिकरण',
+  'consent.adsDesc': 'मुफ्त टूल्स चलाने के लिए विज्ञापन स्टोरेज और प्रासंगिक विज्ञापनों की अनुमति देता है।',
+  'consent.alwaysOn': 'हमेशा चालू',
+  'consent.privacyPolicy': 'गोपनीयता नीति',
+  'consent.close': 'गोपनीयता प्राथमिकताएं बंद करें',
 
   'breadcrumb.home': 'होम',
   'breadcrumb.legalCenter': 'कानूनी केंद्र',
@@ -2724,8 +2903,7 @@ const HI_UI: TranslationMap = {
   'search.btn': 'प्रोफाइल देखें',
   'search.searching': 'खोज जारी है...',
   'search.retry': 'पुनः प्रयास करें',
-  'search.upstreamBusy':
-    'स्रोत सेवा अभी व्यस्त है। कृपया एक पल रुककर फिर से कोशिश करें।',
+  'search.upstreamBusy': 'स्रोत सेवा अभी व्यस्त है। कृपया एक पल रुककर फिर से कोशिश करें।',
   'search.popular': 'लोकप्रिय क्रिएटर्स:',
   'search.recent': 'हाल की खोजें:',
   'search.clearRecent': 'इतिहास मिटाएं',
@@ -2827,7 +3005,8 @@ const HI_UI: TranslationMap = {
   'steps.instantPlayer': 'तुरंत प्लेयर',
   'steps.videosCount': '30+ वीडियो',
   'steps.s2Title': 'वीडियो और आंकड़े देखें',
-  'steps.s2Desc': 'फॉलोअर्स, लाइक्स और अपलोड किए गए वीडियो देखें। ब्राउज़र में चलाने के लिए क्लिक करें।',
+  'steps.s2Desc':
+    'फॉलोअर्स, लाइक्स और अपलोड किए गए वीडियो देखें। ब्राउज़र में चलाने के लिए क्लिक करें।',
   'steps.exportMedia': 'मीडिया सेव करें',
   'steps.mp4Title': '1080p MP4 वीडियो',
   'steps.watermarkFree': 'बिना वॉटरमार्क',
@@ -2837,10 +3016,12 @@ const HI_UI: TranslationMap = {
   'steps.directSave': 'सीधा ब्राउज़र सेव',
   'steps.ready': 'तैयार',
   'steps.s3Title': 'हाई क्वालिटी में डाउनलोड करें',
-  'steps.s3Desc': 'बिना वॉटरमार्क MP4 के लिए HD वीडियो डाउनलोड करें या MP3 के लिए ऑडियो डाउनलोड पर क्लिक करें।',
+  'steps.s3Desc':
+    'बिना वॉटरमार्क MP4 के लिए HD वीडियो डाउनलोड करें या MP3 के लिए ऑडियो डाउनलोड पर क्लिक करें।',
 
   'niches.title': 'TikTok श्रेणियां और क्रिएटर एक्सप्लोर करें',
-  'niches.subtitle': 'कुकिंग, टेक, कॉमेडी, ब्यूटी, विज्ञान, ट्रैवल और पेट्स तक विषय के अनुसार पब्लिक अकाउंट देखें और HD वीडियो सेव करें।',
+  'niches.subtitle':
+    'कुकिंग, टेक, कॉमेडी, ब्यूटी, विज्ञान, ट्रैवल और पेट्स तक विषय के अनुसार पब्लिक अकाउंट देखें और HD वीडियो सेव करें।',
   'niches.allCategories': 'सभी श्रेणियां',
   'niches.c1': 'कॉमेडी और मनोरंजन',
   'niches.c1Desc': 'वायरल स्किट, पैरोडी और रिएक्शन क्रिएटर्स।',
@@ -2872,7 +3053,8 @@ const HI_UI: TranslationMap = {
   'niches.cta': 'अपनी पसंदीदा श्रेणी में क्रिएटर खोजें',
 
   'tools.title': 'मुफ्त डाउनलोडर और क्रिएटर टूल्स',
-  'tools.subtitle': 'साफ HD मीडिया डाउनलोड करने, प्रोफाइल देखने, एंगेजमेंट निकालने या वॉटरमार्क हटाने के लिए टूल चुनें।',
+  'tools.subtitle':
+    'साफ HD मीडिया डाउनलोड करने, प्रोफाइल देखने, एंगेजमेंट निकालने या वॉटरमार्क हटाने के लिए टूल चुनें।',
   'tools.openTool': 'टूल खोलें',
   'tools.t1Title': 'HD वीडियो डाउनलोडर',
   'tools.t1Desc': 'बिना वॉटरमार्क असली 1080p MP4 वीडियो सेव करें।',
@@ -2916,7 +3098,8 @@ const HI_UI: TranslationMap = {
   'home.viewAllCreators': 'सभी क्रिएटर्स देखें',
   'home.followersLabel': '{count} फॉलोअर्स',
   'home.aboutTitle': 'Tik Profiles Viewer के बारे में',
-  'home.aboutSubtitle': 'पब्लिक TikTok प्रोफाइल तक तेज़ और निजी पहुँच के लिए TikProfilesViewer.com पर बनाया गया।',
+  'home.aboutSubtitle':
+    'पब्लिक TikTok प्रोफाइल तक तेज़ और निजी पहुँच के लिए TikProfilesViewer.com पर बनाया गया।',
   'home.readMore': 'और पढ़ें',
   'home.fastPlayerTitle': 'तेज़ वीडियो प्लेयर',
   'home.fastPlayerDesc': 'बिना बफरिंग के साफ क्वालिटी में तुरंत वीडियो चलाएं।',
@@ -2931,11 +3114,9 @@ const HI_UI: TranslationMap = {
   'schema.faq1A':
     'सर्च बॉक्स में क्रिएटर का यूज़रनेम लिखें, वीडियो चुनें और बिना वॉटरमार्क सेव करने के लिए HD वीडियो डाउनलोड करें पर क्लिक करें।',
   'schema.faq2Q': 'क्या मैं बिना अकाउंट के TikTok प्रोफाइल देख सकता हूँ?',
-  'schema.faq2A':
-    'हाँ। Tik Profiles Viewer पूरी तरह मुफ्त और गुमनाम है, इसके लिए लॉगिन की ज़रूरत नहीं है।',
+  'schema.faq2A': 'हाँ। Tik Profiles Viewer पूरी तरह मुफ्त और गुमनाम है, इसके लिए लॉगिन की ज़रूरत नहीं है।',
   'schema.faq3Q': 'वीडियो से केवल ऑडियो या गाना कैसे डाउनलोड करें?',
-  'schema.faq3A':
-    'किसी भी वीडियो पर क्लिक करें और MP3 फ़ाइल सेव करने के लिए ऑडियो डाउनलोड करें (MP3) दबाएं।',
+  'schema.faq3A': 'किसी भी वीडियो पर क्लिक करें और MP3 फ़ाइल सेव करने के लिए ऑडियो डाउनलोड करें (MP3) दबाएं।',
   'schema.faq4Q': 'एक प्रोफाइल पर कितने वीडियो देखे जा सकते हैं?',
   'schema.faq4A':
     'पहले 30 वीडियो तुरंत लोड होते हैं और और वीडियो दिखाएं पर क्लिक करके हर बार 15 और वीडियो लोड किए जा सकते हैं।',
