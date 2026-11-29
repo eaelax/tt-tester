@@ -141,7 +141,6 @@ export default async function RootLayout({
   return (
     <html lang={langInfo.code} dir={langInfo.dir} suppressHydrationWarning>
       <head>
-        <meta name="referrer" content="no-referrer" />
         {googleSiteVerification ? (
           <meta
             name="google-site-verification"
@@ -159,15 +158,6 @@ export default async function RootLayout({
         />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link rel="stylesheet" href={googleFontsHref} />
-        <link
-          rel="icon"
-          type="image/png"
-          href="/assets/aistudio/tik-profiles-viewer-logo_c4487561.png"
-        />
-        <link
-          rel="apple-touch-icon"
-          href="/assets/aistudio/tik-profiles-viewer-logo_c4487561.png"
-        />
       </head>
       <body className="min-h-screen bg-[var(--surface-canvas)] text-[var(--ink-primary)] font-sans antialiased overflow-x-clip selection:bg-[var(--accent-soft)] selection:text-[var(--accent-primary-text)]">
         <I18nProvider

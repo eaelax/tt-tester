@@ -29,7 +29,10 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { username } = await params;
-  const decodedUsername = decodeURIComponent(username).replace(/^@/, '').trim();
+  const decodedUsername = decodeURIComponent(username)
+    .replace(/^@/, '')
+    .trim()
+    .toLowerCase();
   const creator = getCreatorByUsername(decodedUsername);
 
   const lang = await getRequestLanguage();
@@ -122,7 +125,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CreatorProfilePage({ params }: Props) {
   const { username } = await params;
-  const decodedUsername = decodeURIComponent(username).replace(/^@/, '').trim();
+  const decodedUsername = decodeURIComponent(username)
+    .replace(/^@/, '')
+    .trim()
+    .toLowerCase();
   const creator = getCreatorByUsername(decodedUsername);
   const relatedCreators = getRelatedCreators(decodedUsername, creator?.categorySlug, 6);
 
