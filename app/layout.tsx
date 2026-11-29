@@ -1,6 +1,8 @@
+// File: app/layout.tsx
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { I18nProvider } from '@/lib/i18n/context';
+import { getLocaleDictionaries } from '@/lib/i18n/server';
 import {
   DEFAULT_LANGUAGE,
   LanguageCode,
@@ -39,6 +41,20 @@ export const metadata: Metadata = {
   },
 };
 
+function buildGoogleFontsHref(lang: LanguageCode): string {
+  const families: string[] = ['JetBrains+Mono:wght@400;600;700'];
+
+  if (lang === 'ar') {
+    families.push('Cairo:wght@400;600;700');
+  } else if (lang !== 'zh' && lang !== 'hi') {
+    families.push('Rubik:wght@400;500;600;700');
+  }
+
+  return `https://fonts.googleapis.com/css2?${families
+    .map((f) => `family=${f}`)
+    .join('&')}&display=swap`;
+}
+
 export default async function RootLayout({
   children,
 }: {
@@ -50,6 +66,8 @@ export default async function RootLayout({
     ? headerLang
     : DEFAULT_LANGUAGE;
   const langInfo = getLanguageInfo(lang);
+  const { uiDict, pageDict } = getLocaleDictionaries(lang);
+  const googleFontsHref = buildGoogleFontsHref(lang);
 
   let customHeadCode = '';
   try {
@@ -60,11 +78,7 @@ export default async function RootLayout({
   }
 
   return (
-    <html
-      lang={langInfo.code}
-      dir={langInfo.dir}
-      suppressHydrationWarning
-    >
+    <html lang={langInfo.code} dir={langInfo.dir} suppressHydrationWarning>
       <head>
         <meta name="referrer" content="no-referrer" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -74,10 +88,7 @@ export default async function RootLayout({
           crossOrigin="anonymous"
         />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Cairo:wght@400..800&family=JetBrains+Mono:wght@400;500;600;700&family=Rubik:ital,wght@0,400..800;1,400..800&display=swap"
-        />
+        <link rel="stylesheet" href={googleFontsHref} />
         <link
           rel="icon"
           type="image/png"
@@ -89,7 +100,11 @@ export default async function RootLayout({
         />
       </head>
       <body className="min-h-screen bg-[var(--surface-canvas)] text-[var(--ink-primary)] font-sans antialiased overflow-x-hidden selection:bg-[var(--accent-soft)] selection:text-[var(--accent-primary-text)]">
-        <I18nProvider initialLang={lang}>
+        <I18nProvider
+          initialLang={lang}
+          initialUiDict={uiDict}
+          initialPageDict={pageDict}
+        >
           <CustomHeadScripts initialCode={customHeadCode} />
           {children}
         </I18nProvider>

@@ -1,3 +1,4 @@
+/* File: app/globals.css */
 @import "tailwindcss";
 
 @theme inline {
@@ -108,9 +109,29 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Script-Safe Locale Font Stacks & Line Heights */
 html[lang="ar"],
 html[lang="ar"] body {
-  font-family: var(--font-cairo), var(--font-rubik), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-cairo), var(--font-rubik), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  line-height: 1.72;
+}
+
+html[lang="he"],
+html[lang="he"] body {
+  font-family: var(--font-rubik), "Arial Hebrew", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  line-height: 1.7;
+}
+
+html[lang="zh"],
+html[lang="zh"] body {
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  line-height: 1.75;
+}
+
+html[lang="hi"],
+html[lang="hi"] body {
+  font-family: "Noto Sans Devanagari", "Kohinoor Devanagari", "Mangal", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  line-height: 1.75;
 }
 
 /* Vibrant Pure Gradient for Navbar & Header (No Grid Texture Overlay) */

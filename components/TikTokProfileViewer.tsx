@@ -1,3 +1,4 @@
+// File: components/TikTokProfileViewer.tsx
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
@@ -137,7 +138,7 @@ export default function TikTokProfileViewer({
   breadcrumbs,
   children,
 }: TikTokProfileViewerProps) {
-  const { t, translateText } = useI18n();
+  const { t, translateText, localizeHref } = useI18n();
 
   const [usernameInput, setUsernameInput] = useState(initialUsername);
   const [loading, setLoading] = useState(false);
@@ -210,9 +211,9 @@ export default function TikTokProfileViewer({
 
   const handleCopyProfileLink = () => {
     if (typeof window !== 'undefined' && authorProfile) {
-      navigator.clipboard.writeText(
-        `https://tikprofilesviewer.com/profile/${authorProfile.unique_id}`
-      );
+      const profilePath = localizeHref(`/profile/${authorProfile.unique_id}`);
+      const fullUrl = `${window.location.origin}${profilePath}`;
+      navigator.clipboard.writeText(fullUrl);
       setCopiedLink(true);
       setTimeout(() => setCopiedLink(false), 2000);
     }
@@ -423,13 +424,12 @@ export default function TikTokProfileViewer({
       setHasMore(false);
 
       try {
-        // Direct single video, photo slideshow, or short URL lookup
         if (parsedTarget.kind === 'post') {
           const resolved = await resolvePostByUrlDirect(parsedTarget.url);
           if (!resolved || resolved.rateLimited || (!resolved.play && !resolved.images?.length && !resolved.music)) {
             setErrorMsg(
               resolved?.rateLimited
-                ? 'Upstream service is temporarily busy. Please wait a moment and try again.'
+                ? t('search.upstreamBusy')
                 : t('modal.videoUnavailable')
             );
             setCanRetry(true);
@@ -487,13 +487,14 @@ export default function TikTokProfileViewer({
           return;
         }
 
-        // Profile lookup
         const targetUser = parsedTarget.username;
         const result = await fetchProfileDirect(targetUser);
 
         if (!result || result.code !== 0 || !result.data) {
           const errorText =
-            result?.msg || t('search.errorNotFound', { username: targetUser });
+            result?.rateLimited
+              ? t('search.upstreamBusy')
+              : result?.msg || t('search.errorNotFound', { username: targetUser });
           setErrorMsg(errorText);
           setCanRetry(Boolean(result?.rateLimited));
           setAuthorProfile(null);
@@ -619,9 +620,7 @@ export default function TikTokProfileViewer({
         setHasMore(batch.hasMore);
       } else {
         if (batch.rateLimited) {
-          setErrorMsg(
-            'Upstream service is temporarily busy. Please try loading more videos again.'
-          );
+          setErrorMsg(t('profile.retryMoreBusy'));
           setCanRetry(true);
         } else {
           setHasMore(false);
@@ -891,7 +890,7 @@ export default function TikTokProfileViewer({
             className="h-8 px-3 rounded-lg bg-[var(--surface-elevated)] hover:bg-[var(--surface-canvas)] border border-[var(--border-strong)] text-xs font-semibold text-[var(--ink-primary)] inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Retry</span>
+            <span>{t('search.retry')}</span>
           </button>
         )}
       </div>
@@ -919,7 +918,6 @@ export default function TikTokProfileViewer({
               </p>
             )}
 
-            {/* Search field */}
             <div className="w-full max-w-2xl mt-7 text-start">
               <div className="flex items-center justify-between gap-2 mb-2 px-1">
                 <span className="text-xs font-semibold text-[var(--ink-primary)]">
@@ -935,7 +933,6 @@ export default function TikTokProfileViewer({
               {renderErrorNotice()}
             </div>
 
-            {/* Clean Simple Capability Highlights */}
             <div className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-semibold text-[var(--ink-primary)]/85">
               <span className="inline-flex items-center gap-1.5">
                 <Check className="w-3.5 h-3.5 text-[var(--accent-cyan-text)] shrink-0 stroke-[2.5]" />
@@ -983,7 +980,6 @@ export default function TikTokProfileViewer({
         </div>
       )}
 
-      {/* Results Container (Profile + Videos Grid) */}
       {(authorProfile || (videos.length > 0 && !loading)) && (
         <div
           ref={resultsRef}
@@ -1001,6 +997,8 @@ export default function TikTokProfileViewer({
                         `/api/avatar?username=${encodeURIComponent(authorProfile.unique_id)}`
                       }
                       alt={authorProfile.nickname || authorProfile.unique_id}
+                      width={80}
+                      height={80}
                       referrerPolicy="no-referrer"
                       className="w-20 h-20 rounded-2xl object-cover border border-[var(--border-subtle)] bg-[var(--surface-sunken)] shadow-xs"
                       onError={(e) => {
@@ -1088,7 +1086,6 @@ export default function TikTokProfileViewer({
 
                 <div className="border-t border-[var(--border-subtle)] my-5" />
 
-                {/* 6 Metric Cards */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 items-stretch w-full">
                   <div className="py-2.5 px-3 rounded-lg bg-emerald-50/80 border border-emerald-200/80 hover:border-emerald-300 flex flex-col justify-center items-center text-center gap-1 shadow-xs transition-colors">
                     <span className="text-[11px] font-semibold text-emerald-900/75 uppercase tracking-wider leading-none truncate w-full">
@@ -1152,7 +1149,6 @@ export default function TikTokProfileViewer({
             </MotionFadeIn>
           )}
 
-          {/* Video / Slideshow Grid Section */}
           {videos.length > 0 && !loading && (
             <MotionFadeIn delay={0.04}>
               <section className="w-full flex flex-col gap-5">
@@ -1362,13 +1358,14 @@ export default function TikTokProfileViewer({
               onClick={(e) => e.stopPropagation()}
               className="relative w-full max-w-[440px] h-[580px] sm:h-[620px] max-h-[90vh] bg-[var(--surface-elevated)] rounded-2xl overflow-hidden border border-[var(--border-subtle)] shadow-[var(--shadow-workbench)] flex flex-col justify-between"
             >
-              {/* Modal Header */}
               <div className="bg-[var(--surface-elevated)] text-[var(--ink-primary)] px-4 py-3 border-b border-[var(--border-subtle)] flex items-center justify-between gap-2.5 shrink-0">
                 <div className="flex items-center gap-2.5 min-w-0">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={modalAuthorAvatar}
                     alt={modalAuthorUser}
+                    width={28}
+                    height={28}
                     referrerPolicy="no-referrer"
                     className="w-7 h-7 rounded-full object-cover border border-[var(--border-subtle)] bg-[var(--surface-sunken)] shrink-0"
                     onError={(e) => {
@@ -1407,14 +1404,13 @@ export default function TikTokProfileViewer({
                 </button>
               </div>
 
-              {/* Media Viewport: Photo Slideshow OR Video Player */}
               <div className="relative flex-1 min-h-0 bg-zinc-950 flex items-center justify-center w-full overflow-hidden">
                 {isPhotoPost ? (
                   <>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={modalImages[activeSlideIndex]}
-                      alt={`${selectedVideo.title || 'TikTok Photo'} (${activeSlideIndex + 1})`}
+                      alt={`${selectedVideo.title || t('modal.photoAlt')} (${activeSlideIndex + 1})`}
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-contain"
                     />
@@ -1427,7 +1423,7 @@ export default function TikTokProfileViewer({
                               idx === 0 ? modalImages.length - 1 : idx - 1
                             )
                           }
-                          aria-label="Previous slide"
+                          aria-label={t('modal.prevSlide')}
                           className="absolute start-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-zinc-950/70 hover:bg-zinc-950 text-white border border-white/25 flex items-center justify-center cursor-pointer transition-colors"
                         >
                           <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
@@ -1439,7 +1435,7 @@ export default function TikTokProfileViewer({
                               idx === modalImages.length - 1 ? 0 : idx + 1
                             )
                           }
-                          aria-label="Next slide"
+                          aria-label={t('modal.nextSlide')}
                           className="absolute end-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-zinc-950/70 hover:bg-zinc-950 text-white border border-white/25 flex items-center justify-center cursor-pointer transition-colors"
                         >
                           <ChevronRight className="w-4 h-4 rtl:rotate-180" />
@@ -1496,7 +1492,6 @@ export default function TikTokProfileViewer({
                 )}
               </div>
 
-              {/* Bottom Info & Action Panel */}
               <div className="p-4 flex flex-col gap-3 bg-[var(--surface-elevated)] border-t border-[var(--border-subtle)] shrink-0">
                 <p className="text-xs sm:text-[13px] font-semibold text-[var(--ink-primary)] line-clamp-2 leading-snug break-words text-start">
                   {selectedVideo.title || t('modal.defaultVideoTitle')}
@@ -1538,7 +1533,9 @@ export default function TikTokProfileViewer({
                       className="w-full h-10 px-4 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-[var(--accent-contrast)] font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-xs"
                     >
                       <Download className="w-3.5 h-3.5" />
-                      <span>Save Slide #{activeSlideIndex + 1} (HD)</span>
+                      <span>
+                        {t('modal.saveSlide', { index: activeSlideIndex + 1 })}
+                      </span>
                     </button>
                   ) : (
                     <button

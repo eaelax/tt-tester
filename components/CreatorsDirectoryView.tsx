@@ -1,3 +1,4 @@
+// File: components/CreatorsDirectoryView.tsx
 'use client';
 
 import { useState } from 'react';
@@ -31,7 +32,8 @@ export default function CreatorsDirectoryView() {
     const matchesSearch =
       c.displayName.toLowerCase().includes(searchQuery.toLowerCase()) ||
       c.username.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      c.bio.toLowerCase().includes(searchQuery.toLowerCase());
+      c.bio.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      c.country.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCategory && matchesSearch;
   });
 
@@ -43,8 +45,14 @@ export default function CreatorsDirectoryView() {
     url: `https://tikprofilesviewer.com${localizeHref('/creators')}`,
   };
 
+  const translateCountry = (country: string): string => {
+    const key = `country.${country}`;
+    const localized = t(key);
+    return localized !== key ? localized : country;
+  };
+
   return (
-    <main className="flex-1 w-full flex flex-col">
+    <main id="main-content" className="flex-1 w-full flex flex-col">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }}
@@ -132,6 +140,8 @@ export default function CreatorsDirectoryView() {
                         `/api/avatar?username=${encodeURIComponent(creator.username)}`
                       }
                       alt={creator.displayName}
+                      width={48}
+                      height={48}
                       referrerPolicy="no-referrer"
                       loading="lazy"
                       className="w-full h-full object-cover"
@@ -153,7 +163,7 @@ export default function CreatorsDirectoryView() {
                         #{index + 1}
                       </span>
                       <span className="text-[11px] text-[var(--ink-muted)] font-semibold truncate">
-                        {creator.country}
+                        {translateCountry(creator.country)}
                       </span>
                     </div>
                     <h2

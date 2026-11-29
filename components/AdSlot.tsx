@@ -1,7 +1,9 @@
+// File: components/AdSlot.tsx
 'use client';
 
 import { useSiteSettings, AdPlacement } from '@/lib/settings-store';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useI18n } from '@/lib/i18n/context';
 
 interface AdSlotProps {
   placement: AdPlacement['placement'];
@@ -10,12 +12,14 @@ interface AdSlotProps {
 
 export default function AdSlot({ placement, className = '' }: AdSlotProps) {
   const [settings] = useSiteSettings();
+  const { t } = useI18n();
   const containerRef = useRef<HTMLDivElement>(null);
+  const [activated, setActivated] = useState(false);
 
   const ad = settings.ads?.find((a) => a.placement === placement && a.enabled);
 
   useEffect(() => {
-    if (!ad || !ad.code || !containerRef.current) return;
+    if (!ad || !ad.code || !containerRef.current || !activated) return;
 
     const container = containerRef.current;
     container.innerHTML = ad.code;
@@ -30,6 +34,32 @@ export default function AdSlot({ placement, className = '' }: AdSlotProps) {
       newScript.appendChild(document.createTextNode(script.innerHTML));
       script.parentNode?.replaceChild(newScript, script);
     }
+  }, [ad, activated]);
+
+  useEffect(() => {
+    if (!ad || !ad.code || !ad.code.trim()) return;
+
+    const activateAds = () => {
+      setActivated(true);
+      window.removeEventListener('scroll', activateAds);
+      window.removeEventListener('pointerdown', activateAds);
+      window.removeEventListener('keydown', activateAds);
+    };
+
+    window.addEventListener('scroll', activateAds, { passive: true, once: true });
+    window.addEventListener('pointerdown', activateAds, { passive: true, once: true });
+    window.addEventListener('keydown', activateAds, { passive: true, once: true });
+
+    const timeout = setTimeout(() => {
+      activateAds();
+    }, 2800);
+
+    return () => {
+      clearTimeout(timeout);
+      window.removeEventListener('scroll', activateAds);
+      window.removeEventListener('pointerdown', activateAds);
+      window.removeEventListener('keydown', activateAds);
+    };
   }, [ad]);
 
   if (
@@ -37,7 +67,8 @@ export default function AdSlot({ placement, className = '' }: AdSlotProps) {
     !ad.enabled ||
     !ad.code ||
     !ad.code.trim() ||
-    ad.code.includes('ad-placeholder')
+    ad.code.includes('ad-placeholder') ||
+    ad.placement === 'modal'
   ) {
     return null;
   }
@@ -56,7 +87,7 @@ export default function AdSlot({ placement, className = '' }: AdSlotProps) {
   return (
     <div className={`flex flex-col items-center justify-center my-5 select-none ${className}`}>
       <div className="flex items-center gap-1.5 text-[10px] uppercase font-semibold text-[var(--ink-muted)] tracking-wider mb-1.5">
-        <span>Advertisement</span>
+        <span>{t('ads.label')}</span>
         <span className="text-[var(--border-strong)]">•</span>
         <span className="font-mono text-[9px] text-[var(--ink-muted)]">{ad.dimension}</span>
       </div>
@@ -64,18 +95,13 @@ export default function AdSlot({ placement, className = '' }: AdSlotProps) {
       <div
         className={`relative overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] shadow-[var(--shadow-card)] flex items-center justify-center ${dimClass}`}
       >
-        {ad.code ? (
+        {activated ? (
           <div
             ref={containerRef}
             className="w-full h-full flex items-center justify-center overflow-hidden"
           />
         ) : (
-          <div className="flex flex-col items-center justify-center p-3 text-center">
-            <span className="text-[11px] font-semibold text-[var(--ink-primary)]">{ad.name}</span>
-            <span className="text-[10px] text-[var(--ink-muted)] mt-0.5">
-              Configure this ad in <strong className="text-[var(--ink-primary)]">/admintiktok</strong>
-            </span>
-          </div>
+          <div className="w-full h-full min-h-[64px] animate-pulse bg-[var(--surface-sunken)]" />
         )}
       </div>
     </div>
