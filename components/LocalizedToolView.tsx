@@ -478,7 +478,6 @@ export default function LocalizedToolView({
   toolKey,
   features,
   faqs,
-  showAdSlot = false,
 }: LocalizedToolViewProps) {
   const { lang, t } = useI18n();
   const geoCopy = TOOL_GEO_COPY[lang] || TOOL_GEO_COPY.en;
@@ -635,12 +634,6 @@ export default function LocalizedToolView({
                   </div>
                 </div>
               </div>
-
-              {showAdSlot && (
-                <div>
-                  <AdSlot placement="footer" />
-                </div>
-              )}
             </div>
           </section>
 
@@ -673,10 +666,11 @@ export default function LocalizedToolView({
             </section>
           )}
 
-          {/* Band 3: Internal Linking to All Creator Tools */}
+          {/* Band 3: Internal Linking to All Creator Tools & Footer Ad Slot */}
           <section className="w-full bg-[var(--surface-canvas)] py-10 sm:py-12">
             <div className="max-w-[1120px] mx-auto px-4 sm:px-6">
               <CreatorToolsSection />
+              <AdSlot placement="footer" className="mt-8 mb-0" />
             </div>
           </section>
         </div>

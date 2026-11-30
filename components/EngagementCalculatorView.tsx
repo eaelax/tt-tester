@@ -1,3 +1,4 @@
+// File: components/EngagementCalculatorView.tsx
 'use client';
 
 import { useState } from 'react';
@@ -299,6 +300,8 @@ export default function EngagementCalculatorView() {
             </p>
           </div>
         </section>
+
+        <AdSlot placement="footer" />
       </div>
     </main>
   );

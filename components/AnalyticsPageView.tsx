@@ -1,3 +1,4 @@
+// File: components/AnalyticsPageView.tsx
 'use client';
 
 import { useRef, useState } from 'react';
@@ -450,6 +451,8 @@ export default function AnalyticsPageView() {
             </p>
           </div>
         </section>
+
+        <AdSlot placement="footer" />
       </div>
     </main>
   );

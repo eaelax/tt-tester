@@ -1,7 +1,7 @@
 // File: components/ConsentBanner.tsx
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { X } from 'lucide-react';
 import { useI18n } from '@/lib/i18n/context';
@@ -90,6 +90,7 @@ export default function ConsentBanner({
   const [showDetails, setShowDetails] = useState(false);
   const [adsAllowed, setAdsAllowed] = useState(false);
   const [analyticsAllowed, setAnalyticsAllowed] = useState(false);
+  const defaultInitializedRef = useRef(initialEnabled);
 
   const liveActive =
     Boolean(settings.consentModeEnabled) && hasActiveAdSlots(settings);
@@ -103,17 +104,26 @@ export default function ConsentBanner({
       if (saved) {
         setAdsAllowed(saved.ads);
         setAnalyticsAllowed(saved.analytics);
-        pushGtagConsent('default', saved);
+        if (!defaultInitializedRef.current) {
+          pushGtagConsent('default', saved);
+          defaultInitializedRef.current = true;
+        }
         return;
       }
 
       if (isEeaRegion) {
-        pushGtagConsent('default', { ads: false, analytics: false });
+        if (!defaultInitializedRef.current) {
+          pushGtagConsent('default', { ads: false, analytics: false });
+          defaultInitializedRef.current = true;
+        }
         setAdsAllowed(false);
         setAnalyticsAllowed(false);
         setBannerOpen(true);
       } else {
-        pushGtagConsent('default', { ads: true, analytics: true });
+        if (!defaultInitializedRef.current) {
+          pushGtagConsent('default', { ads: true, analytics: true });
+          defaultInitializedRef.current = true;
+        }
         setAdsAllowed(true);
         setAnalyticsAllowed(true);
       }
@@ -149,6 +159,7 @@ export default function ConsentBanner({
     setAdsAllowed(ads);
     setAnalyticsAllowed(analytics);
     writeStoredConsent(nextState);
+    defaultInitializedRef.current = true;
     pushGtagConsent('update', nextState);
     setBannerOpen(false);
     setShowDetails(false);

@@ -3,6 +3,7 @@
 
 import Link from 'next/link';
 import { ChevronRight, Globe, Film, Music, BarChart3, Users } from 'lucide-react';
+import AdSlot from '@/components/AdSlot';
 import type { CreatorData } from '@/lib/creators-data';
 import { useI18n } from '@/lib/i18n/context';
 import type { LanguageCode } from '@/lib/i18n/types';
@@ -511,8 +512,8 @@ export default function ProfileSeoSection({
         </div>
       </section>
 
-      {/* Band 2: Related Creators Internal Linking (70/30 Silo) */}
-      {relatedCreators.length > 0 && (
+      {/* Band 2: Related Creators Internal Linking (70/30 Silo) & Footer Ad Slot */}
+      {relatedCreators.length > 0 ? (
         <section className="w-full bg-[var(--surface-canvas)] border-t border-[var(--border-subtle)] py-10 sm:py-12">
           <div className="max-w-[1120px] mx-auto px-4 sm:px-6">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
@@ -578,8 +579,14 @@ export default function ProfileSeoSection({
                 </Link>
               ))}
             </div>
+
+            <AdSlot placement="footer" className="mt-8 mb-0" />
           </div>
         </section>
+      ) : (
+        <div className="w-full max-w-[1120px] mx-auto px-4 sm:px-6">
+          <AdSlot placement="footer" />
+        </div>
       )}
     </div>
   );

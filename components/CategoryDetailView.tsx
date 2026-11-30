@@ -4,6 +4,7 @@
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import AdSlot from '@/components/AdSlot';
 import TikTokProfileViewer from '@/components/TikTokProfileViewer';
 import {
   CategoryData,
@@ -390,7 +391,7 @@ export default function CategoryDetailView({
             </section>
           )}
 
-          {/* Band 3: Explore Other Categories */}
+          {/* Band 3: Explore Other Categories & Footer Ad Slot */}
           <section className="w-full bg-[var(--surface-canvas)] py-10 sm:py-12">
             <div className="max-w-[1120px] mx-auto px-4 sm:px-6">
               <div className="flex items-center justify-between mb-4">
@@ -421,6 +422,8 @@ export default function CategoryDetailView({
                   );
                 })}
               </div>
+
+              <AdSlot placement="footer" className="mt-8 mb-0" />
             </div>
           </section>
         </div>

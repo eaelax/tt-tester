@@ -16,6 +16,7 @@ import {
   hasActiveAdSlots,
   sanitizeVerificationCode,
 } from '@/lib/settings-defaults';
+import { SiteSettingsProvider } from '@/lib/settings-store';
 import CustomHeadScripts from '@/components/CustomHeadScripts';
 import ConsentBanner from '@/components/ConsentBanner';
 import './globals.css';
@@ -97,6 +98,11 @@ function buildGoogleFontsHref(lang: LanguageCode): string {
     .join('&')}&display=swap`;
 }
 
+function buildConsentInitScript(isEeaRegion: boolean): string {
+  const defaultFlag = isEeaRegion ? 'false' : 'true';
+  return `(function(){try{window.dataLayer=window.dataLayer||[];if(typeof window.gtag!=='function'){window.gtag=function(){window.dataLayer.push(arguments);};}var ads=${defaultFlag};var analytics=${defaultFlag};try{var raw=window.localStorage.getItem('tpv_consent_v2');if(raw){var parsed=JSON.parse(raw);if(parsed&&typeof parsed.ads==='boolean'&&typeof parsed.analytics==='boolean'){ads=parsed.ads;analytics=parsed.analytics;}}}catch(e){}window.gtag('consent','default',{ad_storage:ads?'granted':'denied',ad_user_data:ads?'granted':'denied',ad_personalization:ads?'granted':'denied',analytics_storage:analytics?'granted':'denied',wait_for_update:500});}catch(e){}})();`;
+}
+
 export default async function RootLayout({
   children,
 }: {
@@ -150,6 +156,13 @@ export default async function RootLayout({
         {bingSiteVerification ? (
           <meta name="msvalidate.01" content={bingSiteVerification} />
         ) : null}
+        {consentInitialEnabled ? (
+          <script
+            dangerouslySetInnerHTML={{
+              __html: buildConsentInitScript(isEeaRegion),
+            }}
+          />
+        ) : null}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
@@ -160,18 +173,20 @@ export default async function RootLayout({
         <link rel="stylesheet" href={googleFontsHref} />
       </head>
       <body className="min-h-screen bg-[var(--surface-canvas)] text-[var(--ink-primary)] font-sans antialiased overflow-x-clip selection:bg-[var(--accent-soft)] selection:text-[var(--accent-primary-text)]">
-        <I18nProvider
-          initialLang={lang}
-          initialUiDict={uiDict}
-          initialPageDict={pageDict}
-        >
-          <CustomHeadScripts initialCode={customHeadCode} />
-          {children}
-          <ConsentBanner
-            initialEnabled={consentInitialEnabled}
-            isEeaRegion={isEeaRegion}
-          />
-        </I18nProvider>
+        <SiteSettingsProvider initialSettings={settings}>
+          <I18nProvider
+            initialLang={lang}
+            initialUiDict={uiDict}
+            initialPageDict={pageDict}
+          >
+            <CustomHeadScripts initialCode={customHeadCode} />
+            {children}
+            <ConsentBanner
+              initialEnabled={consentInitialEnabled}
+              isEeaRegion={isEeaRegion}
+            />
+          </I18nProvider>
+        </SiteSettingsProvider>
       </body>
     </html>
   );

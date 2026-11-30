@@ -1,7 +1,7 @@
 // File: components/TikTokProfileViewer.tsx
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, Fragment } from 'react';
 import { AnimatePresence } from 'motion/react';
 import {
   Search,
@@ -35,6 +35,7 @@ import {
   parseTikTokTarget,
   sanitizeUsername,
 } from '@/lib/tiktok-client';
+import { useSiteSettings } from '@/lib/settings-store';
 import { useI18n } from '@/lib/i18n/context';
 
 export interface Author {
@@ -139,6 +140,7 @@ export default function TikTokProfileViewer({
   children,
 }: TikTokProfileViewerProps) {
   const { t, translateText, localizeHref } = useI18n();
+  const [settings] = useSiteSettings();
 
   const [usernameInput, setUsernameInput] = useState(initialUsername);
   const [loading, setLoading] = useState(false);
@@ -185,6 +187,18 @@ export default function TikTokProfileViewer({
   const lastDownloadedKeyRef = useRef<string>('');
   const videoCardRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const hasActiveResult = Boolean(authorProfile || videos.length > 0 || loading);
+
+  const hasActiveInGridAd = Boolean(
+    settings.ads?.some(
+      (a) =>
+        a.placement === 'in_grid' &&
+        a.enabled &&
+        typeof a.code === 'string' &&
+        a.code.trim().length > 0 &&
+        !a.code.includes('ad-placeholder') &&
+        String(a.placement) !== 'modal'
+    )
+  );
 
   const resolvedTitle = titleKey
     ? t(titleKey, titleVars)
@@ -329,7 +343,7 @@ export default function TikTokProfileViewer({
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (eventShouldClose(e)) {
         if (counterModalOpen) {
           handleCloseCounterModal();
         } else if (selectedVideo) {
@@ -337,6 +351,9 @@ export default function TikTokProfileViewer({
         }
       }
     };
+    function eventShouldClose(e: KeyboardEvent) {
+      return e.key === 'Escape';
+    }
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [selectedVideo, counterModalOpen, closeModal, handleCloseCounterModal]);
@@ -992,6 +1009,10 @@ export default function TikTokProfileViewer({
         </div>
       )}
 
+      <div className="w-full max-w-6xl mx-auto px-4 sm:px-6">
+        <AdSlot placement="header" />
+      </div>
+
       {(authorProfile || (videos.length > 0 && !loading)) && (
         <div
           ref={resultsRef}
@@ -1190,136 +1211,145 @@ export default function TikTokProfileViewer({
                     const duration = formatDuration(video.duration);
                     const isHighlighted = highlightedVideoKey === videoKey;
                     const slideCount = video.images?.length || 0;
+                    const showInGridAfterCard =
+                      hasActiveInGridAd && videos.length >= 10 && index === 9;
 
                     return (
-                      <div
-                        key={videoKey}
-                        ref={(el) => {
-                          if (el) {
-                            videoCardRefs.current.set(videoKey, el);
-                          } else {
-                            videoCardRefs.current.delete(videoKey);
-                          }
-                        }}
-                        onClick={() => void openModal(video, videoKey)}
-                        role="button"
-                        tabIndex={0}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            void openModal(video, videoKey);
-                          }
-                        }}
-                        className={`group relative aspect-[9/16] rounded-xl overflow-hidden bg-zinc-950 border cursor-pointer shadow-[var(--shadow-card)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
-                          isHighlighted
-                            ? 'border-[var(--accent-primary)] ring-2 ring-[var(--accent-primary)]/30'
-                            : 'border-[var(--border-subtle)] hover:border-[var(--accent-primary)]'
-                        }`}
-                      >
-                        {coverImg ? (
-                          /* eslint-disable-next-line @next/next/no-img-element */
-                          <img
-                            src={coverImg}
-                            alt={video.title || t('modal.defaultVideoTitle')}
-                            referrerPolicy="no-referrer"
-                            loading="lazy"
-                            data-step="0"
-                            className="w-full h-full object-cover bg-zinc-950 pointer-events-none"
-                            onError={(e) => {
-                              const target = e.currentTarget as HTMLImageElement;
-                              const step = target.getAttribute('data-step') || '0';
+                      <Fragment key={videoKey}>
+                        <div
+                          ref={(el) => {
+                            if (el) {
+                              videoCardRefs.current.set(videoKey, el);
+                            } else {
+                              videoCardRefs.current.delete(videoKey);
+                            }
+                          }}
+                          onClick={() => void openModal(video, videoKey)}
+                          role="button"
+                          tabIndex={0}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              void openModal(video, videoKey);
+                            }
+                          }}
+                          className={`group relative aspect-[9/16] rounded-xl overflow-hidden bg-zinc-950 border cursor-pointer shadow-[var(--shadow-card)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+                            isHighlighted
+                              ? 'border-[var(--accent-primary)] ring-2 ring-[var(--accent-primary)]/30'
+                              : 'border-[var(--border-subtle)] hover:border-[var(--accent-primary)]'
+                          }`}
+                        >
+                          {coverImg ? (
+                            /* eslint-disable-next-line @next/next/no-img-element */
+                            <img
+                              src={coverImg}
+                              alt={video.title || t('modal.defaultVideoTitle')}
+                              referrerPolicy="no-referrer"
+                              loading="lazy"
+                              data-step="0"
+                              className="w-full h-full object-cover bg-zinc-950 pointer-events-none"
+                              onError={(e) => {
+                                const target = e.currentTarget as HTMLImageElement;
+                                const step = target.getAttribute('data-step') || '0';
 
-                              if (
-                                step === '0' &&
-                                video.origin_cover &&
-                                video.origin_cover !== coverImg
-                              ) {
-                                target.setAttribute('data-step', '1');
-                                target.src = video.origin_cover;
-                                return;
-                              }
+                                if (
+                                  step === '0' &&
+                                  video.origin_cover &&
+                                  video.origin_cover !== coverImg
+                                ) {
+                                  target.setAttribute('data-step', '1');
+                                  target.src = video.origin_cover;
+                                  return;
+                                }
 
-                              target.style.display = 'none';
-                            }}
-                          />
-                        ) : null}
+                                target.style.display = 'none';
+                              }}
+                            />
+                          ) : null}
 
-                        <div className="absolute inset-0 flex items-center justify-center bg-zinc-950/15 group-hover:bg-zinc-950/35 transition-colors duration-200 pointer-events-none">
-                          <div className="w-12 h-12 rounded-2xl bg-zinc-950/60 backdrop-blur-sm border border-white/35 text-white flex items-center justify-center shadow-lg transition-all duration-200 group-hover:bg-[var(--accent-primary)] group-hover:border-[var(--accent-primary)] group-hover:text-white group-hover:scale-110 group-hover:shadow-[0_6px_20px_rgba(225,29,72,0.45)]">
-                            {slideCount > 0 ? (
-                              <ImageIcon className="w-5 h-5" />
-                            ) : (
-                              <Play className="w-5 h-5 fill-current translate-x-0.5" />
-                            )}
+                          <div className="absolute inset-0 flex items-center justify-center bg-zinc-950/15 group-hover:bg-zinc-950/35 transition-colors duration-200 pointer-events-none">
+                            <div className="w-12 h-12 rounded-2xl bg-zinc-950/60 backdrop-blur-sm border border-white/35 text-white flex items-center justify-center shadow-lg transition-all duration-200 group-hover:bg-[var(--accent-primary)] group-hover:border-[var(--accent-primary)] group-hover:text-white group-hover:scale-110 group-hover:shadow-[0_6px_20px_rgba(225,29,72,0.45)]">
+                              {slideCount > 0 ? (
+                                <ImageIcon className="w-5 h-5" />
+                              ) : (
+                                <Play className="w-5 h-5 fill-current translate-x-0.5" />
+                              )}
+                            </div>
                           </div>
-                        </div>
 
-                        <div className="absolute inset-x-0 top-0 p-2.5 flex justify-between items-start bg-gradient-to-b from-zinc-950/75 via-zinc-950/20 to-transparent pointer-events-none">
-                          <span
-                            dir="ltr"
-                            className="text-[11px] font-mono tabular-nums font-semibold px-2 py-0.5 rounded-md bg-zinc-950/75 text-white"
-                          >
-                            #{index + 1}
-                          </span>
-                          {slideCount > 0 ? (
-                            <span
-                              dir="ltr"
-                              className="text-[11px] font-mono tabular-nums font-semibold px-2 py-0.5 rounded-md bg-zinc-950/75 text-white inline-flex items-center gap-1"
-                            >
-                              <ImageIcon className="w-3 h-3" />
-                              <span>{slideCount}</span>
-                            </span>
-                          ) : duration ? (
+                          <div className="absolute inset-x-0 top-0 p-2.5 flex justify-between items-start bg-gradient-to-b from-zinc-950/75 via-zinc-950/20 to-transparent pointer-events-none">
                             <span
                               dir="ltr"
                               className="text-[11px] font-mono tabular-nums font-semibold px-2 py-0.5 rounded-md bg-zinc-950/75 text-white"
                             >
-                              {duration}
+                              #{index + 1}
                             </span>
-                          ) : null}
-                        </div>
-
-                        <div className="absolute inset-x-0 bottom-0 px-3 py-3 bg-gradient-to-t from-zinc-950/95 via-zinc-950/80 to-transparent flex flex-col gap-2 pointer-events-none text-start">
-                          <p className="text-xs text-white/95 line-clamp-2 font-medium leading-snug">
-                            {video.title || t('profile.watchVideo')}
-                          </p>
-
-                          <div
-                            dir="ltr"
-                            className="grid grid-cols-3 items-center gap-1 text-xs text-white font-mono tabular-nums font-semibold pt-2 border-t border-white/20 w-full"
-                          >
-                            <span
-                              className="flex items-center justify-start gap-1.5 min-w-0"
-                              title={`${video.play_count || 0}`}
-                            >
-                              <Play className="w-3.5 h-3.5 fill-white text-white shrink-0" />
-                              <span className="truncate">
-                                {formatNumber(video.play_count)}
+                            {slideCount > 0 ? (
+                              <span
+                                dir="ltr"
+                                className="text-[11px] font-mono tabular-nums font-semibold px-2 py-0.5 rounded-md bg-zinc-950/75 text-white inline-flex items-center gap-1"
+                              >
+                                <ImageIcon className="w-3 h-3" />
+                                <span>{slideCount}</span>
                               </span>
-                            </span>
-
-                            <span
-                              className="flex items-center justify-center gap-1.5 min-w-0"
-                              title={`${video.digg_count || 0}`}
-                            >
-                              <Heart className="w-3.5 h-3.5 fill-[var(--accent-primary)] text-[var(--accent-primary)] shrink-0" />
-                              <span className="truncate">
-                                {formatNumber(video.digg_count)}
+                            ) : duration ? (
+                              <span
+                                dir="ltr"
+                                className="text-[11px] font-mono tabular-nums font-semibold px-2 py-0.5 rounded-md bg-zinc-950/75 text-white"
+                              >
+                                {duration}
                               </span>
-                            </span>
+                            ) : null}
+                          </div>
 
-                            <span
-                              className="flex items-center justify-end gap-1.5 min-w-0"
-                              title={`${video.share_count || 0}`}
+                          <div className="absolute inset-x-0 bottom-0 px-3 py-3 bg-gradient-to-t from-zinc-950/95 via-zinc-950/80 to-transparent flex flex-col gap-2 pointer-events-none text-start">
+                            <p className="text-xs text-white/95 line-clamp-2 font-medium leading-snug">
+                              {video.title || t('profile.watchVideo')}
+                            </p>
+
+                            <div
+                              dir="ltr"
+                              className="grid grid-cols-3 items-center gap-1 text-xs text-white font-mono tabular-nums font-semibold pt-2 border-t border-white/20 w-full"
                             >
-                              <Share2 className="w-3.5 h-3.5 shrink-0" />
-                              <span className="truncate">
-                                {formatNumber(video.share_count)}
+                              <span
+                                className="flex items-center justify-start gap-1.5 min-w-0"
+                                title={`${video.play_count || 0}`}
+                              >
+                                <Play className="w-3.5 h-3.5 fill-white text-white shrink-0" />
+                                <span className="truncate">
+                                  {formatNumber(video.play_count)}
+                                </span>
                               </span>
-                            </span>
+
+                              <span
+                                className="flex items-center justify-center gap-1.5 min-w-0"
+                                title={`${video.digg_count || 0}`}
+                              >
+                                <Heart className="w-3.5 h-3.5 fill-[var(--accent-primary)] text-[var(--accent-primary)] shrink-0" />
+                                <span className="truncate">
+                                  {formatNumber(video.digg_count)}
+                                </span>
+                              </span>
+
+                              <span
+                                className="flex items-center justify-end gap-1.5 min-w-0"
+                                title={`${video.share_count || 0}`}
+                              >
+                                <Share2 className="w-3.5 h-3.5 shrink-0" />
+                                <span className="truncate">
+                                  {formatNumber(video.share_count)}
+                                </span>
+                              </span>
+                            </div>
                           </div>
                         </div>
-                      </div>
+
+                        {showInGridAfterCard && (
+                          <div className="col-span-full">
+                            <AdSlot placement="in_grid" />
+                          </div>
+                        )}
+                      </Fragment>
                     );
                   })}
                 </div>

@@ -5,6 +5,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Search, ChevronRight } from 'lucide-react';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import AdSlot from '@/components/AdSlot';
 import { CREATORS, CATEGORIES } from '@/lib/creators-data';
 import { useI18n } from '@/lib/i18n/context';
 
@@ -75,6 +76,8 @@ export default function CreatorsDirectoryView() {
       </section>
 
       <div className="max-w-[980px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <AdSlot placement="header" />
+
         {/* Filter & Search Bar */}
         <div className="flex flex-col md:flex-row items-center justify-between gap-3 mb-6 bg-[var(--surface-elevated)] border border-[var(--border-subtle)] p-3 rounded-xl shadow-[var(--shadow-card)]">
           <div className="relative w-full md:max-w-xs">
@@ -225,6 +228,8 @@ export default function CreatorsDirectoryView() {
             </p>
           </div>
         )}
+
+        <AdSlot placement="footer" />
       </div>
     </main>
   );

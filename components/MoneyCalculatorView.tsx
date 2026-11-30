@@ -1,3 +1,4 @@
+// File: components/MoneyCalculatorView.tsx
 'use client';
 
 import { useState } from 'react';
@@ -249,6 +250,8 @@ export default function MoneyCalculatorView() {
             </p>
           </div>
         </section>
+
+        <AdSlot placement="footer" />
       </div>
     </main>
   );

@@ -1,8 +1,10 @@
+// File: components/CategoriesPageView.tsx
 'use client';
 
 import Link from 'next/link';
 import { Play, ChevronRight } from 'lucide-react';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import AdSlot from '@/components/AdSlot';
 import { CATEGORIES } from '@/lib/creators-data';
 import { useI18n } from '@/lib/i18n/context';
 
@@ -54,6 +56,8 @@ export default function CategoriesPageView() {
       </section>
 
       <div className="max-w-[980px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <AdSlot placement="header" />
+
         {/* Categories Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-10">
           {CATEGORIES.map((cat) => {
@@ -95,6 +99,8 @@ export default function CategoriesPageView() {
             );
           })}
         </div>
+
+        <AdSlot placement="footer" />
       </div>
     </main>
   );

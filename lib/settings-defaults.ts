@@ -15,9 +15,6 @@ export interface SiteSettings {
   downloadCounterSeconds: number;
   downloadPreparingText: string;
   downloadSuccessText: string;
-  announcementEnabled: boolean;
-  announcementText: string;
-  announcementLink?: string;
   customHeadCode?: string;
   adsTxtContent: string;
   consentModeEnabled: boolean;
@@ -32,9 +29,6 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   downloadCounterSeconds: 5,
   downloadPreparingText: 'Preparing clean HD video stream in background...',
   downloadSuccessText: 'Your download is ready! Starting download...',
-  announcementEnabled: false,
-  announcementText: 'New: High-speed HD Video and MP3 Audio Downloader without watermarks.',
-  announcementLink: '/tiktok-video-downloader',
   customHeadCode: '',
   adsTxtContent: '',
   consentModeEnabled: true,
@@ -144,6 +138,7 @@ export function hasActiveAdSlots(settings: SiteSettings): boolean {
       (ad) =>
         Boolean(ad) &&
         ad.enabled &&
+        String(ad.placement) !== 'modal' &&
         typeof ad.code === 'string' &&
         ad.code.trim().length > 0 &&
         !ad.code.includes('ad-placeholder')
@@ -216,15 +211,6 @@ export function sanitizeSiteSettings(input: unknown): SiteSettings {
       typeof raw.downloadSuccessText === 'string' && raw.downloadSuccessText.trim()
         ? raw.downloadSuccessText.trim().slice(0, 280)
         : DEFAULT_SETTINGS.downloadSuccessText,
-    announcementEnabled: Boolean(raw.announcementEnabled),
-    announcementText:
-      typeof raw.announcementText === 'string'
-        ? raw.announcementText.slice(0, 280)
-        : DEFAULT_SETTINGS.announcementText,
-    announcementLink:
-      typeof raw.announcementLink === 'string'
-        ? raw.announcementLink.slice(0, 200)
-        : DEFAULT_SETTINGS.announcementLink,
     customHeadCode:
       typeof raw.customHeadCode === 'string' ? raw.customHeadCode.slice(0, 16000) : '',
     adsTxtContent: sanitizeAdsTxtContent(raw.adsTxtContent),
