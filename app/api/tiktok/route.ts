@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
   API_SECURITY_HEADERS,
-  checkRateLimit,
+  checkDistributedRateLimit,
   getClientIp,
   safeFetchTikTokWithRedirects,
 } from '@/lib/security';
@@ -720,7 +720,7 @@ async function fetchTikwmPosts(
 
 export async function GET(req: NextRequest) {
   const clientIp = getClientIp(req.headers);
-  const limit = checkRateLimit(
+  const limit = await checkDistributedRateLimit(
     `api_tiktok:${clientIp}`,
     MAX_REQUESTS_PER_MINUTE,
     RATE_LIMIT_WINDOW_MS

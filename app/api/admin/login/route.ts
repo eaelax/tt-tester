@@ -8,7 +8,7 @@ import {
 } from '@/lib/admin-auth';
 import {
   API_SECURITY_HEADERS,
-  checkRateLimit,
+  checkDistributedRateLimit,
   getClientIp,
   isValidSameOrigin,
 } from '@/lib/security';
@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
   }
 
   const clientIp = getClientIp(req.headers);
-  const limit = checkRateLimit(
+  const limit = await checkDistributedRateLimit(
     `admin_login:${clientIp}`,
     MAX_LOGIN_ATTEMPTS,
     LOGIN_WINDOW_MS

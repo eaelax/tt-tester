@@ -1,5 +1,5 @@
 // File: app/api/settings/route.ts
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
 import { isRequestAuthenticated } from '@/lib/admin-auth';
 import {
@@ -9,7 +9,7 @@ import {
 } from '@/lib/server-settings';
 import {
   API_SECURITY_HEADERS,
-  checkRateLimit,
+  checkDistributedRateLimit,
   getClientIp,
   isValidSameOrigin,
 } from '@/lib/security';
@@ -18,11 +18,10 @@ const MAX_SETTINGS_UPDATES_PER_MINUTE = 30;
 const SETTINGS_WINDOW_MS = 60 * 1000;
 
 export async function GET() {
-  const { settings, backend } = await getServerSettings();
+  const { settings } = await getServerSettings();
   return NextResponse.json(
     {
       settings,
-      backend,
     },
     {
       status: 200,
@@ -61,7 +60,7 @@ export async function PUT(req: NextRequest) {
   }
 
   const clientIp = getClientIp(req.headers);
-  const limit = checkRateLimit(
+  const limit = await checkDistributedRateLimit(
     `admin_settings:${clientIp}`,
     MAX_SETTINGS_UPDATES_PER_MINUTE,
     SETTINGS_WINDOW_MS
@@ -97,6 +96,7 @@ export async function PUT(req: NextRequest) {
     const result = await saveServerSettings(body);
 
     try {
+      revalidateTag('site-settings');
       revalidatePath('/ads.txt');
       revalidatePath('/', 'layout');
     } catch {

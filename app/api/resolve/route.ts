@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
   API_SECURITY_HEADERS,
-  checkRateLimit,
+  checkDistributedRateLimit,
   getClientIp,
   isAllowedTikTokUrl,
   safeFetchTikTokWithRedirects,
@@ -341,7 +341,7 @@ async function resolveFromPublicJsonFallback(
 
 export async function GET(req: NextRequest) {
   const clientIp = getClientIp(req.headers);
-  const limit = checkRateLimit(
+  const limit = await checkDistributedRateLimit(
     `api_resolve:${clientIp}`,
     MAX_REQUESTS_PER_MINUTE,
     RATE_LIMIT_WINDOW_MS

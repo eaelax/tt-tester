@@ -61,7 +61,7 @@ export const metadata: Metadata = {
   title: 'Tik Profiles Viewer - Free TikTok Profile Viewer & HD Downloader',
   description:
     'View any TikTok profile anonymously, watch videos, and download watermark-free HD videos and MP3 audio for free on TikProfilesViewer.com.',
-  referrer: 'no-referrer',
+  referrer: 'strict-origin-when-cross-origin',
   openGraph: {
     title: 'Tik Profiles Viewer - Free TikTok Profile Viewer & HD Downloader',
     description:
