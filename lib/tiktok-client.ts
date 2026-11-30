@@ -1,10 +1,11 @@
+// File: lib/tiktok-client.ts
 /**
  * Client-side media and API controller.
  * - Zero server media bandwidth: all videos, covers, slides, avatars, and MP4/MP3 downloads
  *   load directly in the visitor's browser with referrerPolicy="no-referrer" and no /api/proxy.
- * - Client-first JSON lookups: attempts lightweight browser-side JSON fetches first
- *   (using the visitor's IP when CORS permits, 0 Vercel invocations) and falls back to
- *   edge-cached /api/tiktok and /api/resolve JSON endpoints.
+ * - Client-first JSON lookups: attempts sequential browser-side JSON fetches first
+ *   (avoiding concurrent TikWM per-IP rate-limit bursts, 0 Vercel invocations) and falls back
+ *   to edge-cached /api/tiktok and /api/resolve JSON endpoints.
  */
 
 export interface TikTokVideoItem {
@@ -107,10 +108,64 @@ export type ParsedTikTokTarget =
 
 type JsonRecord = Record<string, unknown>;
 
+const MAX_PROFILE_CACHE_ENTRIES = 50;
+const PROFILE_CACHE_TTL_MS = 120_000;
+const TIKWM_RETRY_DELAY_MS = 700;
+
 const profileCache = new Map<
   string,
   { data: TikTokProfileApiResponse; expiresAt: number }
 >();
+
+function pruneExpiredProfileCache(now = Date.now()): void {
+  profileCache.forEach((entry, key) => {
+    if (entry.expiresAt <= now) {
+      profileCache.delete(key);
+    }
+  });
+}
+
+function getCachedProfile(cleanUser: string): TikTokProfileApiResponse | null {
+  const now = Date.now();
+  pruneExpiredProfileCache(now);
+
+  const cached = profileCache.get(cleanUser);
+  if (!cached) {
+    return null;
+  }
+
+  // Refresh insertion order for LRU eviction when cache is full
+  profileCache.delete(cleanUser);
+  profileCache.set(cleanUser, cached);
+  return cached.data;
+}
+
+function setCachedProfile(
+  cleanUser: string,
+  data: TikTokProfileApiResponse
+): void {
+  const now = Date.now();
+  pruneExpiredProfileCache(now);
+
+  if (profileCache.has(cleanUser)) {
+    profileCache.delete(cleanUser);
+  }
+
+  while (profileCache.size >= MAX_PROFILE_CACHE_ENTRIES) {
+    const oldestKey = profileCache.keys().next().value;
+    if (oldestKey === undefined) break;
+    profileCache.delete(oldestKey);
+  }
+
+  profileCache.set(cleanUser, {
+    data,
+    expiresAt: now + PROFILE_CACHE_TTL_MS,
+  });
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 function asObj(val: unknown): JsonRecord {
   return val && typeof val === 'object' ? (val as JsonRecord) : {};
@@ -288,38 +343,6 @@ async function tryBrowserDirectProfileFetch(
   cleanUser: string
 ): Promise<TikTokProfileApiResponse | null> {
   try {
-    const [infoRes, postsRes] = await Promise.all([
-      fetch(
-        `https://www.tikwm.com/api/user/info?unique_id=${encodeURIComponent(cleanUser)}`,
-        {
-          method: 'GET',
-          mode: 'cors',
-          referrerPolicy: 'no-referrer',
-          credentials: 'omit',
-          signal: AbortSignal.timeout(3500),
-        }
-      ),
-      fetch(
-        `https://www.tikwm.com/api/user/posts?unique_id=${encodeURIComponent(
-          cleanUser
-        )}&count=30&cursor=0`,
-        {
-          method: 'GET',
-          mode: 'cors',
-          referrerPolicy: 'no-referrer',
-          credentials: 'omit',
-          signal: AbortSignal.timeout(3500),
-        }
-      ),
-    ]);
-
-    if (!postsRes.ok) return null;
-    const postsJson = (await postsRes.json()) as JsonRecord;
-    if (postsJson.code !== 0 || !postsJson.data) return null;
-
-    const postsData = asObj(postsJson.data);
-    const rawVideos = Array.isArray(postsData.videos) ? postsData.videos : [];
-
     let userSummary: TikTokUserSummary = {
       id: cleanUser,
       unique_id: cleanUser,
@@ -334,54 +357,145 @@ async function tryBrowserDirectProfileFetch(
       followerCount: null,
       followingCount: null,
       heartCount: null,
-      videoCount: rawVideos.length,
+      videoCount: 0,
     };
 
-    if (infoRes.ok) {
-      const infoJson = (await infoRes.json()) as JsonRecord;
-      if (infoJson.code === 0 && infoJson.data) {
-        const infoData = asObj(infoJson.data);
-        const u = asObj(infoData.user);
-        const s = asObj(infoData.stats);
-        userSummary = {
-          id: asStr(u.id || u.secUid, cleanUser),
-          secUid: asStr(u.secUid),
-          unique_id: asStr(u.uniqueId, cleanUser),
-          nickname: asStr(u.nickname || u.uniqueId, cleanUser),
-          avatar: normalizeMediaUrl(
-            asStr(u.avatarLarger) ||
-              asStr(u.avatarMedium) ||
-              asStr(u.avatarThumb)
-          ),
-          signature: asStr(u.signature),
-          verified: Boolean(u.verified),
-          status: Boolean(u.secret || u.privateAccount) ? 'private' : 'active',
-        };
-        statsSummary = {
-          followerCount:
-            s.followerCount !== undefined ? asNum(s.followerCount) : null,
-          followingCount:
-            s.followingCount !== undefined ? asNum(s.followingCount) : null,
-          heartCount:
-            s.heart !== undefined
-              ? asNum(s.heart)
-              : s.heartCount !== undefined
-              ? asNum(s.heartCount)
-              : null,
-          videoCount: asNum(s.videoCount, rawVideos.length),
-        };
+    let hasUserInfo = false;
+
+    // Step 1: Fetch user/info first to avoid concurrent per-IP TikWM rate-limit bursts
+    try {
+      const infoRes = await fetch(
+        `https://www.tikwm.com/api/user/info?unique_id=${encodeURIComponent(cleanUser)}`,
+        {
+          method: 'GET',
+          mode: 'cors',
+          referrerPolicy: 'no-referrer',
+          credentials: 'omit',
+          signal: AbortSignal.timeout(3500),
+        }
+      );
+
+      if (infoRes.ok) {
+        const infoJson = (await infoRes.json()) as JsonRecord;
+        if (infoJson.code === 0 && infoJson.data) {
+          hasUserInfo = true;
+          const infoData = asObj(infoJson.data);
+          const u = asObj(infoData.user);
+          const s = asObj(infoData.stats);
+          const isPrivate = Boolean(u.secret || u.privateAccount);
+
+          userSummary = {
+            id: asStr(u.id || u.secUid, cleanUser),
+            secUid: asStr(u.secUid),
+            unique_id: asStr(u.uniqueId, cleanUser),
+            nickname: asStr(u.nickname || u.uniqueId, cleanUser),
+            avatar: normalizeMediaUrl(
+              asStr(u.avatarLarger) ||
+                asStr(u.avatarMedium) ||
+                asStr(u.avatarThumb)
+            ),
+            signature: asStr(u.signature),
+            verified: Boolean(u.verified),
+            status: isPrivate ? 'private' : 'active',
+          };
+
+          statsSummary = {
+            followerCount:
+              s.followerCount !== undefined ? asNum(s.followerCount) : null,
+            followingCount:
+              s.followingCount !== undefined ? asNum(s.followingCount) : null,
+            heartCount:
+              s.heart !== undefined
+                ? asNum(s.heart)
+                : s.heartCount !== undefined
+                ? asNum(s.heartCount)
+                : null,
+            videoCount: asNum(s.videoCount),
+          };
+
+          // Return immediately for private accounts without calling user/posts
+          if (isPrivate) {
+            return {
+              code: 0,
+              msg: 'User profile is private.',
+              data: {
+                user: userSummary,
+                stats: statsSummary,
+                videos: [],
+                cursor: null,
+                hasMore: false,
+              },
+            };
+          }
+        }
       }
-    } else if (rawVideos.length > 0) {
-      const firstAuthor = asObj(asObj(rawVideos[0]).author);
-      if (firstAuthor.unique_id || firstAuthor.nickname) {
-        userSummary = {
-          ...userSummary,
-          id: asStr(firstAuthor.id, cleanUser),
-          unique_id: asStr(firstAuthor.unique_id, cleanUser),
-          nickname: asStr(firstAuthor.nickname, cleanUser),
-          avatar: normalizeMediaUrl(asStr(firstAuthor.avatar)),
-        };
+    } catch {
+      // Proceed to user/posts attempt; fallback to /api/tiktok handles full resolution if needed
+    }
+
+    // Step 2: Fetch user/posts with one rate-limit / non-zero retry after 700ms
+    let postsJson: JsonRecord | null = null;
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const postsRes = await fetch(
+          `https://www.tikwm.com/api/user/posts?unique_id=${encodeURIComponent(
+            cleanUser
+          )}&count=30&cursor=0`,
+          {
+            method: 'GET',
+            mode: 'cors',
+            referrerPolicy: 'no-referrer',
+            credentials: 'omit',
+            signal: AbortSignal.timeout(3500),
+          }
+        );
+
+        if (postsRes.ok) {
+          const parsed = (await postsRes.json()) as JsonRecord;
+          if (parsed.code === 0 && parsed.data) {
+            postsJson = parsed;
+            break;
+          }
+        }
+      } catch {
+        // Retry once if on attempt 0
       }
+
+      if (attempt === 0) {
+        await sleep(TIKWM_RETRY_DELAY_MS);
+      }
+    }
+
+    if (!postsJson || postsJson.code !== 0 || !postsJson.data) {
+      return null;
+    }
+
+    const postsData = asObj(postsJson.data);
+    const rawVideos = Array.isArray(postsData.videos) ? postsData.videos : [];
+
+    if (!hasUserInfo) {
+      statsSummary = {
+        ...statsSummary,
+        videoCount: rawVideos.length,
+      };
+      if (rawVideos.length > 0) {
+        const firstAuthor = asObj(asObj(rawVideos[0]).author);
+        if (firstAuthor.unique_id || firstAuthor.nickname) {
+          userSummary = {
+            ...userSummary,
+            id: asStr(firstAuthor.id, cleanUser),
+            unique_id: asStr(firstAuthor.unique_id, cleanUser),
+            nickname: asStr(firstAuthor.nickname, cleanUser),
+            avatar: normalizeMediaUrl(asStr(firstAuthor.avatar)),
+          };
+        }
+      }
+    } else if (statsSummary.videoCount === 0 && rawVideos.length > 0) {
+      statsSummary = {
+        ...statsSummary,
+        videoCount: rawVideos.length,
+      };
     }
 
     const mappedVideos = rawVideos.map((item) =>
@@ -410,7 +524,7 @@ async function tryBrowserDirectProfileFetch(
 
 /**
  * Fetches profile metadata + initial video feed.
- * Attempts browser-first JSON lookup (0 Vercel invocations) and falls back to /api/tiktok.
+ * Attempts sequential browser-first JSON lookup (0 Vercel invocations) and falls back to /api/tiktok.
  */
 export async function fetchProfileDirect(
   username: string
@@ -420,17 +534,14 @@ export async function fetchProfileDirect(
     throw new Error('Please enter a valid TikTok username.');
   }
 
-  const cached = profileCache.get(clean);
-  if (cached && cached.expiresAt > Date.now()) {
-    return cached.data;
+  const cached = getCachedProfile(clean);
+  if (cached) {
+    return cached;
   }
 
   const directResult = await tryBrowserDirectProfileFetch(clean);
   if (directResult && directResult.code === 0 && directResult.data) {
-    profileCache.set(clean, {
-      data: directResult,
-      expiresAt: Date.now() + 120_000,
-    });
+    setCachedProfile(clean, directResult);
     return directResult;
   }
 
@@ -450,12 +561,9 @@ export async function fetchProfileDirect(
   if (
     serverJson.code === 0 &&
     serverJson.data &&
-    serverJson.data.videos.length > 0
+    (serverJson.data.videos.length > 0 || serverJson.data.user?.status === 'private')
   ) {
-    profileCache.set(clean, {
-      data: serverJson,
-      expiresAt: Date.now() + 120_000,
-    });
+    setCachedProfile(clean, serverJson);
   }
 
   return serverJson;

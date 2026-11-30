@@ -159,6 +159,7 @@ export default function TikTokProfileViewer({
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
   const [downloadingVideo, setDownloadingVideo] = useState(false);
   const [downloadingAudio, setDownloadingAudio] = useState(false);
+  const [modalError, setModalError] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const [highlightedVideoKey, setHighlightedVideoKey] = useState<string | null>(null);
 
@@ -175,6 +176,7 @@ export default function TikTokProfileViewer({
     title: '',
   });
 
+  const requestSeqRef = useRef(0);
   const modalVideoRef = useRef<HTMLVideoElement | null>(null);
   const resultsRef = useRef<HTMLDivElement | null>(null);
   const playbackFallbackStepRef = useRef<number>(0);
@@ -244,10 +246,12 @@ export default function TikTokProfileViewer({
     setIsVideoPlaying(false);
     setDownloadingVideo(false);
     setDownloadingAudio(false);
+    setModalError(null);
     playbackFallbackStepRef.current = 0;
   }, []);
 
   const handleResetHome = useCallback(() => {
+    requestSeqRef.current += 1;
     closeModal();
     setCounterModalOpen(false);
     setUsernameInput('');
@@ -346,6 +350,7 @@ export default function TikTokProfileViewer({
       activeCardKeyRef.current = cardKey;
       playbackFallbackStepRef.current = 0;
 
+      setModalError(null);
       setIsVideoPlaying(false);
       setActiveSlideIndex(0);
       setSelectedVideo(video);
@@ -412,12 +417,16 @@ export default function TikTokProfileViewer({
       const parsedTarget = parseTikTokTarget(rawQuery);
 
       if (parsedTarget.kind === 'empty') {
+        requestSeqRef.current += 1;
+        setLoading(false);
         setErrorMsg(t('search.errorEmpty'));
         setCanRetry(false);
         return;
       }
 
+      const reqId = ++requestSeqRef.current;
       setLoading(true);
+      setLoadingMore(false);
       setErrorMsg(null);
       setCanRetry(false);
       setNextCursor(null);
@@ -426,7 +435,13 @@ export default function TikTokProfileViewer({
       try {
         if (parsedTarget.kind === 'post') {
           const resolved = await resolvePostByUrlDirect(parsedTarget.url);
-          if (!resolved || resolved.rateLimited || (!resolved.play && !resolved.images?.length && !resolved.music)) {
+          if (reqId !== requestSeqRef.current) return;
+
+          if (
+            !resolved ||
+            resolved.rateLimited ||
+            (!resolved.play && !resolved.images?.length && !resolved.music)
+          ) {
             setErrorMsg(
               resolved?.rateLimited
                 ? t('search.upstreamBusy')
@@ -489,12 +504,12 @@ export default function TikTokProfileViewer({
 
         const targetUser = parsedTarget.username;
         const result = await fetchProfileDirect(targetUser);
+        if (reqId !== requestSeqRef.current) return;
 
         if (!result || result.code !== 0 || !result.data) {
-          const errorText =
-            result?.rateLimited
-              ? t('search.upstreamBusy')
-              : result?.msg || t('search.errorNotFound', { username: targetUser });
+          const errorText = result?.rateLimited
+            ? t('search.upstreamBusy')
+            : result?.msg || t('search.errorNotFound', { username: targetUser });
           setErrorMsg(errorText);
           setCanRetry(Boolean(result?.rateLimited));
           setAuthorProfile(null);
@@ -549,6 +564,7 @@ export default function TikTokProfileViewer({
           scrollToResults();
         }
       } catch (err: unknown) {
+        if (reqId !== requestSeqRef.current) return;
         const msg =
           err instanceof Error ? err.message : t('search.errorFailed');
         setErrorMsg(msg);
@@ -557,27 +573,13 @@ export default function TikTokProfileViewer({
         setProfileStats(null);
         setVideos([]);
       } finally {
-        setLoading(false);
+        if (reqId === requestSeqRef.current) {
+          setLoading(false);
+        }
       }
     },
     [usernameInput, scrollToResults, openModal, t]
   );
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const onHeaderSearch = (event: Event) => {
-      const customEvent = event as CustomEvent<{ username?: string }>;
-      const target = customEvent.detail?.username;
-      if (target) {
-        setUsernameInput(target);
-        void handleSearch(target, true);
-      }
-    };
-    window.addEventListener('tpv:search-username', onHeaderSearch);
-    return () => {
-      window.removeEventListener('tpv:search-username', onHeaderSearch);
-    };
-  }, [handleSearch]);
 
   const searchedRef = useRef(false);
   useEffect(() => {
@@ -592,6 +594,7 @@ export default function TikTokProfileViewer({
 
   const handleShowMoreVideos = async () => {
     if (!authorProfile?.unique_id || !nextCursor || loadingMore) return;
+    const reqIdAtStart = requestSeqRef.current;
     setLoadingMore(true);
 
     try {
@@ -601,6 +604,8 @@ export default function TikTokProfileViewer({
         15,
         authorProfile.secUid || ''
       );
+
+      if (reqIdAtStart !== requestSeqRef.current) return;
 
       if (batch.videos.length > 0) {
         setVideos((prev) => {
@@ -627,9 +632,13 @@ export default function TikTokProfileViewer({
         }
       }
     } catch {
-      setHasMore(false);
+      if (reqIdAtStart === requestSeqRef.current) {
+        setHasMore(false);
+      }
     } finally {
-      setLoadingMore(false);
+      if (reqIdAtStart === requestSeqRef.current) {
+        setLoadingMore(false);
+      }
     }
   };
 
@@ -672,6 +681,7 @@ export default function TikTokProfileViewer({
     if (modalVideoRef.current) {
       modalVideoRef.current.pause();
     }
+    setModalError(null);
     setDownloadingVideo(true);
 
     const authorUser = sanitizeUsername(
@@ -703,7 +713,7 @@ export default function TikTokProfileViewer({
       });
       setCounterModalOpen(true);
     } else {
-      alert(t('modal.videoUnavailable'));
+      setModalError(t('modal.videoUnavailable'));
     }
 
     setDownloadingVideo(false);
@@ -711,6 +721,7 @@ export default function TikTokProfileViewer({
 
   const handleDownloadSlide = (slideUrl: string, slideIdx: number) => {
     if (!selectedVideo || !slideUrl) return;
+    setModalError(null);
     const authorUser = sanitizeUsername(
       selectedVideo.author?.unique_id || authorProfile?.unique_id || 'tiktok'
     );
@@ -735,6 +746,7 @@ export default function TikTokProfileViewer({
     if (modalVideoRef.current) {
       modalVideoRef.current.pause();
     }
+    setModalError(null);
     setDownloadingAudio(true);
 
     const authorUser = sanitizeUsername(
@@ -765,7 +777,7 @@ export default function TikTokProfileViewer({
       });
       setCounterModalOpen(true);
     } else {
-      alert(t('modal.audioUnavailable'));
+      setModalError(t('modal.audioUnavailable'));
     }
 
     setDownloadingAudio(false);
@@ -1418,11 +1430,12 @@ export default function TikTokProfileViewer({
                       <>
                         <button
                           type="button"
-                          onClick={() =>
+                          onClick={() => {
+                            setModalError(null);
                             setActiveSlideIndex((idx) =>
                               idx === 0 ? modalImages.length - 1 : idx - 1
-                            )
-                          }
+                            );
+                          }}
                           aria-label={t('modal.prevSlide')}
                           className="absolute start-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-zinc-950/70 hover:bg-zinc-950 text-white border border-white/25 flex items-center justify-center cursor-pointer transition-colors"
                         >
@@ -1430,11 +1443,12 @@ export default function TikTokProfileViewer({
                         </button>
                         <button
                           type="button"
-                          onClick={() =>
+                          onClick={() => {
+                            setModalError(null);
                             setActiveSlideIndex((idx) =>
                               idx === modalImages.length - 1 ? 0 : idx + 1
-                            )
-                          }
+                            );
+                          }}
                           aria-label={t('modal.nextSlide')}
                           className="absolute end-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-zinc-950/70 hover:bg-zinc-950 text-white border border-white/25 flex items-center justify-center cursor-pointer transition-colors"
                         >
@@ -1519,6 +1533,26 @@ export default function TikTokProfileViewer({
                     </span>
                   ) : null}
                 </div>
+
+                {modalError && (
+                  <div
+                    role="alert"
+                    className="p-2.5 rounded-xl bg-[var(--status-danger-bg)] border border-[var(--status-danger-border)] text-[var(--ink-primary)] text-xs flex items-center justify-between gap-2 text-start"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <AlertCircle className="w-4 h-4 text-[var(--status-danger)] shrink-0" />
+                      <span className="leading-snug">{modalError}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setModalError(null)}
+                      aria-label={t('modal.close')}
+                      className="w-7 h-7 rounded-lg hover:bg-[var(--surface-elevated)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {isPhotoPost ? (

@@ -6,12 +6,67 @@ export const runtime = 'edge';
 
 const RTL_LANGS = new Set(['ar', 'he']);
 
+const OG_FONT_USER_AGENT =
+  'Mozilla/5.0 (Macintosh; U; Intel Mac OS X 10_6_8; de-at) AppleWebKit/533.21.1 (KHTML, like Gecko) Version/5.0.5 Safari/533.21.1';
+
 function cleanParam(value: string | null, fallback: string, maxLen: number): string {
   if (!value) return fallback;
   const normalized = value.replace(/\s+/g, ' ').trim();
   if (!normalized) return fallback;
   if (normalized.length <= maxLen) return normalized;
   return `${normalized.slice(0, maxLen - 3).trim()}...`;
+}
+
+function getOgFontFamily(lang: string): string {
+  switch (lang) {
+    case 'ar':
+      return 'Cairo:wght@700';
+    case 'zh':
+      return 'Noto+Sans+SC:wght@700';
+    case 'hi':
+      return 'Noto+Sans+Devanagari:wght@700';
+    default:
+      return 'Rubik:wght@700';
+  }
+}
+
+async function fetchSubsetOgFont(
+  lang: string,
+  allRenderedText: string
+): Promise<ArrayBuffer | null> {
+  try {
+    const uniqueText = Array.from(new Set(allRenderedText)).join('');
+    if (!uniqueText) return null;
+
+    const family = getOgFontFamily(lang);
+    const cssUrl = `https://fonts.googleapis.com/css2?family=${family}&text=${encodeURIComponent(uniqueText)}`;
+
+    const cssRes = await fetch(cssUrl, {
+      headers: {
+        'User-Agent': OG_FONT_USER_AGENT,
+      },
+      signal: AbortSignal.timeout(1500),
+    });
+
+    if (!cssRes.ok) return null;
+    const css = await cssRes.text();
+
+    const fontMatch = css.match(
+      /src:\s*url\((['"]?)(https:\/\/[^)'"]+)\1\)\s*format\(['"]?(?:opentype|truetype|woff)['"]?\)/i
+    );
+    const fontUrl = fontMatch?.[2];
+    if (!fontUrl) return null;
+
+    const fontRes = await fetch(fontUrl, {
+      signal: AbortSignal.timeout(1500),
+    });
+
+    if (!fontRes.ok) return null;
+    const buffer = await fontRes.arrayBuffer();
+    return buffer.byteLength > 0 ? buffer : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function GET(req: NextRequest) {
@@ -32,6 +87,21 @@ export async function GET(req: NextRequest) {
   );
   const badge = cleanParam(searchParams.get('badge'), 'TikProfilesViewer.com', 48);
 
+  const allRenderedText = [
+    title,
+    subtitle,
+    badge,
+    'Tik Profiles Viewer',
+    'TikProfilesViewer.com',
+    'No Login Required',
+    'HD MP4 Without Watermark',
+    'MP3 Audio Saver',
+    lang,
+    lang.toUpperCase(),
+  ].join('');
+
+  const fontData = await fetchSubsetOgFont(lang, allRenderedText);
+
   return new ImageResponse(
     (
       <div
@@ -44,7 +114,7 @@ export async function GET(req: NextRequest) {
           backgroundColor: '#F8FAFC',
           padding: '52px 60px',
           color: '#0F172A',
-          fontFamily: 'sans-serif',
+          fontFamily: fontData ? 'BrandOG, sans-serif' : 'sans-serif',
           position: 'relative',
         }}
       >
@@ -246,6 +316,16 @@ export async function GET(req: NextRequest) {
     {
       width: 1200,
       height: 630,
+      fonts: fontData
+        ? [
+            {
+              name: 'BrandOG',
+              data: fontData,
+              style: 'normal' as const,
+              weight: 700 as const,
+            },
+          ]
+        : undefined,
       headers: {
         'Cache-Control':
           'public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400',
