@@ -1,6 +1,4 @@
 // File: components/HomeLowerSections.tsx
-'use client';
-
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import HowToUseSteps from '@/components/HowToUseSteps';
@@ -10,8 +8,13 @@ import FaqSection from '@/components/FaqSection';
 import AdSlot from '@/components/AdSlot';
 import { MotionFadeIn } from '@/components/MotionPrimitives';
 import { CREATORS } from '@/lib/creators-data';
-import { useI18n } from '@/lib/i18n/context';
-import type { LanguageCode } from '@/lib/i18n/types';
+import { getLocaleDictionaries } from '@/lib/i18n/server';
+import {
+  interpolateTemplate,
+  localizeHref,
+  type LanguageCode,
+} from '@/lib/i18n/types';
+import { SITE_LAST_UPDATED_ISO, getRequestLanguage } from '@/lib/seo/metadata';
 
 const CATEGORY_KEY_MAP: Record<string, string> = {
   comedy: 'niches.c1',
@@ -21,8 +24,6 @@ const CATEGORY_KEY_MAP: Record<string, string> = {
   'fitness-sports': 'niches.c5',
   'dance-music': 'niches.c6',
 };
-
-const HOME_UPDATED_ISO = '2026-11-28T00:00:00.000Z';
 
 interface HomeGeoCopy {
   summaryHeading: string;
@@ -373,8 +374,13 @@ const HOME_GEO_COPY: Record<LanguageCode, HomeGeoCopy> = {
   },
 };
 
-export default function HomeLowerSections() {
-  const { lang, t, localizeHref } = useI18n();
+export default async function HomeLowerSections() {
+  const lang = await getRequestLanguage();
+  const { uiDict, pageDict } = getLocaleDictionaries(lang);
+
+  const t = (key: string, vars?: Record<string, string | number>) =>
+    interpolateTemplate(uiDict[key] ?? pageDict[key] ?? key, vars);
+
   const featuredCreators = CREATORS.slice(0, 6);
   const geoCopy = HOME_GEO_COPY[lang] || HOME_GEO_COPY.en;
 
@@ -382,7 +388,7 @@ export default function HomeLowerSections() {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
-  }).format(new Date(HOME_UPDATED_ISO));
+  }).format(new Date(SITE_LAST_UPDATED_ISO));
 
   return (
     <div className="w-full flex flex-col">
@@ -402,7 +408,7 @@ export default function HomeLowerSections() {
               </p>
             </div>
             <Link
-              href={localizeHref('/how-to-use-tiktok-profile-viewer')}
+              href={localizeHref('/how-to-use-tiktok-profile-viewer', lang)}
               className="h-9 px-4 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border-strong)] hover:bg-[var(--pastel-blue)] hover:border-[var(--accent-cyan)] text-xs font-semibold text-[var(--ink-primary)] inline-flex items-center gap-1.5 transition-colors shrink-0 w-fit shadow-xs"
             >
               <span>{t('steps.fullGuide')}</span>
@@ -434,7 +440,7 @@ export default function HomeLowerSections() {
               </p>
             </div>
             <Link
-              href={localizeHref('/creators')}
+              href={localizeHref('/creators', lang)}
               className="h-9 px-4 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border-strong)] hover:bg-[var(--pastel-blue)] hover:border-[var(--accent-cyan)] text-xs font-semibold text-[var(--ink-primary)] inline-flex items-center gap-1.5 transition-colors shrink-0 w-fit shadow-xs"
             >
               <span>{t('home.viewAllCreators')}</span>
@@ -450,7 +456,7 @@ export default function HomeLowerSections() {
               return (
                 <Link
                   key={creator.username}
-                  href={localizeHref(`/profile/${creator.username}`)}
+                  href={localizeHref(`/profile/${creator.username}`, lang)}
                   className="group p-4 rounded-xl bg-[var(--surface-elevated)] hover:bg-[var(--pastel-blue)] border border-[var(--border-subtle)] hover:border-[var(--accent-cyan)] shadow-[var(--shadow-card)] transition-colors flex items-center gap-3.5"
                 >
                   <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-[var(--surface-sunken)] shrink-0 border border-[var(--border-subtle)]">
@@ -518,7 +524,7 @@ export default function HomeLowerSections() {
               </p>
             </div>
             <Link
-              href={localizeHref('/about-us')}
+              href={localizeHref('/about-us', lang)}
               className="h-9 px-4 rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-strong)] hover:bg-[var(--pastel-blue)] hover:border-[var(--accent-cyan)] text-xs font-semibold text-[var(--ink-primary)] inline-flex items-center gap-1.5 transition-colors shrink-0 w-fit shadow-xs"
             >
               <span>{t('home.readMore')}</span>
@@ -563,7 +569,10 @@ export default function HomeLowerSections() {
               </h2>
               <div className="text-xs text-[var(--ink-muted)] font-medium">
                 {geoCopy.lastUpdatedLabel}:{' '}
-                <time dateTime={HOME_UPDATED_ISO} className="font-semibold text-[var(--ink-primary)]">
+                <time
+                  dateTime={SITE_LAST_UPDATED_ISO}
+                  className="font-semibold text-[var(--ink-primary)]"
+                >
                   {formattedUpdatedDate}
                 </time>
               </div>
