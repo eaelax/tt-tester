@@ -167,7 +167,7 @@ export default function AnalyticsPageView() {
   const estEarningsHigh = followerCountSafe > 0 ? Math.round((followerCountSafe / 1000) * 3.5) : 0;
 
   return (
-    <main className="flex-1 w-full flex flex-col">
+    <main id="main-content" className="flex-1 w-full flex flex-col">
       {/* Unified Gradient Header Band */}
       <section className="w-full hero-studio-backdrop border-b border-[var(--border-subtle)] -mt-16 pt-22 pb-8 sm:pt-26 sm:pb-10">
         <div className="max-w-[980px] mx-auto px-4 sm:px-6">

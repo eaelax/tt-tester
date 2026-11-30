@@ -57,7 +57,7 @@ export default function HowToUsePageView() {
   };
 
   return (
-    <main className="flex-1 w-full flex flex-col">
+    <main id="main-content" className="flex-1 w-full flex flex-col">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }}

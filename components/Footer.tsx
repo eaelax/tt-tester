@@ -98,9 +98,9 @@ export default function Footer() {
 
         {/* Col 2: Free Downloader Tools */}
         <div className="lg:col-span-3 flex flex-col gap-3">
-          <h4 className="text-[11px] font-bold uppercase tracking-wider text-[var(--ink-primary)]">
+          <h2 className="text-[11px] font-bold uppercase tracking-wider text-[var(--ink-primary)]">
             {t('footer.freeTools')}
-          </h4>
+          </h2>
           <ul className="flex flex-col gap-1 text-xs text-[var(--ink-secondary)]">
             <li>
               <Link href={localizeHref('/tiktok-video-downloader')} className={listLinkClass}>
@@ -137,9 +137,9 @@ export default function Footer() {
 
         {/* Col 3: Creator Analytics & Explore */}
         <div className="lg:col-span-3 flex flex-col gap-3">
-          <h4 className="text-[11px] font-bold uppercase tracking-wider text-[var(--ink-primary)]">
+          <h2 className="text-[11px] font-bold uppercase tracking-wider text-[var(--ink-primary)]">
             {t('footer.creatorTools')}
-          </h4>
+          </h2>
           <ul className="flex flex-col gap-1 text-xs text-[var(--ink-secondary)]">
             <li>
               <Link href={localizeHref('/tiktok-analytics')} className={listLinkClass}>
@@ -181,9 +181,9 @@ export default function Footer() {
 
         {/* Col 4: Legal & Policies */}
         <div className="lg:col-span-3 flex flex-col gap-3">
-          <h4 className="text-[11px] font-bold uppercase tracking-wider text-[var(--ink-primary)]">
+          <h2 className="text-[11px] font-bold uppercase tracking-wider text-[var(--ink-primary)]">
             {t('footer.legalHeading')}
-          </h4>
+          </h2>
           <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-[var(--ink-secondary)]">
             <Link
               href={localizeHref('/terms-of-service')}
