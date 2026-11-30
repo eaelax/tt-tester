@@ -106,6 +106,10 @@ export type ParsedTikTokTarget =
       isPhoto?: boolean;
     };
 
+export type MediaPrefetchResult =
+  | { ok: true; objectUrl: string }
+  | { ok: false };
+
 type JsonRecord = Record<string, unknown>;
 
 const MAX_PROFILE_CACHE_ENTRIES = 50;
@@ -845,8 +849,7 @@ export async function resolveVideoStreamDirect(
   return null;
 }
 
-function triggerBlobSave(blob: Blob, filename: string): void {
-  const objectUrl = window.URL.createObjectURL(blob);
+export function triggerObjectUrlSave(objectUrl: string, filename: string): void {
   const tempLink = document.createElement('a');
   tempLink.style.display = 'none';
   tempLink.href = objectUrl;
@@ -859,6 +862,14 @@ function triggerBlobSave(blob: Blob, filename: string): void {
     if (tempLink.parentNode) {
       tempLink.parentNode.removeChild(tempLink);
     }
+  }, 1500);
+}
+
+function triggerBlobSave(blob: Blob, filename: string): void {
+  const objectUrl = window.URL.createObjectURL(blob);
+  triggerObjectUrlSave(objectUrl, filename);
+
+  setTimeout(() => {
     window.URL.revokeObjectURL(objectUrl);
   }, 2000);
 }
@@ -870,6 +881,7 @@ function triggerDirectLink(url: string, filename: string): void {
   tempLink.download = filename;
   tempLink.target = '_blank';
   tempLink.rel = 'noreferrer noopener';
+  tempLink.referrerPolicy = 'no-referrer';
   document.body.appendChild(tempLink);
   tempLink.click();
 
@@ -878,6 +890,65 @@ function triggerDirectLink(url: string, filename: string): void {
       tempLink.parentNode.removeChild(tempLink);
     }
   }, 1500);
+}
+
+/**
+ * Pre-fetches media as a same-origin Blob URL over CORS during the countdown.
+ * Returns { ok: false } without opening any popup if the CDN rejects CORS.
+ */
+export async function prefetchMediaBlob(
+  cdnUrl: string,
+  signal?: AbortSignal
+): Promise<MediaPrefetchResult> {
+  if (!cdnUrl) return { ok: false };
+
+  if (cdnUrl.startsWith('/')) {
+    try {
+      const res = await fetch(cdnUrl, { signal });
+      if (res.ok) {
+        const blob = await res.blob();
+        if (signal?.aborted) return { ok: false };
+        if (blob.size > 0) {
+          return { ok: true, objectUrl: window.URL.createObjectURL(blob) };
+        }
+      }
+    } catch {
+      return { ok: false };
+    }
+    return { ok: false };
+  }
+
+  const normalizedUrl = normalizeMediaUrl(cdnUrl);
+  if (!normalizedUrl) return { ok: false };
+
+  const corsFriendlyUrl = normalizedUrl.includes('p16-va-default.akamaized.net')
+    ? normalizedUrl.replace(
+        'p16-va-default.akamaized.net',
+        'p16.tiktokcdn.com'
+      )
+    : normalizedUrl;
+
+  try {
+    const res = await fetch(corsFriendlyUrl, {
+      method: 'GET',
+      mode: 'cors',
+      referrerPolicy: 'no-referrer',
+      credentials: 'omit',
+      signal,
+    });
+
+    if (res.ok) {
+      const blob = await res.blob();
+      if (signal?.aborted) return { ok: false };
+      if (blob.size > 0) {
+        return { ok: true, objectUrl: window.URL.createObjectURL(blob) };
+      }
+    }
+  } catch {
+    return { ok: false };
+  }
+
+  return { ok: false };
 }
 
 /**
