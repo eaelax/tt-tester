@@ -28,8 +28,10 @@ import {
   MotionModalPanel,
 } from './MotionPrimitives';
 import {
+  dedupeStreamCandidates,
   fetchProfileDirect,
   fetchMoreVideosDirect,
+  isTikwmMediaHost,
   resolveVideoStreamDirect,
   resolvePostByUrlDirect,
   parseTikTokTarget,
@@ -55,6 +57,7 @@ export interface TikTokVideo {
   cover: string;
   origin_cover?: string;
   play?: string;
+  hdplay?: string;
   wmplay?: string;
   music?: string;
   images?: string[];
@@ -163,16 +166,20 @@ export default function TikTokProfileViewer({
   const [downloadingAudio, setDownloadingAudio] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
-  const [highlightedVideoKey, setHighlightedVideoKey] = useState<string | null>(null);
+  const [highlightedVideoKey, setHighlightedVideoKey] = useState<string | null>(
+    null
+  );
 
   const [counterModalOpen, setCounterModalOpen] = useState(false);
   const [counterModalData, setCounterModalData] = useState<{
     url: string;
+    candidates?: string[];
     filename: string;
     mediaType: 'video' | 'audio' | 'avatar' | 'photo';
     title?: string;
   }>({
     url: '',
+    candidates: [],
     filename: '',
     mediaType: 'video',
     title: '',
@@ -181,7 +188,8 @@ export default function TikTokProfileViewer({
   const requestSeqRef = useRef(0);
   const modalVideoRef = useRef<HTMLVideoElement | null>(null);
   const resultsRef = useRef<HTMLDivElement | null>(null);
-  const playbackFallbackStepRef = useRef<number>(0);
+  const triedPlaybackUrlsRef = useRef<Set<string>>(new Set());
+  const resolvedStreamForModalRef = useRef<boolean>(false);
   const activeModalIdRef = useRef<string>('');
   const activeCardKeyRef = useRef<string>('');
   const lastDownloadedKeyRef = useRef<string>('');
@@ -244,6 +252,7 @@ export default function TikTokProfileViewer({
     const filename = `${authorProfile.unique_id}-avatar.jpg`;
     setCounterModalData({
       url: avatarUrl,
+      candidates: [avatarUrl],
       filename,
       mediaType: 'avatar',
       title: `@${authorProfile.unique_id}`,
@@ -253,6 +262,8 @@ export default function TikTokProfileViewer({
 
   const closeModal = useCallback(() => {
     activeModalIdRef.current = '';
+    triedPlaybackUrlsRef.current = new Set();
+    resolvedStreamForModalRef.current = false;
     setSelectedVideo(null);
     setActivePlayUrl('');
     setActiveSlideIndex(0);
@@ -261,7 +272,6 @@ export default function TikTokProfileViewer({
     setDownloadingVideo(false);
     setDownloadingAudio(false);
     setModalError(null);
-    playbackFallbackStepRef.current = 0;
   }, []);
 
   const handleResetHome = useCallback(() => {
@@ -343,7 +353,7 @@ export default function TikTokProfileViewer({
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (eventShouldClose(e)) {
+      if (e.key === 'Escape') {
         if (counterModalOpen) {
           handleCloseCounterModal();
         } else if (selectedVideo) {
@@ -351,12 +361,20 @@ export default function TikTokProfileViewer({
         }
       }
     };
-    function eventShouldClose(e: KeyboardEvent) {
-      return e.key === 'Escape';
-    }
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [selectedVideo, counterModalOpen, closeModal, handleCloseCounterModal]);
+
+  useEffect(() => {
+    if (!activePlayUrl || !modalVideoRef.current) return;
+    const videoEl = modalVideoRef.current;
+    videoEl.setAttribute('referrerpolicy', 'no-referrer');
+    videoEl.removeAttribute('crossorigin');
+    videoEl.load();
+    videoEl.play().catch(() => {
+      setIsVideoPlaying(false);
+    });
+  }, [activePlayUrl]);
 
   const openModal = useCallback(
     async (video: TikTokVideo, cardKey: string) => {
@@ -365,7 +383,8 @@ export default function TikTokProfileViewer({
         video.author?.unique_id || authorProfile?.unique_id || 'tiktok';
       activeModalIdRef.current = videoId;
       activeCardKeyRef.current = cardKey;
-      playbackFallbackStepRef.current = 0;
+      triedPlaybackUrlsRef.current = new Set();
+      resolvedStreamForModalRef.current = false;
 
       setModalError(null);
       setIsVideoPlaying(false);
@@ -378,59 +397,70 @@ export default function TikTokProfileViewer({
         return;
       }
 
-      const existingUrl = video.play || video.wmplay || '';
+      const existingCandidates = dedupeStreamCandidates([
+        video.play,
+        video.hdplay,
+        video.wmplay,
+      ]);
 
-      if (!existingUrl) {
-        setActivePlayUrl('');
-        setVideoResolving(true);
-
-        const resolved = await resolveVideoStreamDirect(videoId, authorUser);
-        if (activeModalIdRef.current !== videoId) return;
-
-        if (resolved?.play) {
-          setActivePlayUrl(resolved.play);
-          setSelectedVideo((prev) =>
-            prev
-              ? {
-                  ...prev,
-                  play: resolved.play,
-                  wmplay: resolved.wmplay || prev.wmplay,
-                  music: resolved.music || prev.music,
-                  images:
-                    resolved.images && resolved.images.length > 0
-                      ? resolved.images
-                      : prev.images,
-                  music_info: {
-                    ...prev.music_info,
-                    play: resolved.music || prev.music_info?.play,
-                  },
-                }
-              : prev
-          );
-        }
+      if (existingCandidates.length > 0) {
+        triedPlaybackUrlsRef.current.add(existingCandidates[0]);
+        setActivePlayUrl(existingCandidates[0]);
         setVideoResolving(false);
-      } else {
-        setActivePlayUrl(existingUrl);
-        setVideoResolving(false);
+        return;
       }
 
-      setTimeout(() => {
-        if (modalVideoRef.current) {
-          modalVideoRef.current.setAttribute('referrerpolicy', 'no-referrer');
-          modalVideoRef.current.removeAttribute('crossorigin');
-          modalVideoRef.current.load();
-          modalVideoRef.current.play().catch(() => {
-            setIsVideoPlaying(false);
-          });
-        }
-      }, 40);
+      setActivePlayUrl('');
+      setVideoResolving(true);
+      resolvedStreamForModalRef.current = true;
+
+      const resolved = await resolveVideoStreamDirect(videoId, authorUser);
+      if (activeModalIdRef.current !== videoId) return;
+
+      const resolvedPlayCandidates = dedupeStreamCandidates([
+        resolved?.play,
+        resolved?.hdplay,
+        resolved?.wmplay,
+      ]);
+
+      if (resolved) {
+        setSelectedVideo((prev) =>
+          prev
+            ? {
+                ...prev,
+                play: resolved.play || prev.play,
+                hdplay: resolved.hdplay || prev.hdplay,
+                wmplay: resolved.wmplay || prev.wmplay,
+                music: resolved.music || prev.music,
+                images:
+                  resolved.images && resolved.images.length > 0
+                    ? resolved.images
+                    : prev.images,
+                music_info: {
+                  ...prev.music_info,
+                  play: resolved.music || prev.music_info?.play,
+                },
+              }
+            : prev
+        );
+      }
+
+      if (resolvedPlayCandidates.length > 0) {
+        triedPlaybackUrlsRef.current.add(resolvedPlayCandidates[0]);
+        setActivePlayUrl(resolvedPlayCandidates[0]);
+      } else if (!resolved?.images || resolved.images.length === 0) {
+        setModalError(t('modal.videoUnavailable'));
+      }
+
+      setVideoResolving(false);
     },
-    [authorProfile?.unique_id]
+    [authorProfile?.unique_id, t]
   );
 
   const handleSearch = useCallback(
     async (inputOverride?: string, shouldScroll = true) => {
-      const rawQuery = inputOverride !== undefined ? inputOverride : usernameInput;
+      const rawQuery =
+        inputOverride !== undefined ? inputOverride : usernameInput;
       const parsedTarget = parseTikTokTarget(rawQuery);
 
       if (parsedTarget.kind === 'empty') {
@@ -454,10 +484,17 @@ export default function TikTokProfileViewer({
           const resolved = await resolvePostByUrlDirect(parsedTarget.url);
           if (reqId !== requestSeqRef.current) return;
 
+          const usableMedia = dedupeStreamCandidates([
+            resolved?.play,
+            resolved?.hdplay,
+            resolved?.wmplay,
+            resolved?.music,
+          ]);
+
           if (
             !resolved ||
             resolved.rateLimited ||
-            (!resolved.play && !resolved.images?.length && !resolved.music)
+            (usableMedia.length === 0 && !resolved.images?.length)
           ) {
             setErrorMsg(
               resolved?.rateLimited
@@ -479,9 +516,14 @@ export default function TikTokProfileViewer({
             id: postId,
             video_id: postId,
             title: resolved.title || t('modal.defaultVideoTitle'),
-            cover: resolved.cover || resolved.origin_cover || resolved.images?.[0] || '',
+            cover:
+              resolved.cover ||
+              resolved.origin_cover ||
+              resolved.images?.[0] ||
+              '',
             origin_cover: resolved.origin_cover || resolved.cover || '',
             play: resolved.play,
+            hdplay: resolved.hdplay,
             wmplay: resolved.wmplay,
             music: resolved.music,
             images: resolved.images,
@@ -665,32 +707,65 @@ export default function TikTokProfileViewer({
   };
 
   const handleVideoPlayError = async () => {
-    if (!selectedVideo) return;
+    if (!selectedVideo || !activePlayUrl) return;
     setIsVideoPlaying(false);
-    const step = playbackFallbackStepRef.current;
+    triedPlaybackUrlsRef.current.add(activePlayUrl);
+
     const videoId = String(selectedVideo.video_id || selectedVideo.id || '');
     const authorUser =
       selectedVideo.author?.unique_id || authorProfile?.unique_id || 'tiktok';
 
-    if (step === 0) {
-      playbackFallbackStepRef.current = 1;
+    const localCandidate = dedupeStreamCandidates([
+      selectedVideo.play,
+      selectedVideo.hdplay,
+      selectedVideo.wmplay,
+    ]).find((url) => !triedPlaybackUrlsRef.current.has(url));
+
+    if (localCandidate) {
+      triedPlaybackUrlsRef.current.add(localCandidate);
+      setActivePlayUrl(localCandidate);
+      return;
+    }
+
+    if (!resolvedStreamForModalRef.current && videoId) {
+      resolvedStreamForModalRef.current = true;
       setVideoResolving(true);
       const resolved = await resolveVideoStreamDirect(videoId, authorUser);
-      setVideoResolving(false);
       if (activeModalIdRef.current !== videoId) return;
+      setVideoResolving(false);
 
-      const candidate =
-        resolved?.play || resolved?.wmplay || selectedVideo.wmplay || '';
-      if (candidate && candidate !== activePlayUrl) {
-        setActivePlayUrl(candidate);
-        return;
+      if (resolved) {
+        setSelectedVideo((prev) =>
+          prev
+            ? {
+                ...prev,
+                play: resolved.play || prev.play,
+                hdplay: resolved.hdplay || prev.hdplay,
+                wmplay: resolved.wmplay || prev.wmplay,
+                music: resolved.music || prev.music,
+                music_info: {
+                  ...prev.music_info,
+                  play: resolved.music || prev.music_info?.play,
+                },
+              }
+            : prev
+        );
+
+        const resolvedCandidate = dedupeStreamCandidates([
+          resolved.play,
+          resolved.hdplay,
+          resolved.wmplay,
+        ]).find((url) => !triedPlaybackUrlsRef.current.has(url));
+
+        if (resolvedCandidate) {
+          triedPlaybackUrlsRef.current.add(resolvedCandidate);
+          setActivePlayUrl(resolvedCandidate);
+          return;
+        }
       }
     }
 
-    if (step === 1 && selectedVideo.wmplay && selectedVideo.wmplay !== activePlayUrl) {
-      playbackFallbackStepRef.current = 2;
-      setActivePlayUrl(selectedVideo.wmplay);
-    }
+    setModalError(t('modal.videoUnavailable'));
   };
 
   const handleDownloadVideo = async () => {
@@ -709,21 +784,54 @@ export default function TikTokProfileViewer({
     );
     const filename = `${authorUser || 'tiktok'}-${videoId}.mp4`;
 
-    let directVideoUrl = selectedVideo.play || selectedVideo.wmplay || '';
+    let videoCandidates = dedupeStreamCandidates([
+      selectedVideo.hdplay,
+      selectedVideo.play,
+      selectedVideo.wmplay,
+    ]);
 
-    if (!directVideoUrl) {
+    const needsResolution =
+      videoCandidates.length === 0 ||
+      (!selectedVideo.hdplay &&
+        !videoCandidates.some(isTikwmMediaHost) &&
+        !resolvedStreamForModalRef.current);
+
+    if (needsResolution && videoId) {
+      resolvedStreamForModalRef.current = true;
       const resolved = await resolveVideoStreamDirect(videoId, authorUser);
-      if (resolved?.play) {
-        directVideoUrl = resolved.play;
+      if (resolved) {
+        setSelectedVideo((prev) =>
+          prev
+            ? {
+                ...prev,
+                play: resolved.play || prev.play,
+                hdplay: resolved.hdplay || prev.hdplay,
+                wmplay: resolved.wmplay || prev.wmplay,
+                music: resolved.music || prev.music,
+                music_info: {
+                  ...prev.music_info,
+                  play: resolved.music || prev.music_info?.play,
+                },
+              }
+            : prev
+        );
+
+        videoCandidates = dedupeStreamCandidates([
+          resolved.hdplay,
+          resolved.play,
+          resolved.wmplay,
+          ...videoCandidates,
+        ]);
       }
     }
 
-    if (directVideoUrl) {
+    if (videoCandidates.length > 0) {
       lastDownloadedKeyRef.current =
         activeCardKeyRef.current ||
         String(selectedVideo.video_id || selectedVideo.id || '');
       setCounterModalData({
-        url: directVideoUrl,
+        url: videoCandidates[0],
+        candidates: videoCandidates,
         filename,
         mediaType: 'video',
         title: selectedVideo.title,
@@ -751,6 +859,7 @@ export default function TikTokProfileViewer({
       String(selectedVideo.video_id || selectedVideo.id || '');
     setCounterModalData({
       url: slideUrl,
+      candidates: [slideUrl],
       filename,
       mediaType: 'photo',
       title: selectedVideo.title,
@@ -774,20 +883,50 @@ export default function TikTokProfileViewer({
     );
     const filename = `${authorUser || 'tiktok'}-${videoId}.mp3`;
 
-    let directAudioUrl =
-      selectedVideo.music_info?.play || selectedVideo.music || '';
+    let audioCandidates = dedupeStreamCandidates([
+      selectedVideo.music,
+      selectedVideo.music_info?.play,
+    ]);
 
-    if (!directAudioUrl) {
+    const needsResolution =
+      audioCandidates.length === 0 ||
+      (!audioCandidates.some(isTikwmMediaHost) &&
+        !resolvedStreamForModalRef.current);
+
+    if (needsResolution && videoId) {
+      resolvedStreamForModalRef.current = true;
       const resolved = await resolveVideoStreamDirect(videoId, authorUser);
-      directAudioUrl = resolved?.music || '';
+      if (resolved) {
+        setSelectedVideo((prev) =>
+          prev
+            ? {
+                ...prev,
+                play: resolved.play || prev.play,
+                hdplay: resolved.hdplay || prev.hdplay,
+                wmplay: resolved.wmplay || prev.wmplay,
+                music: resolved.music || prev.music,
+                music_info: {
+                  ...prev.music_info,
+                  play: resolved.music || prev.music_info?.play,
+                },
+              }
+            : prev
+        );
+
+        audioCandidates = dedupeStreamCandidates([
+          resolved.music,
+          ...audioCandidates,
+        ]);
+      }
     }
 
-    if (directAudioUrl) {
+    if (audioCandidates.length > 0) {
       lastDownloadedKeyRef.current =
         activeCardKeyRef.current ||
         String(selectedVideo.video_id || selectedVideo.id || '');
       setCounterModalData({
-        url: directAudioUrl,
+        url: audioCandidates[0],
+        candidates: audioCandidates,
         filename,
         mediaType: 'audio',
         title: selectedVideo.title,
@@ -1498,7 +1637,7 @@ export default function TikTokProfileViewer({
                       </div>
                     )}
 
-                    {!isVideoPlaying && !videoResolving && (
+                    {!isVideoPlaying && !videoResolving && activePlayUrl && (
                       <button
                         type="button"
                         onClick={handleCustomPlayClick}
@@ -1510,6 +1649,7 @@ export default function TikTokProfileViewer({
                     )}
 
                     <video
+                      key={activePlayUrl || 'no-stream'}
                       ref={(el) => {
                         modalVideoRef.current = el;
                         if (el) {
@@ -1519,7 +1659,9 @@ export default function TikTokProfileViewer({
                       }}
                       src={activePlayUrl || undefined}
                       poster={
-                        selectedVideo.cover || selectedVideo.origin_cover || undefined
+                        selectedVideo.cover ||
+                        selectedVideo.origin_cover ||
+                        undefined
                       }
                       controls
                       playsInline
@@ -1528,7 +1670,10 @@ export default function TikTokProfileViewer({
                       onPlay={() => setIsVideoPlaying(true)}
                       onPause={() => setIsVideoPlaying(false)}
                       onEnded={() => setIsVideoPlaying(false)}
-                      onCanPlay={() => setVideoResolving(false)}
+                      onCanPlay={() => {
+                        setVideoResolving(false);
+                        setModalError(null);
+                      }}
                       onError={() => void handleVideoPlayError()}
                       className="w-full h-full object-contain"
                     />
@@ -1653,6 +1798,7 @@ export default function TikTokProfileViewer({
         isOpen={counterModalOpen}
         onClose={handleCloseCounterModal}
         downloadUrl={counterModalData.url}
+        downloadCandidates={counterModalData.candidates}
         fileName={counterModalData.filename}
         mediaType={counterModalData.mediaType}
         title={counterModalData.title}

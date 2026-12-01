@@ -1,3 +1,4 @@
+// File: app/api/tiktok/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import {
   API_SECURITY_HEADERS,
@@ -32,6 +33,7 @@ interface VideoOutput {
   cover: string;
   origin_cover: string;
   play: string;
+  hdplay: string;
   wmplay: string;
   music: string;
   images: string[];
@@ -61,6 +63,7 @@ interface VideoOutput {
 type JsonRecord = Record<string, unknown>;
 
 const UPSTREAM_TIMEOUT_MS = 3800;
+const TIKWM_RETRY_DELAY_MS = 1150;
 const EDGE_CACHE_HEADER = 'public, s-maxage=300, stale-while-revalidate=900';
 const MAX_REQUESTS_PER_MINUTE = 35;
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
@@ -131,6 +134,37 @@ function normalizeDirectCdnUrl(
     cleaned = cleaned.replace(/^http:\/\//i, 'https://');
   }
   return cleaned;
+}
+
+function isSessionLockedTikTokUrl(rawUrl: string): boolean {
+  if (!rawUrl) return false;
+  try {
+    const parsed = new URL(rawUrl);
+    const host = parsed.hostname.toLowerCase();
+    if (
+      host.includes('webapp-prime') ||
+      /^v\d+-web\.tiktok\.com$/i.test(host) ||
+      /^v\d+-webapp[^.]*\.tiktok\.com$/i.test(host)
+    ) {
+      return true;
+    }
+    if (parsed.searchParams.get('tk') === 'tt_chain_token') {
+      return true;
+    }
+    return false;
+  } catch {
+    return /webapp-prime/i.test(rawUrl) || /tk=tt_chain_token/i.test(rawUrl);
+  }
+}
+
+function sanitizeDirectStreamUrl(
+  url?: string,
+  tikwmBase = 'https://www.tikwm.com'
+): string {
+  const normalized = normalizeDirectCdnUrl(url, tikwmBase);
+  if (!normalized) return '';
+  if (isSessionLockedTikTokUrl(normalized)) return '';
+  return normalized;
 }
 
 function extractUrlField(val: unknown): string {
@@ -207,22 +241,29 @@ function parseItem(rawItem: unknown, user: TikTokUser): VideoOutput {
   const firstBitrate = asObj(bitrateArr[0]);
   const bitratePlayAddr = extractUrlField(firstBitrate.PlayAddr);
 
-  const directVideoPlay = normalizeDirectCdnUrl(
-    asStr(item.hdplay) ||
-      asStr(item.play) ||
+  const directVideoHd = sanitizeDirectStreamUrl(asStr(item.hdplay));
+
+  const directVideoPlay = sanitizeDirectStreamUrl(
+    asStr(item.play) ||
+      directVideoHd ||
       extractUrlField(v.playAddr) ||
       bitratePlayAddr ||
       extractUrlField(v.downloadAddr)
   );
 
-  const directVideoWm = normalizeDirectCdnUrl(
+  const directVideoWm = sanitizeDirectStreamUrl(
     asStr(item.wmplay) ||
       extractUrlField(v.downloadAddr) ||
       extractUrlField(v.playAddr) ||
-      directVideoPlay
+      directVideoPlay ||
+      directVideoHd
   );
 
-  const directAudioPlay = normalizeDirectCdnUrl(
+  const directAudioPlay = sanitizeDirectStreamUrl(
+    asStr(item.music) || asStr(m.play) || asStr(m.playUrl) || asStr(m.url)
+  );
+
+  const musicInfoPlay = sanitizeDirectStreamUrl(
     asStr(m.play) || asStr(m.playUrl) || asStr(item.music) || asStr(m.url)
   );
 
@@ -269,6 +310,7 @@ function parseItem(rawItem: unknown, user: TikTokUser): VideoOutput {
     cover: coverUrl,
     origin_cover: originCoverUrl,
     play: directVideoPlay,
+    hdplay: directVideoHd,
     wmplay: directVideoWm,
     music: directAudioPlay,
     images,
@@ -276,7 +318,7 @@ function parseItem(rawItem: unknown, user: TikTokUser): VideoOutput {
       id: asStr(m.id),
       title: asStr(m.title) || asStr(m.album) || 'Original Sound',
       author: asStr(m.authorName) || asStr(m.author) || authorNickname,
-      play: directAudioPlay,
+      play: musicInfoPlay,
       cover: normalizeDirectCdnUrl(
         asStr(m.coverLarge) ||
           asStr(m.coverMedium) ||
@@ -693,14 +735,14 @@ async function fetchTikwmPosts(
         if (res.status === 429 || isRateLimitError(res.status, msg)) {
           sawRateLimit = true;
           if (attempt === 0) {
-            await sleep(650);
+            await sleep(TIKWM_RETRY_DELAY_MS);
             continue;
           }
         }
       } else if (res.status === 429) {
         sawRateLimit = true;
         if (attempt === 0) {
-          await sleep(650);
+          await sleep(TIKWM_RETRY_DELAY_MS);
           continue;
         }
       }

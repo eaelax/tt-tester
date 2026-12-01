@@ -2,10 +2,11 @@
 /**
  * Client-side media and API controller.
  * - Zero server media bandwidth: all videos, covers, slides, avatars, and MP4/MP3 downloads
- *   load directly in the visitor's browser with referrerPolicy="no-referrer" and no /api/proxy.
- * - Client-first JSON lookups: attempts sequential browser-side JSON fetches first
- *   (avoiding concurrent TikWM per-IP rate-limit bursts, 0 Vercel invocations) and falls back
- *   to edge-cached /api/tiktok and /api/resolve JSON endpoints.
+ *   load directly in the visitor browser with referrerPolicy="no-referrer" and no /api/proxy.
+ * - Client-first JSON lookups: uses a paced sequential TikWM request queue (avoiding 1 req/sec
+ *   rate-limit bursts) plus edge-cached /api/tiktok and /api/resolve JSON fallbacks.
+ * - Strictly filters out session-locked webapp-prime / tt_chain_token URLs that fail CORS and
+ *   direct browser playback outside tiktok.com.
  */
 
 export interface TikTokVideoItem {
@@ -16,6 +17,7 @@ export interface TikTokVideoItem {
   cover: string;
   origin_cover: string;
   play: string;
+  hdplay?: string;
   wmplay: string;
   music: string;
   images?: string[];
@@ -77,6 +79,7 @@ export interface ResolvedStreamResult {
   id?: string;
   title?: string;
   play: string;
+  hdplay?: string;
   wmplay: string;
   music: string;
   cover: string;
@@ -107,19 +110,51 @@ export type ParsedTikTokTarget =
     };
 
 export type MediaPrefetchResult =
-  | { ok: true; objectUrl: string }
+  | { ok: true; objectUrl: string; resolvedUrl?: string }
   | { ok: false };
 
 type JsonRecord = Record<string, unknown>;
 
 const MAX_PROFILE_CACHE_ENTRIES = 50;
 const PROFILE_CACHE_TTL_MS = 120_000;
-const TIKWM_RETRY_DELAY_MS = 700;
+const MAX_RESOLVED_CACHE_ENTRIES = 80;
+const RESOLVED_CACHE_TTL_MS = 300_000;
+const TIKWM_MIN_INTERVAL_MS = 1150;
 
 const profileCache = new Map<
   string,
   { data: TikTokProfileApiResponse; expiresAt: number }
 >();
+
+const resolvedCache = new Map<
+  string,
+  { data: ResolvedStreamResult; expiresAt: number }
+>();
+
+let tikwmQueueTail: Promise<void> = Promise.resolve();
+let lastTikwmRequestAt = 0;
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function scheduleTikwmTask<T>(task: () => Promise<T>): Promise<T> {
+  const run = async () => {
+    const elapsed = Date.now() - lastTikwmRequestAt;
+    if (elapsed < TIKWM_MIN_INTERVAL_MS) {
+      await sleep(TIKWM_MIN_INTERVAL_MS - elapsed);
+    }
+    lastTikwmRequestAt = Date.now();
+    return task();
+  };
+
+  const resultPromise = tikwmQueueTail.then(run, run);
+  tikwmQueueTail = resultPromise.then(
+    () => undefined,
+    () => undefined
+  );
+  return resultPromise;
+}
 
 function pruneExpiredProfileCache(now = Date.now()): void {
   profileCache.forEach((entry, key) => {
@@ -138,7 +173,6 @@ function getCachedProfile(cleanUser: string): TikTokProfileApiResponse | null {
     return null;
   }
 
-  // Refresh insertion order for LRU eviction when cache is full
   profileCache.delete(cleanUser);
   profileCache.set(cleanUser, cached);
   return cached.data;
@@ -167,8 +201,38 @@ function setCachedProfile(
   });
 }
 
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+function getCachedResolved(key: string): ResolvedStreamResult | null {
+  const now = Date.now();
+  resolvedCache.forEach((entry, storedKey) => {
+    if (entry.expiresAt <= now) {
+      resolvedCache.delete(storedKey);
+    }
+  });
+
+  const cached = resolvedCache.get(key);
+  if (!cached) return null;
+
+  resolvedCache.delete(key);
+  resolvedCache.set(key, cached);
+  return cached.data;
+}
+
+function setCachedResolved(key: string, data: ResolvedStreamResult): void {
+  const now = Date.now();
+  if (resolvedCache.has(key)) {
+    resolvedCache.delete(key);
+  }
+
+  while (resolvedCache.size >= MAX_RESOLVED_CACHE_ENTRIES) {
+    const oldestKey = resolvedCache.keys().next().value;
+    if (oldestKey === undefined) break;
+    resolvedCache.delete(oldestKey);
+  }
+
+  resolvedCache.set(key, {
+    data,
+    expiresAt: now + RESOLVED_CACHE_TTL_MS,
+  });
 }
 
 function asObj(val: unknown): JsonRecord {
@@ -207,6 +271,82 @@ export function normalizeMediaUrl(
   return cleaned;
 }
 
+export function isSessionLockedTikTokUrl(rawUrl?: string): boolean {
+  if (!rawUrl || typeof rawUrl !== 'string') return false;
+  const trimmed = rawUrl.trim();
+  if (!trimmed || trimmed.startsWith('/')) return false;
+
+  try {
+    const parsed = new URL(
+      trimmed.startsWith('//') ? `https:${trimmed}` : trimmed
+    );
+    const host = parsed.hostname.toLowerCase();
+    if (
+      host.includes('webapp-prime') ||
+      /^v\d+-web\.tiktok\.com$/i.test(host) ||
+      /^v\d+-webapp[^.]*\.tiktok\.com$/i.test(host)
+    ) {
+      return true;
+    }
+    if (parsed.searchParams.get('tk') === 'tt_chain_token') {
+      return true;
+    }
+    return false;
+  } catch {
+    return /webapp-prime/i.test(trimmed) || /tk=tt_chain_token/i.test(trimmed);
+  }
+}
+
+export function sanitizeStreamUrl(
+  url?: string,
+  base = 'https://www.tikwm.com'
+): string {
+  const normalized = normalizeMediaUrl(url, base);
+  if (!normalized) return '';
+  if (isSessionLockedTikTokUrl(normalized)) return '';
+  return normalized;
+}
+
+export function isUsableStreamUrl(url?: string): boolean {
+  if (!url || typeof url !== 'string') return false;
+  const trimmed = url.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith('/')) return true;
+  if (!/^https?:\/\//i.test(trimmed)) return false;
+  return !isSessionLockedTikTokUrl(trimmed);
+}
+
+export function isTikwmMediaHost(url?: string): boolean {
+  if (!url) return false;
+  try {
+    const parsed = new URL(url);
+    const host = parsed.hostname.toLowerCase();
+    return host === 'tikwm.com' || host.endsWith('.tikwm.com');
+  } catch {
+    return false;
+  }
+}
+
+export function dedupeStreamCandidates(
+  urls: (string | undefined | null)[]
+): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+
+  for (const item of urls) {
+    if (!item || typeof item !== 'string') continue;
+    const normalized = item.startsWith('/')
+      ? item.trim()
+      : normalizeMediaUrl(item);
+    if (!isUsableStreamUrl(normalized)) continue;
+    if (seen.has(normalized)) continue;
+    seen.add(normalized);
+    out.push(normalized);
+  }
+
+  return out;
+}
+
 function extractImagesFromRaw(raw: unknown): string[] {
   if (!Array.isArray(raw)) return [];
   const out: string[] = [];
@@ -239,7 +379,6 @@ export function parseTikTokTarget(rawInput: string): ParsedTikTokTarget {
       const parsed = new URL(normalizedInput);
       const host = parsed.hostname.toLowerCase();
       if (host === 'tiktok.com' || host.endsWith('.tiktok.com')) {
-        // Short share URLs (vm.tiktok.com/..., vt.tiktok.com/..., www.tiktok.com/t/...)
         if (
           host === 'vm.tiktok.com' ||
           host === 'vt.tiktok.com' ||
@@ -248,7 +387,6 @@ export function parseTikTokTarget(rawInput: string): ParsedTikTokTarget {
           return { kind: 'post', url: parsed.toString() };
         }
 
-        // Full video or photo slideshow URL: /@user/video/123 or /@user/photo/123
         const postMatch = parsed.pathname.match(
           /^\/@?([a-zA-Z0-9._]+)\/(video|photo)\/(\d+)/i
         );
@@ -262,7 +400,6 @@ export function parseTikTokTarget(rawInput: string): ParsedTikTokTarget {
           };
         }
 
-        // Profile URL: /@username
         const profileMatch = parsed.pathname.match(/^\/@?([a-zA-Z0-9._]+)/);
         if (profileMatch?.[1]) {
           return {
@@ -297,11 +434,11 @@ function mapTikwmVideoToItem(
   const a = asObj(item.author);
   const images = extractImagesFromRaw(item.images);
 
-  const play = normalizeMediaUrl(
-    asStr(item.hdplay) || asStr(item.play) || asStr(item.wmplay)
-  );
-  const wmplay = normalizeMediaUrl(asStr(item.wmplay) || play);
-  const music = normalizeMediaUrl(asStr(m.play) || asStr(item.music));
+  const hdplay = sanitizeStreamUrl(asStr(item.hdplay));
+  const play = sanitizeStreamUrl(asStr(item.play) || hdplay || asStr(item.wmplay));
+  const wmplay = sanitizeStreamUrl(asStr(item.wmplay) || play || hdplay);
+  const music = sanitizeStreamUrl(asStr(item.music) || asStr(m.play));
+  const musicInfoPlay = sanitizeStreamUrl(asStr(m.play) || asStr(item.music));
   const cover = normalizeMediaUrl(
     asStr(item.cover) || asStr(item.origin_cover) || images[0]
   );
@@ -316,6 +453,7 @@ function mapTikwmVideoToItem(
     cover,
     origin_cover: originCover,
     play,
+    hdplay,
     wmplay,
     music,
     images,
@@ -323,7 +461,7 @@ function mapTikwmVideoToItem(
       id: asStr(m.id),
       title: asStr(m.title) || 'Original Sound',
       author: asStr(m.author) || fallbackUser.nickname,
-      play: music,
+      play: musicInfoPlay,
       cover: normalizeMediaUrl(asStr(m.cover)),
     },
     play_count: asNum(item.play_count),
@@ -343,132 +481,73 @@ function mapTikwmVideoToItem(
   };
 }
 
+async function fetchTikwmJsonInBrowser(
+  url: string,
+  timeoutMs = 3800
+): Promise<JsonRecord | null> {
+  return scheduleTikwmTask(async () => {
+    try {
+      const res = await fetch(url, {
+        method: 'GET',
+        mode: 'cors',
+        referrerPolicy: 'no-referrer',
+        credentials: 'omit',
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+
+      if (!res.ok) return null;
+      const json = (await res.json()) as JsonRecord;
+      return json;
+    } catch {
+      return null;
+    }
+  });
+}
+
+async function fetchProfileInfoOnlyServer(
+  cleanUser: string
+): Promise<TikTokProfileApiResponse | null> {
+  try {
+    const res = await fetch(
+      `/api/tiktok?username=${encodeURIComponent(cleanUser)}&infoOnly=1`,
+      {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+      }
+    );
+    if (!res.ok) return null;
+    const json = (await res.json()) as TikTokProfileApiResponse;
+    if (json.code === 0 && json.data?.user) {
+      return json;
+    }
+  } catch {
+    // Ignore infoOnly metadata error; posts feed or full fallback still proceeds
+  }
+  return null;
+}
+
 async function tryBrowserDirectProfileFetch(
   cleanUser: string
 ): Promise<TikTokProfileApiResponse | null> {
   try {
-    let userSummary: TikTokUserSummary = {
-      id: cleanUser,
-      unique_id: cleanUser,
-      nickname: cleanUser,
-      avatar: '',
-      signature: '',
-      verified: false,
-      status: 'active',
-    };
+    const postsUrl = `https://www.tikwm.com/api/user/posts?unique_id=${encodeURIComponent(
+      cleanUser
+    )}&count=30&cursor=0`;
 
-    let statsSummary: TikTokStatsSummary = {
-      followerCount: null,
-      followingCount: null,
-      heartCount: null,
-      videoCount: 0,
-    };
+    // Fetch profile metadata from edge-cached /api/tiktok?infoOnly=1 (0 TikWM calls)
+    // in parallel with 1 single paced browser TikWM user/posts call.
+    const [infoRes, firstPostsJson] = await Promise.all([
+      fetchProfileInfoOnlyServer(cleanUser),
+      fetchTikwmJsonInBrowser(postsUrl),
+    ]);
 
-    let hasUserInfo = false;
-
-    // Step 1: Fetch user/info first to avoid concurrent per-IP TikWM rate-limit bursts
-    try {
-      const infoRes = await fetch(
-        `https://www.tikwm.com/api/user/info?unique_id=${encodeURIComponent(cleanUser)}`,
-        {
-          method: 'GET',
-          mode: 'cors',
-          referrerPolicy: 'no-referrer',
-          credentials: 'omit',
-          signal: AbortSignal.timeout(3500),
-        }
-      );
-
-      if (infoRes.ok) {
-        const infoJson = (await infoRes.json()) as JsonRecord;
-        if (infoJson.code === 0 && infoJson.data) {
-          hasUserInfo = true;
-          const infoData = asObj(infoJson.data);
-          const u = asObj(infoData.user);
-          const s = asObj(infoData.stats);
-          const isPrivate = Boolean(u.secret || u.privateAccount);
-
-          userSummary = {
-            id: asStr(u.id || u.secUid, cleanUser),
-            secUid: asStr(u.secUid),
-            unique_id: asStr(u.uniqueId, cleanUser),
-            nickname: asStr(u.nickname || u.uniqueId, cleanUser),
-            avatar: normalizeMediaUrl(
-              asStr(u.avatarLarger) ||
-                asStr(u.avatarMedium) ||
-                asStr(u.avatarThumb)
-            ),
-            signature: asStr(u.signature),
-            verified: Boolean(u.verified),
-            status: isPrivate ? 'private' : 'active',
-          };
-
-          statsSummary = {
-            followerCount:
-              s.followerCount !== undefined ? asNum(s.followerCount) : null,
-            followingCount:
-              s.followingCount !== undefined ? asNum(s.followingCount) : null,
-            heartCount:
-              s.heart !== undefined
-                ? asNum(s.heart)
-                : s.heartCount !== undefined
-                ? asNum(s.heartCount)
-                : null,
-            videoCount: asNum(s.videoCount),
-          };
-
-          // Return immediately for private accounts without calling user/posts
-          if (isPrivate) {
-            return {
-              code: 0,
-              msg: 'User profile is private.',
-              data: {
-                user: userSummary,
-                stats: statsSummary,
-                videos: [],
-                cursor: null,
-                hasMore: false,
-              },
-            };
-          }
-        }
-      }
-    } catch {
-      // Proceed to user/posts attempt; fallback to /api/tiktok handles full resolution if needed
+    if (infoRes?.data?.user?.status === 'private') {
+      return infoRes;
     }
 
-    // Step 2: Fetch user/posts with one rate-limit / non-zero retry after 700ms
-    let postsJson: JsonRecord | null = null;
-
-    for (let attempt = 0; attempt < 2; attempt++) {
-      try {
-        const postsRes = await fetch(
-          `https://www.tikwm.com/api/user/posts?unique_id=${encodeURIComponent(
-            cleanUser
-          )}&count=30&cursor=0`,
-          {
-            method: 'GET',
-            mode: 'cors',
-            referrerPolicy: 'no-referrer',
-            credentials: 'omit',
-            signal: AbortSignal.timeout(3500),
-          }
-        );
-
-        if (postsRes.ok) {
-          const parsed = (await postsRes.json()) as JsonRecord;
-          if (parsed.code === 0 && parsed.data) {
-            postsJson = parsed;
-            break;
-          }
-        }
-      } catch {
-        // Retry once if on attempt 0
-      }
-
-      if (attempt === 0) {
-        await sleep(TIKWM_RETRY_DELAY_MS);
-      }
+    let postsJson = firstPostsJson;
+    if (!postsJson || postsJson.code !== 0 || !postsJson.data) {
+      postsJson = await fetchTikwmJsonInBrowser(postsUrl);
     }
 
     if (!postsJson || postsJson.code !== 0 || !postsJson.data) {
@@ -478,29 +557,56 @@ async function tryBrowserDirectProfileFetch(
     const postsData = asObj(postsJson.data);
     const rawVideos = Array.isArray(postsData.videos) ? postsData.videos : [];
 
-    if (!hasUserInfo) {
-      statsSummary = {
-        ...statsSummary,
-        videoCount: rawVideos.length,
-      };
-      if (rawVideos.length > 0) {
-        const firstAuthor = asObj(asObj(rawVideos[0]).author);
-        if (firstAuthor.unique_id || firstAuthor.nickname) {
-          userSummary = {
-            ...userSummary,
-            id: asStr(firstAuthor.id, cleanUser),
-            unique_id: asStr(firstAuthor.unique_id, cleanUser),
-            nickname: asStr(firstAuthor.nickname, cleanUser),
-            avatar: normalizeMediaUrl(asStr(firstAuthor.avatar)),
-          };
+    let userSummary: TikTokUserSummary = infoRes?.data?.user
+      ? {
+          id: infoRes.data.user.id || cleanUser,
+          secUid: infoRes.data.user.secUid || '',
+          unique_id: infoRes.data.user.unique_id || cleanUser,
+          nickname: infoRes.data.user.nickname || cleanUser,
+          avatar: infoRes.data.user.avatar || '',
+          signature: infoRes.data.user.signature || '',
+          verified: Boolean(infoRes.data.user.verified),
+          status: infoRes.data.user.status || 'active',
         }
+      : {
+          id: cleanUser,
+          unique_id: cleanUser,
+          nickname: cleanUser,
+          avatar: '',
+          signature: '',
+          verified: false,
+          status: 'active',
+        };
+
+    if (!infoRes?.data?.user && rawVideos.length > 0) {
+      const firstAuthor = asObj(asObj(rawVideos[0]).author);
+      if (firstAuthor.unique_id || firstAuthor.nickname) {
+        userSummary = {
+          ...userSummary,
+          id: asStr(firstAuthor.id, cleanUser),
+          unique_id: asStr(firstAuthor.unique_id, cleanUser),
+          nickname: asStr(firstAuthor.nickname, cleanUser),
+          avatar: normalizeMediaUrl(asStr(firstAuthor.avatar)),
+        };
       }
-    } else if (statsSummary.videoCount === 0 && rawVideos.length > 0) {
-      statsSummary = {
-        ...statsSummary,
-        videoCount: rawVideos.length,
-      };
     }
+
+    const statsSummary: TikTokStatsSummary = infoRes?.data?.stats
+      ? {
+          followerCount: infoRes.data.stats.followerCount ?? null,
+          followingCount: infoRes.data.stats.followingCount ?? null,
+          heartCount: infoRes.data.stats.heartCount ?? null,
+          videoCount:
+            infoRes.data.stats.videoCount > 0
+              ? infoRes.data.stats.videoCount
+              : rawVideos.length,
+        }
+      : {
+          followerCount: null,
+          followingCount: null,
+          heartCount: null,
+          videoCount: rawVideos.length,
+        };
 
     const mappedVideos = rawVideos.map((item) =>
       mapTikwmVideoToItem(item, userSummary)
@@ -528,7 +634,7 @@ async function tryBrowserDirectProfileFetch(
 
 /**
  * Fetches profile metadata + initial video feed.
- * Attempts sequential browser-first JSON lookup (0 Vercel invocations) and falls back to /api/tiktok.
+ * Uses paced browser-first TikWM lookup + infoOnly stats, falling back to /api/tiktok.
  */
 export async function fetchProfileDirect(
   username: string
@@ -562,6 +668,20 @@ export async function fetchProfileDirect(
     serverJson.rateLimited = true;
   }
 
+  if (serverJson.data?.videos) {
+    serverJson.data.videos = serverJson.data.videos.map((v) => ({
+      ...v,
+      play: sanitizeStreamUrl(v.play),
+      hdplay: sanitizeStreamUrl(v.hdplay),
+      wmplay: sanitizeStreamUrl(v.wmplay),
+      music: sanitizeStreamUrl(v.music),
+      music_info: {
+        ...v.music_info,
+        play: sanitizeStreamUrl(v.music_info?.play),
+      },
+    }));
+  }
+
   if (
     serverJson.code === 0 &&
     serverJson.data &&
@@ -574,7 +694,7 @@ export async function fetchProfileDirect(
 }
 
 /**
- * Paginates more videos cleanly: tries browser-first JSON fetch, then falls back to /api/tiktok.
+ * Paginates more videos cleanly: tries paced browser-first JSON fetch, then /api/tiktok.
  */
 export async function fetchMoreVideosDirect(
   username: string,
@@ -603,31 +723,21 @@ export async function fetchMoreVideosDirect(
   };
 
   try {
-    const directRes = await fetch(
+    const directJson = await fetchTikwmJsonInBrowser(
       `https://www.tikwm.com/api/user/posts?unique_id=${encodeURIComponent(
         clean
-      )}&count=${encodeURIComponent(String(count))}&cursor=${encodeURIComponent(cursor)}`,
-      {
-        method: 'GET',
-        mode: 'cors',
-        referrerPolicy: 'no-referrer',
-        credentials: 'omit',
-        signal: AbortSignal.timeout(3500),
-      }
+      )}&count=${encodeURIComponent(String(count))}&cursor=${encodeURIComponent(cursor)}`
     );
 
-    if (directRes.ok) {
-      const directJson = (await directRes.json()) as JsonRecord;
-      if (directJson.code === 0 && directJson.data) {
-        const payload = asObj(directJson.data);
-        const rawVideos = Array.isArray(payload.videos) ? payload.videos : [];
-        if (rawVideos.length > 0) {
-          return {
-            videos: rawVideos.map((v) => mapTikwmVideoToItem(v, dummyUser)),
-            cursor: payload.cursor ? asStr(payload.cursor) : null,
-            hasMore: Boolean(payload.hasMore && payload.cursor),
-          };
-        }
+    if (directJson && directJson.code === 0 && directJson.data) {
+      const payload = asObj(directJson.data);
+      const rawVideos = Array.isArray(payload.videos) ? payload.videos : [];
+      if (rawVideos.length > 0) {
+        return {
+          videos: rawVideos.map((v) => mapTikwmVideoToItem(v, dummyUser)),
+          cursor: payload.cursor ? asStr(payload.cursor) : null,
+          hasMore: Boolean(payload.hasMore && payload.cursor),
+        };
       }
     }
   } catch {
@@ -654,8 +764,19 @@ export async function fetchMoreVideosDirect(
       return { videos: [], cursor: null, hasMore: false, rateLimited: true };
     }
     if (res.ok && data && data.code === 0 && data.data) {
+      const cleanedVideos = (data.data.videos || []).map((v) => ({
+        ...v,
+        play: sanitizeStreamUrl(v.play),
+        hdplay: sanitizeStreamUrl(v.hdplay),
+        wmplay: sanitizeStreamUrl(v.wmplay),
+        music: sanitizeStreamUrl(v.music),
+        music_info: {
+          ...v.music_info,
+          play: sanitizeStreamUrl(v.music_info?.play),
+        },
+      }));
       return {
-        videos: data.data.videos || [],
+        videos: cleanedVideos,
         cursor: data.data.cursor || null,
         hasMore: Boolean(data.data.hasMore && data.data.cursor),
       };
@@ -674,22 +795,22 @@ function parseBrowserTikwmPost(json: JsonRecord): ResolvedStreamResult | null {
   const a = asObj(d.author);
   const images = extractImagesFromRaw(d.images);
 
-  const play = normalizeMediaUrl(
-    asStr(d.hdplay) || asStr(d.play) || asStr(d.wmplay)
-  );
-  const wmplay = normalizeMediaUrl(asStr(d.wmplay) || play);
-  const music = normalizeMediaUrl(asStr(m.play) || asStr(d.music));
+  const hdplay = sanitizeStreamUrl(asStr(d.hdplay));
+  const play = sanitizeStreamUrl(asStr(d.play) || hdplay || asStr(d.wmplay));
+  const wmplay = sanitizeStreamUrl(asStr(d.wmplay) || play || hdplay);
+  const music = sanitizeStreamUrl(asStr(d.music) || asStr(m.play));
   const cover = normalizeMediaUrl(
     asStr(d.cover) || asStr(d.origin_cover) || images[0]
   );
   const originCover = normalizeMediaUrl(asStr(d.origin_cover) || cover);
 
-  if (!play && images.length === 0 && !music) return null;
+  if (!play && !hdplay && images.length === 0 && !music) return null;
 
   return {
     id: asStr(d.id) || asStr(d.video_id),
     title: asStr(d.title),
     play,
+    hdplay,
     wmplay,
     music,
     cover,
@@ -708,9 +829,40 @@ function parseBrowserTikwmPost(json: JsonRecord): ResolvedStreamResult | null {
   };
 }
 
+function sanitizeResolvedPayload(data: JsonRecord): ResolvedStreamResult {
+  const hdplay = sanitizeStreamUrl(asStr(data.hdplay));
+  const play = sanitizeStreamUrl(asStr(data.play) || hdplay);
+  const wmplay = sanitizeStreamUrl(asStr(data.wmplay) || play || hdplay);
+  const music = sanitizeStreamUrl(asStr(data.music));
+
+  return {
+    id: asStr(data.id),
+    title: asStr(data.title),
+    play,
+    hdplay,
+    wmplay,
+    music,
+    cover: normalizeMediaUrl(asStr(data.cover)),
+    origin_cover: normalizeMediaUrl(asStr(data.origin_cover)),
+    images: extractImagesFromRaw(data.images),
+    duration: asNum(data.duration),
+    play_count: asNum(data.play_count),
+    digg_count: asNum(data.digg_count),
+    comment_count: asNum(data.comment_count),
+    share_count: asNum(data.share_count),
+    author: data.author
+      ? {
+          unique_id: asStr(asObj(data.author).unique_id),
+          nickname: asStr(asObj(data.author).nickname),
+          avatar: normalizeMediaUrl(asStr(asObj(data.author).avatar)),
+        }
+      : undefined,
+  };
+}
+
 /**
  * Resolves a single post by full/short TikTok URL (supports video, photo slideshow, vm.tiktok.com).
- * Attempts browser-first JSON fetch before falling back to /api/resolve.
+ * Attempts paced browser-first JSON lookup before falling back to /api/resolve.
  */
 export async function resolvePostByUrlDirect(
   rawUrl: string
@@ -718,24 +870,19 @@ export async function resolvePostByUrlDirect(
   const trimmed = (rawUrl || '').trim();
   if (!trimmed) return null;
 
-  try {
-    const directRes = await fetch(
-      `https://www.tikwm.com/api/?url=${encodeURIComponent(trimmed)}`,
-      {
-        method: 'GET',
-        mode: 'cors',
-        referrerPolicy: 'no-referrer',
-        credentials: 'omit',
-        signal: AbortSignal.timeout(3500),
-      }
-    );
-    if (directRes.ok) {
-      const json = (await directRes.json()) as JsonRecord;
-      const parsed = parseBrowserTikwmPost(json);
-      if (parsed) return parsed;
+  const cacheKey = `url:${trimmed}`;
+  const cached = getCachedResolved(cacheKey);
+  if (cached) return cached;
+
+  const directJson = await fetchTikwmJsonInBrowser(
+    `https://www.tikwm.com/api/?url=${encodeURIComponent(trimmed)}&hd=1`
+  );
+  if (directJson) {
+    const parsed = parseBrowserTikwmPost(directJson);
+    if (parsed) {
+      setCachedResolved(cacheKey, parsed);
+      return parsed;
     }
-  } catch {
-    // Fall back to server JSON endpoint
   }
 
   try {
@@ -750,6 +897,7 @@ export async function resolvePostByUrlDirect(
     if (res.status === 429 || data.rateLimited) {
       return {
         play: '',
+        hdplay: '',
         wmplay: '',
         music: '',
         cover: '',
@@ -757,28 +905,16 @@ export async function resolvePostByUrlDirect(
       };
     }
     if (res.ok && data?.success) {
-      return {
-        id: asStr(data.id),
-        title: asStr(data.title),
-        play: normalizeMediaUrl(asStr(data.play)),
-        wmplay: normalizeMediaUrl(asStr(data.wmplay)),
-        music: normalizeMediaUrl(asStr(data.music)),
-        cover: normalizeMediaUrl(asStr(data.cover)),
-        origin_cover: normalizeMediaUrl(asStr(data.origin_cover)),
-        images: extractImagesFromRaw(data.images),
-        duration: asNum(data.duration),
-        play_count: asNum(data.play_count),
-        digg_count: asNum(data.digg_count),
-        comment_count: asNum(data.comment_count),
-        share_count: asNum(data.share_count),
-        author: data.author
-          ? {
-              unique_id: asStr(asObj(data.author).unique_id),
-              nickname: asStr(asObj(data.author).nickname),
-              avatar: normalizeMediaUrl(asStr(asObj(data.author).avatar)),
-            }
-          : undefined,
-      };
+      const sanitized = sanitizeResolvedPayload(data);
+      if (
+        sanitized.play ||
+        sanitized.hdplay ||
+        sanitized.music ||
+        (sanitized.images && sanitized.images.length > 0)
+      ) {
+        setCachedResolved(cacheKey, sanitized);
+        return sanitized;
+      }
     }
   } catch {
     // Ignore
@@ -788,8 +924,8 @@ export async function resolvePostByUrlDirect(
 }
 
 /**
- * Resolves a fresh stream URL and MP3 audio URL by video id + username.
- * Attempts browser-first JSON lookup, then falls back to /api/resolve.
+ * Resolves fresh playable and downloadable MP4/MP3 stream URLs by video id + username.
+ * Attempts paced browser-first JSON lookup, then falls back to /api/resolve.
  */
 export async function resolveVideoStreamDirect(
   videoId: string,
@@ -797,26 +933,21 @@ export async function resolveVideoStreamDirect(
 ): Promise<ResolvedStreamResult | null> {
   if (!videoId) return null;
   const clean = sanitizeUsername(username) || 'tiktok';
+  const cacheKey = `id:${clean}:${videoId}`;
+  const cached = getCachedResolved(cacheKey);
+  if (cached) return cached;
+
   const postUrl = `https://www.tiktok.com/@${encodeURIComponent(clean)}/video/${encodeURIComponent(videoId)}`;
 
-  try {
-    const directRes = await fetch(
-      `https://www.tikwm.com/api/?url=${encodeURIComponent(postUrl)}`,
-      {
-        method: 'GET',
-        mode: 'cors',
-        referrerPolicy: 'no-referrer',
-        credentials: 'omit',
-        signal: AbortSignal.timeout(3500),
-      }
-    );
-    if (directRes.ok) {
-      const json = (await directRes.json()) as JsonRecord;
-      const parsed = parseBrowserTikwmPost(json);
-      if (parsed) return parsed;
+  const directJson = await fetchTikwmJsonInBrowser(
+    `https://www.tikwm.com/api/?url=${encodeURIComponent(postUrl)}&hd=1`
+  );
+  if (directJson) {
+    const parsed = parseBrowserTikwmPost(directJson);
+    if (parsed) {
+      setCachedResolved(cacheKey, parsed);
+      return parsed;
     }
-  } catch {
-    // Fall back to /api/resolve
   }
 
   try {
@@ -829,17 +960,17 @@ export async function resolveVideoStreamDirect(
     );
     if (res.ok) {
       const data = (await res.json()) as JsonRecord;
-      if (data?.success && (data.play || Array.isArray(data.images))) {
-        return {
-          id: asStr(data.id),
-          title: asStr(data.title),
-          play: normalizeMediaUrl(asStr(data.play)),
-          wmplay: normalizeMediaUrl(asStr(data.wmplay)),
-          music: normalizeMediaUrl(asStr(data.music)),
-          cover: normalizeMediaUrl(asStr(data.cover)),
-          origin_cover: normalizeMediaUrl(asStr(data.origin_cover)),
-          images: extractImagesFromRaw(data.images),
-        };
+      if (data?.success) {
+        const sanitized = sanitizeResolvedPayload(data);
+        if (
+          sanitized.play ||
+          sanitized.hdplay ||
+          sanitized.music ||
+          (sanitized.images && sanitized.images.length > 0)
+        ) {
+          setCachedResolved(cacheKey, sanitized);
+          return sanitized;
+        }
       }
     }
   } catch {
@@ -892,41 +1023,29 @@ function triggerDirectLink(url: string, filename: string): void {
   }, 1500);
 }
 
-/**
- * Pre-fetches media as a same-origin Blob URL over CORS during the countdown.
- * Returns { ok: false } without opening any popup if the CDN rejects CORS.
- */
-export async function prefetchMediaBlob(
-  cdnUrl: string,
+async function fetchCandidateBlob(
+  candidateUrl: string,
   signal?: AbortSignal
-): Promise<MediaPrefetchResult> {
-  if (!cdnUrl) return { ok: false };
-
-  if (cdnUrl.startsWith('/')) {
-    try {
-      const res = await fetch(cdnUrl, { signal });
-      if (res.ok) {
-        const blob = await res.blob();
-        if (signal?.aborted) return { ok: false };
-        if (blob.size > 0) {
-          return { ok: true, objectUrl: window.URL.createObjectURL(blob) };
-        }
-      }
-    } catch {
-      return { ok: false };
-    }
-    return { ok: false };
+): Promise<Blob | null> {
+  if (signal?.aborted || !isUsableStreamUrl(candidateUrl)) {
+    return null;
   }
 
-  const normalizedUrl = normalizeMediaUrl(cdnUrl);
-  if (!normalizedUrl) return { ok: false };
+  if (candidateUrl.startsWith('/')) {
+    try {
+      const res = await fetch(candidateUrl, { signal });
+      if (!res.ok) return null;
+      const blob = await res.blob();
+      if (signal?.aborted) return null;
+      return blob.size > 0 ? blob : null;
+    } catch {
+      return null;
+    }
+  }
 
-  const corsFriendlyUrl = normalizedUrl.includes('p16-va-default.akamaized.net')
-    ? normalizedUrl.replace(
-        'p16-va-default.akamaized.net',
-        'p16.tiktokcdn.com'
-      )
-    : normalizedUrl;
+  const corsFriendlyUrl = candidateUrl.includes('p16-va-default.akamaized.net')
+    ? candidateUrl.replace('p16-va-default.akamaized.net', 'p16.tiktokcdn.com')
+    : candidateUrl;
 
   try {
     const res = await fetch(corsFriendlyUrl, {
@@ -937,74 +1056,83 @@ export async function prefetchMediaBlob(
       signal,
     });
 
-    if (res.ok) {
-      const blob = await res.blob();
-      if (signal?.aborted) return { ok: false };
-      if (blob.size > 0) {
-        return { ok: true, objectUrl: window.URL.createObjectURL(blob) };
-      }
+    if (!res.ok) return null;
+    const contentType = (res.headers.get('content-type') || '').toLowerCase();
+    if (
+      contentType.includes('text/html') ||
+      contentType.includes('application/json')
+    ) {
+      return null;
     }
-  } catch {
-    return { ok: false };
-  }
 
+    const blob = await res.blob();
+    if (signal?.aborted) return null;
+    return blob.size > 0 ? blob : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Attempts CORS Blob prefetching sequentially across multiple candidate CDN URLs.
+ * Never touches session-locked webapp-prime URLs and never routes bytes through our server.
+ */
+export async function prefetchMediaBlobFromCandidates(
+  candidates: (string | undefined | null)[],
+  signal?: AbortSignal
+): Promise<MediaPrefetchResult> {
+  const uniqueUrls = dedupeStreamCandidates(candidates);
+  for (const url of uniqueUrls) {
+    if (signal?.aborted) return { ok: false };
+    const blob = await fetchCandidateBlob(url, signal);
+    if (blob) {
+      return {
+        ok: true,
+        objectUrl: window.URL.createObjectURL(blob),
+        resolvedUrl: url,
+      };
+    }
+  }
   return { ok: false };
 }
 
 /**
+ * Single-URL wrapper kept for compatibility with existing callers.
+ */
+export async function prefetchMediaBlob(
+  cdnUrl: string,
+  signal?: AbortSignal
+): Promise<MediaPrefetchResult> {
+  if (!cdnUrl) return { ok: false };
+  return prefetchMediaBlobFromCandidates([cdnUrl], signal);
+}
+
+/**
  * Executes direct client-side Blob/link download from CDN ($0 server media bandwidth).
- * Zero /api/proxy fallback.
+ * Accepts a single URL or an ordered list of candidate URLs.
  */
 export async function executeDirectCdnDownload(
-  cdnUrl: string,
+  cdnUrlOrCandidates: string | (string | undefined | null)[],
   filename: string
 ): Promise<void> {
-  const normalizedUrl = normalizeMediaUrl(cdnUrl);
-  if (!normalizedUrl) {
+  const rawList = Array.isArray(cdnUrlOrCandidates)
+    ? cdnUrlOrCandidates
+    : [cdnUrlOrCandidates];
+  const uniqueUrls = dedupeStreamCandidates(rawList);
+
+  if (uniqueUrls.length === 0) {
     throw new Error('Media URL is unavailable for download.');
   }
 
-  // Handle local SVG avatar endpoint (/api/avatar?username=...)
-  if (cdnUrl.startsWith('/')) {
-    const res = await fetch(cdnUrl);
-    if (res.ok) {
-      const blob = await res.blob();
-      if (blob.size > 0) {
-        triggerBlobSave(blob, filename);
-        return;
-      }
+  for (const url of uniqueUrls) {
+    const blob = await fetchCandidateBlob(url);
+    if (blob) {
+      triggerBlobSave(blob, filename);
+      return;
     }
-    triggerDirectLink(cdnUrl, filename);
-    return;
   }
 
-  const corsFriendlyUrl = normalizedUrl.includes('p16-va-default.akamaized.net')
-    ? normalizedUrl.replace(
-        'p16-va-default.akamaized.net',
-        'p16.tiktokcdn.com'
-      )
-    : normalizedUrl;
-
-  try {
-    const res = await fetch(corsFriendlyUrl, {
-      method: 'GET',
-      mode: 'cors',
-      referrerPolicy: 'no-referrer',
-      credentials: 'omit',
-    });
-
-    if (res.ok) {
-      const blob = await res.blob();
-      if (blob.size > 0) {
-        triggerBlobSave(blob, filename);
-        return;
-      }
-    }
-  } catch {
-    // Direct browser download fallback ($0 server bandwidth)
-  }
-
-  triggerDirectLink(normalizedUrl, filename);
+  triggerDirectLink(uniqueUrls[0], filename);
 }
 
 /**
@@ -1015,7 +1143,9 @@ export function configureDirectPlayback(
   videoElement: HTMLVideoElement,
   directCdnUrl: string
 ): void {
-  if (!videoElement || !directCdnUrl) return;
+  if (!videoElement || !directCdnUrl || !isUsableStreamUrl(directCdnUrl)) {
+    return;
+  }
 
   videoElement.setAttribute('referrerpolicy', 'no-referrer');
   videoElement.removeAttribute('crossorigin');

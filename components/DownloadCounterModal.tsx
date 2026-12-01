@@ -1,23 +1,32 @@
 // File: components/DownloadCounterModal.tsx
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { X, CheckCircle2, Download, Loader2 } from 'lucide-react';
-import { useSiteSettings, SiteSettings, DEFAULT_SETTINGS } from '@/lib/settings-store';
 import {
+  useSiteSettings,
+  SiteSettings,
+  DEFAULT_SETTINGS,
+} from '@/lib/settings-store';
+import {
+  dedupeStreamCandidates,
   executeDirectCdnDownload,
-  prefetchMediaBlob,
+  prefetchMediaBlobFromCandidates,
   triggerObjectUrlSave,
-  normalizeMediaUrl,
 } from '@/lib/tiktok-client';
 import { useI18n } from '@/lib/i18n/context';
-import { MotionModalBackdrop, MotionModalPanel, MotionFadeIn } from './MotionPrimitives';
+import {
+  MotionModalBackdrop,
+  MotionModalPanel,
+  MotionFadeIn,
+} from './MotionPrimitives';
 
 interface DownloadCounterModalProps {
   isOpen: boolean;
   onClose: () => void;
   downloadUrl: string;
+  downloadCandidates?: string[];
   fileName: string;
   mediaType: 'video' | 'audio' | 'avatar' | 'photo';
   title?: string;
@@ -26,6 +35,7 @@ interface DownloadCounterModalProps {
 function ModalContent({
   initialSeconds,
   downloadUrl,
+  downloadCandidates,
   fileName,
   mediaType,
   title,
@@ -34,6 +44,7 @@ function ModalContent({
 }: {
   initialSeconds: number;
   downloadUrl: string;
+  downloadCandidates?: string[];
   fileName: string;
   mediaType: 'video' | 'audio' | 'avatar' | 'photo';
   title?: string;
@@ -48,6 +59,13 @@ function ModalContent({
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [prefetchedBlobUrl, setPrefetchedBlobUrl] = useState<string | null>(null);
 
+  const usableCandidates = useMemo(
+    () => dedupeStreamCandidates([downloadUrl, ...(downloadCandidates || [])]),
+    [downloadUrl, downloadCandidates]
+  );
+  const candidatesKey = usableCandidates.join('|');
+  const directFallbackHref = usableCandidates[0] || '';
+
   const prefetchedBlobUrlRef = useRef<string | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
 
@@ -55,14 +73,16 @@ function ModalContent({
     prefetchedBlobUrlRef.current = prefetchedBlobUrl;
   }, [prefetchedBlobUrl]);
 
-  // Pre-fetch the media stream as a local Blob during the countdown to allow pop-up-free download
+  // Pre-fetch the first CORS-compatible media candidate as a local Blob during countdown
   useEffect(() => {
-    if (!downloadUrl) return;
+    if (!candidatesKey) return;
 
+    const list = candidatesKey.split('|').filter(Boolean);
     const controller = new AbortController();
     abortControllerRef.current = controller;
 
-    void prefetchMediaBlob(downloadUrl, controller.signal).then((res) => {
+    void prefetchMediaBlobFromCandidates(list, controller.signal).then((res) => {
+      if (controller.signal.aborted) return;
       if (res.ok && res.objectUrl) {
         setPrefetchedBlobUrl(res.objectUrl);
       }
@@ -72,12 +92,13 @@ function ModalContent({
       controller.abort();
       if (prefetchedBlobUrlRef.current) {
         window.URL.revokeObjectURL(prefetchedBlobUrlRef.current);
+        prefetchedBlobUrlRef.current = null;
       }
     };
-  }, [downloadUrl]);
+  }, [candidatesKey]);
 
   const runDownload = useCallback(async () => {
-    if (!downloadUrl) return;
+    if (usableCandidates.length === 0) return;
     setIsDownloading(true);
     setDownloadError(null);
 
@@ -89,12 +110,12 @@ function ModalContent({
         setIsDownloading(false);
         return;
       } catch {
-        // Fall back to direct download
+        // Fall back to direct candidate download
       }
     }
 
     try {
-      await executeDirectCdnDownload(downloadUrl, fileName);
+      await executeDirectCdnDownload(usableCandidates, fileName);
       setHasTriggeredDownload(true);
     } catch (err: unknown) {
       setDownloadError(
@@ -103,7 +124,7 @@ function ModalContent({
     } finally {
       setIsDownloading(false);
     }
-  }, [downloadUrl, fileName, t]);
+  }, [usableCandidates, fileName, t]);
 
   const handleManualDownloadClick = async () => {
     await runDownload();
@@ -130,10 +151,10 @@ function ModalContent({
         setIsReady(true);
 
         // If a local blob URL was prefetched successfully, trigger direct file save.
-        // If the CDN blocked CORS, wait for the user to click the ready button
-        // to prevent the browser popup blocker from firing inside setInterval.
+        // If CDN blocked CORS, wait for the user click on the ready anchor link
+        // to avoid browser popup-blocker interference inside setInterval.
         const cachedBlob = prefetchedBlobUrlRef.current;
-        if (cachedBlob && downloadUrl) {
+        if (cachedBlob && directFallbackHref) {
           try {
             triggerObjectUrlSave(cachedBlob, fileName);
             setHasTriggeredDownload(true);
@@ -145,7 +166,7 @@ function ModalContent({
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [initialSeconds, downloadUrl, fileName]);
+  }, [initialSeconds, directFallbackHref, fileName]);
 
   const progressPercent = Math.min(
     100,
@@ -161,7 +182,6 @@ function ModalContent({
       ? settings.downloadPreparingText
       : t('dl.preparingDefault');
 
-  const directFallbackHref = normalizeMediaUrl(downloadUrl);
   const buttonLabel = hasTriggeredDownload
     ? t('dl.downloadAgain')
     : mediaType === 'audio'
@@ -200,7 +220,11 @@ function ModalContent({
         {!isReady ? (
           <div className="flex flex-col items-center justify-center w-full max-w-xs">
             <div className="relative w-28 h-28 mb-5 flex items-center justify-center rounded-full bg-[var(--surface-elevated)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)]">
-              <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
+              <svg
+                className="w-full h-full -rotate-90"
+                viewBox="0 0 100 100"
+                aria-hidden="true"
+              >
                 <circle
                   cx="50"
                   cy="50"
@@ -233,7 +257,9 @@ function ModalContent({
 
             <div className="flex items-center gap-1.5 text-sm font-bold text-[var(--ink-primary)] mb-1.5">
               <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--accent-primary)]" />
-              <span>{t('dl.preparingStream', { type: mediaType.toUpperCase() })}</span>
+              <span>
+                {t('dl.preparingStream', { type: mediaType.toUpperCase() })}
+              </span>
             </div>
 
             <p className="text-xs text-[var(--ink-secondary)] max-w-xs leading-relaxed">
@@ -265,10 +291,10 @@ function ModalContent({
             </p>
 
             <div className="mt-5 w-full flex flex-col gap-2.5">
-              {prefetchedBlobUrl ? (
+              {prefetchedBlobUrl || !directFallbackHref ? (
                 <button
                   type="button"
-                  disabled={isDownloading || !downloadUrl}
+                  disabled={isDownloading || !directFallbackHref}
                   onClick={() => void handleManualDownloadClick()}
                   className="w-full h-11 px-4 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] disabled:bg-[var(--state-disabled-bg)] disabled:text-[var(--state-disabled-ink)] disabled:cursor-not-allowed text-[var(--accent-contrast)] font-bold text-xs flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                 >
@@ -331,6 +357,7 @@ export default function DownloadCounterModal({
   isOpen,
   onClose,
   downloadUrl,
+  downloadCandidates,
   fileName,
   mediaType,
   title,
@@ -348,6 +375,7 @@ export default function DownloadCounterModal({
           <ModalContent
             initialSeconds={initialSeconds}
             downloadUrl={downloadUrl}
+            downloadCandidates={downloadCandidates}
             fileName={fileName}
             mediaType={mediaType}
             title={title}
