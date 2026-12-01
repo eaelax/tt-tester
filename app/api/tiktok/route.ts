@@ -62,7 +62,7 @@ interface VideoOutput {
 
 type JsonRecord = Record<string, unknown>;
 
-const UPSTREAM_TIMEOUT_MS = 3800;
+const UPSTREAM_TIMEOUT_MS = 5500;
 const TIKWM_RETRY_DELAY_MS = 1150;
 const EDGE_CACHE_HEADER = 'public, s-maxage=300, stale-while-revalidate=900';
 const MAX_REQUESTS_PER_MINUTE = 35;
