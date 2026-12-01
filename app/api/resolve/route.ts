@@ -35,10 +35,13 @@ export interface ResolvedPostPayload {
 const BROWSER_UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
+const MOBILE_WEB_UA =
+  'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36';
+
 const MOBILE_APP_UA =
   'com.zhiliaoapp.musically/2023501030 (Linux; U; Android 13; en_US; Pixel 7; Build/TQ3A.230901.001; Cronet/58.0.2991.0)';
 
-const UPSTREAM_TIMEOUT_MS = 3500;
+const UPSTREAM_TIMEOUT_MS = 5500;
 const TIKWM_RETRY_DELAY_MS = 1150;
 const EDGE_CACHE_HEADER = 'public, s-maxage=300, stale-while-revalidate=900';
 const MAX_REQUESTS_PER_MINUTE = 40;
@@ -63,9 +66,21 @@ function asNum(val: unknown, fallback = 0): number {
   return fallback;
 }
 
+function decodeHtmlEntities(input: string): string {
+  return input
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'");
+}
+
 function normalizeUrl(url?: string, base = 'https://www.tikwm.com'): string {
   if (!url) return '';
-  let cleaned = url.replace(/\\u0026/g, '&').replace(/\\u002F/g, '/').trim();
+  let cleaned = decodeHtmlEntities(url)
+    .replace(/\\u0026/g, '&')
+    .replace(/\\u002F/g, '/')
+    .trim();
   if (!cleaned) return '';
   if (cleaned.startsWith('//')) cleaned = `https:${cleaned}`;
   else if (cleaned.startsWith('/')) cleaned = `${base}${cleaned}`;
@@ -102,6 +117,7 @@ function sanitizeStreamUrl(
 ): string {
   const normalized = normalizeUrl(url, base);
   if (!normalized) return '';
+  if (!/^https:\/\//i.test(normalized)) return '';
   if (isSessionLockedTikTokUrl(normalized)) return '';
   return normalized;
 }
@@ -197,6 +213,30 @@ function hasResolvedMedia(payload: ResolvedPostPayload | null): boolean {
       payload.music ||
       (payload.images && payload.images.length > 0)
   );
+}
+
+function createEmptyPayload(id = ''): ResolvedPostPayload {
+  return {
+    id,
+    title: '',
+    cover: '',
+    origin_cover: '',
+    play: '',
+    hdplay: '',
+    wmplay: '',
+    music: '',
+    images: [],
+    duration: 0,
+    play_count: 0,
+    digg_count: 0,
+    comment_count: 0,
+    share_count: 0,
+    author: {
+      unique_id: '',
+      nickname: '',
+      avatar: '',
+    },
+  };
 }
 
 function parseTikwmPayload(
@@ -333,10 +373,300 @@ async function resolveFromTikwm(
       sawRateLimit = true;
     }
   } catch {
-    // Fall through to secondary public JSON fallbacks
+    // Fall through to secondary resolvers
   }
 
   return { data: null, rateLimited: sawRateLimit };
+}
+
+async function resolveFromSaveTik(
+  tiktokUrl: string,
+  knownVideoId: string
+): Promise<ResolvedPostPayload | null> {
+  try {
+    const res = await fetch('https://savetik.co/api/ajaxSearch', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+        Origin: 'https://savetik.co',
+        Referer: 'https://savetik.co/en/tiktok-photo-downloader',
+        'User-Agent': MOBILE_WEB_UA,
+        'X-Requested-With': 'XMLHttpRequest',
+      },
+      body: new URLSearchParams({ q: tiktokUrl, lang: 'en' }).toString(),
+      cache: 'no-store',
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+    });
+
+    if (!res.ok) return null;
+    const text = await res.text();
+    if (!text || !text.trim().startsWith('{')) return null;
+
+    const json = JSON.parse(text) as JsonRecord;
+    const html = asStr(json.data);
+    if (asStr(json.status) !== 'ok' || !html) return null;
+
+    const sdVideos: string[] = [];
+    const hdVideos: string[] = [];
+    const audios: string[] = [];
+    const photos: string[] = [];
+
+    const anchorRegex =
+      /<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
+    let match: RegExpExecArray | null;
+    while ((match = anchorRegex.exec(html)) !== null) {
+      const rawHref = match[1];
+      if (!rawHref || rawHref === '#' || /^javascript:/i.test(rawHref)) {
+        continue;
+      }
+      const cleanUrl = sanitizeStreamUrl(rawHref, 'https://savetik.co');
+      if (!cleanUrl) continue;
+
+      const label = decodeHtmlEntities(match[2].replace(/<[^>]+>/g, ' '))
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+
+      if (label.includes('avatar') || label.includes('profile')) {
+        continue;
+      }
+
+      if (
+        label.includes('mp3') ||
+        label.includes('audio') ||
+        label.includes('music')
+      ) {
+        audios.push(cleanUrl);
+      } else if (
+        label.includes('photo') ||
+        label.includes('image') ||
+        /\/image/i.test(cleanUrl)
+      ) {
+        photos.push(cleanUrl);
+      } else if (
+        label.includes('hd') &&
+        (label.includes('mp4') ||
+          cleanUrl.includes('/dl/') ||
+          cleanUrl.includes('tik-cdn') ||
+          cleanUrl.includes('snapcdn'))
+      ) {
+        hdVideos.push(cleanUrl);
+      } else if (
+        label.includes('mp4') ||
+        cleanUrl.includes('/dl/') ||
+        cleanUrl.includes('tik-cdn') ||
+        cleanUrl.includes('snapcdn')
+      ) {
+        sdVideos.push(cleanUrl);
+      }
+    }
+
+    const imgRegex = /<img\b[^>]*src=["']([^"']+)["'][^>]*>/gi;
+    let cover = '';
+    let imgMatch: RegExpExecArray | null;
+    while ((imgMatch = imgRegex.exec(html)) !== null) {
+      const src = normalizeUrl(imgMatch[1], 'https://savetik.co');
+      if (!src || src.endsWith('.svg')) continue;
+      if (!cover) cover = src;
+      if (/\/image/i.test(src) && !photos.includes(src)) {
+        photos.push(src);
+      }
+    }
+
+    const titleMatch = html.match(/<h3[^>]*>([\s\S]*?)<\/h3>/i);
+    const title = titleMatch?.[1]
+      ? decodeHtmlEntities(titleMatch[1].replace(/<[^>]+>/g, ' '))
+          .replace(/\s+/g, ' ')
+          .trim()
+      : '';
+
+    const hdplay = hdVideos[0] || sdVideos[0] || '';
+    const play = sdVideos[0] || hdVideos[0] || '';
+    const wmplay = sdVideos[1] || play || hdplay;
+    const music = audios[0] || '';
+
+    const candidate: ResolvedPostPayload = {
+      ...createEmptyPayload(knownVideoId),
+      title,
+      cover: cover || photos[0] || '',
+      origin_cover: cover || photos[0] || '',
+      play,
+      hdplay,
+      wmplay,
+      music,
+      images: photos,
+    };
+
+    return hasResolvedMedia(candidate) ? candidate : null;
+  } catch {
+    return null;
+  }
+}
+
+async function resolveFromTdownWorker(
+  tiktokUrl: string,
+  knownVideoId: string
+): Promise<ResolvedPostPayload | null> {
+  try {
+    const res = await fetch(
+      `https://tdownv4.sl-bjs.workers.dev/?down=${encodeURIComponent(tiktokUrl)}`,
+      {
+        method: 'GET',
+        headers: {
+          'User-Agent': BROWSER_UA,
+          Accept: 'application/json',
+        },
+        cache: 'no-store',
+        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+      }
+    );
+
+    if (!res.ok) return null;
+    const text = await res.text();
+    if (!text || !text.trim().startsWith('{')) return null;
+
+    const json = JSON.parse(text) as JsonRecord;
+    const author = asObj(json.author);
+    const images = extractImagesArray(json.images);
+
+    const play = sanitizeStreamUrl(
+      asStr(json.download_url || json.play || json.video_url)
+    );
+    const hdplay = sanitizeStreamUrl(
+      asStr(json.hd_url || json.hdplay || play)
+    );
+    const wmplay = sanitizeStreamUrl(asStr(json.wm_url || play || hdplay));
+    const music = sanitizeStreamUrl(
+      asStr(author.audio_url || json.audio_url || json.music)
+    );
+    const cover = normalizeUrl(
+      asStr(json.cover || author.cover || images[0])
+    );
+
+    const candidate: ResolvedPostPayload = {
+      ...createEmptyPayload(asStr(json.video_id || json.id || knownVideoId)),
+      title: asStr(json.title),
+      cover,
+      origin_cover: cover,
+      play,
+      hdplay,
+      wmplay,
+      music,
+      images,
+      duration: asNum(author.duration || json.duration),
+      play_count: asNum(author.view_count || json.play_count),
+      digg_count: asNum(author.like_count || json.digg_count),
+      author: {
+        unique_id: asStr(author.username || author.unique_id),
+        nickname: asStr(author.nickname),
+        avatar: normalizeUrl(asStr(author.avatar)),
+      },
+    };
+
+    return hasResolvedMedia(candidate) ? candidate : null;
+  } catch {
+    return null;
+  }
+}
+
+async function probeTikwmMediaRedirect(candidateUrl: string): Promise<string> {
+  try {
+    const headRes = await fetch(candidateUrl, {
+      method: 'HEAD',
+      headers: {
+        'User-Agent': BROWSER_UA,
+        Referer: 'https://www.tikwm.com/',
+      },
+      redirect: 'manual',
+      cache: 'no-store',
+      signal: AbortSignal.timeout(3500),
+    });
+
+    if (headRes.status >= 300 && headRes.status < 400) {
+      const location = headRes.headers.get('location');
+      return location
+        ? sanitizeStreamUrl(new URL(location, candidateUrl).toString())
+        : '';
+    }
+
+    if (headRes.ok) {
+      const ct = (headRes.headers.get('content-type') || '').toLowerCase();
+      if (
+        ct.startsWith('video/') ||
+        ct.startsWith('audio/') ||
+        ct.includes('octet-stream')
+      ) {
+        return candidateUrl;
+      }
+    }
+
+    if (headRes.status === 405) {
+      const getRes = await fetch(candidateUrl, {
+        method: 'GET',
+        headers: {
+          'User-Agent': BROWSER_UA,
+          Referer: 'https://www.tikwm.com/',
+        },
+        redirect: 'manual',
+        cache: 'no-store',
+        signal: AbortSignal.timeout(3500),
+      });
+      void getRes.body?.cancel();
+
+      if (getRes.status >= 300 && getRes.status < 400) {
+        const location = getRes.headers.get('location');
+        return location
+          ? sanitizeStreamUrl(new URL(location, candidateUrl).toString())
+          : '';
+      }
+
+      if (getRes.ok) {
+        const ct = (getRes.headers.get('content-type') || '').toLowerCase();
+        if (
+          ct.startsWith('video/') ||
+          ct.startsWith('audio/') ||
+          ct.includes('octet-stream')
+        ) {
+          return candidateUrl;
+        }
+      }
+    }
+  } catch {
+    // Probe failed or timed out
+  }
+
+  return '';
+}
+
+async function resolveFromTikwmMediaProbe(
+  videoId: string
+): Promise<ResolvedPostPayload | null> {
+  if (!/^\d{10,25}$/.test(videoId)) return null;
+
+  const [playUrl, hdplayUrl, musicUrl] = await Promise.all([
+    probeTikwmMediaRedirect(
+      `https://www.tikwm.com/video/media/play/${videoId}.mp4`
+    ),
+    probeTikwmMediaRedirect(
+      `https://www.tikwm.com/video/media/hdplay/${videoId}.mp4`
+    ),
+    probeTikwmMediaRedirect(`https://www.tikwm.com/video/music/${videoId}.mp3`),
+  ]);
+
+  const effectivePlay = playUrl || hdplayUrl;
+  const effectiveHd = hdplayUrl || playUrl;
+
+  if (!effectivePlay && !effectiveHd && !musicUrl) {
+    return null;
+  }
+
+  return {
+    ...createEmptyPayload(videoId),
+    play: effectivePlay,
+    hdplay: effectiveHd,
+    wmplay: effectivePlay,
+    music: musicUrl,
+  };
 }
 
 function parseAwemeItem(
@@ -448,7 +778,7 @@ async function resolveFromMobileFeedApi(
         if (parsed) return parsed;
       }
     } catch {
-      // Try next public mobile endpoint
+      // Try next mobile endpoint
     }
   }
 
@@ -461,8 +791,10 @@ async function resolveFromPublicHtmlFallback(
 ): Promise<{
   payload: ResolvedPostPayload | null;
   discoveredId: string;
+  canonicalUrl: string;
 }> {
   let discoveredId = knownVideoId;
+  let canonicalUrl = tiktokUrl;
 
   try {
     const res = await safeFetchTikTokWithRedirects(
@@ -476,6 +808,7 @@ async function resolveFromPublicHtmlFallback(
     );
 
     if (res?.url) {
+      canonicalUrl = res.url;
       const fromRedirect = extractVideoIdFromUrl(res.url);
       if (fromRedirect) discoveredId = fromRedirect;
     }
@@ -556,7 +889,7 @@ async function resolveFromPublicHtmlFallback(
             },
           };
 
-          return { payload, discoveredId };
+          return { payload, discoveredId, canonicalUrl };
         }
       }
     }
@@ -564,7 +897,7 @@ async function resolveFromPublicHtmlFallback(
     // Ignore HTML parse failure
   }
 
-  return { payload: null, discoveredId };
+  return { payload: null, discoveredId, canonicalUrl };
 }
 
 function mergeResolvedPayloads(
@@ -572,10 +905,10 @@ function mergeResolvedPayloads(
   secondary: ResolvedPostPayload | null
 ): ResolvedPostPayload | null {
   if (!primary && !secondary) return null;
-  if (!primary) return hasResolvedMedia(secondary) ? secondary : null;
-  if (!secondary) return hasResolvedMedia(primary) ? primary : null;
+  if (!primary) return secondary;
+  if (!secondary) return primary;
 
-  const merged: ResolvedPostPayload = {
+  return {
     id: primary.id || secondary.id,
     title: primary.title || secondary.title,
     cover: primary.cover || secondary.cover,
@@ -599,8 +932,6 @@ function mergeResolvedPayloads(
       avatar: primary.author.avatar || secondary.author.avatar,
     },
   };
-
-  return hasResolvedMedia(merged) ? merged : null;
 }
 
 export async function GET(req: NextRequest) {
@@ -695,26 +1026,48 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  let resolved: ResolvedPostPayload | null = null;
-
-  if (knownVideoId) {
-    resolved = await resolveFromMobileFeedApi(knownVideoId);
-  }
-
-  if (!resolved) {
-    const htmlFallback = await resolveFromPublicHtmlFallback(
-      targetUrl,
+  // Parallel multi-provider $0-bandwidth fallback chain
+  const [saveTikRes, tdownRes, mobileRes, probeRes, htmlRes] =
+    await Promise.all([
+      resolveFromSaveTik(targetUrl, knownVideoId),
+      resolveFromTdownWorker(targetUrl, knownVideoId),
       knownVideoId
-    );
-    const mobileFromDiscovered =
-      htmlFallback.discoveredId && htmlFallback.discoveredId !== knownVideoId
-        ? await resolveFromMobileFeedApi(htmlFallback.discoveredId)
-        : null;
+        ? resolveFromMobileFeedApi(knownVideoId)
+        : Promise.resolve(null),
+      knownVideoId
+        ? resolveFromTikwmMediaProbe(knownVideoId)
+        : Promise.resolve(null),
+      resolveFromPublicHtmlFallback(targetUrl, knownVideoId),
+    ]);
 
-    resolved = mergeResolvedPayloads(mobileFromDiscovered, htmlFallback.payload);
+  let resolved = mergeResolvedPayloads(
+    mergeResolvedPayloads(saveTikRes, tdownRes),
+    mergeResolvedPayloads(mobileRes, mergeResolvedPayloads(probeRes, htmlRes.payload))
+  );
+
+  // If short vm.tiktok.com URL yielded an awemeId via HTML redirect, probe ID-based fallbacks once
+  if (
+    !hasResolvedMedia(resolved) &&
+    htmlRes.discoveredId &&
+    htmlRes.discoveredId !== knownVideoId
+  ) {
+    const [extraSaveTik, extraMobile, extraProbe] = await Promise.all([
+      htmlRes.canonicalUrl !== targetUrl
+        ? resolveFromSaveTik(htmlRes.canonicalUrl, htmlRes.discoveredId)
+        : Promise.resolve(null),
+      resolveFromMobileFeedApi(htmlRes.discoveredId),
+      resolveFromTikwmMediaProbe(htmlRes.discoveredId),
+    ]);
+    resolved = mergeResolvedPayloads(
+      resolved,
+      mergeResolvedPayloads(
+        extraSaveTik,
+        mergeResolvedPayloads(extraMobile, extraProbe)
+      )
+    );
   }
 
-  if (resolved) {
+  if (hasResolvedMedia(resolved) && resolved) {
     return NextResponse.json(
       {
         success: true,
