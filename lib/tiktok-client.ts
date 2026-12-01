@@ -3,8 +3,8 @@
  * Client-side media and API controller.
  * - Zero server media bandwidth: all videos, covers, slides, avatars, and MP4/MP3 downloads
  *   load directly in the visitor browser with referrerPolicy="no-referrer" and no /api/proxy.
- * - Client-first JSON lookups: uses a paced sequential TikWM request queue (avoiding 1 req/sec
- *   rate-limit bursts) plus edge-cached /api/tiktok and /api/resolve JSON fallbacks.
+ * - Client-first JSON lookups: uses a paced sequential TikWM request queue (POST form-urlencoded
+ *   for zero CORS preflight + 8000ms timeout) with edge-cached /api/tiktok and /api/resolve fallbacks.
  * - Strictly filters out session-locked webapp-prime / tt_chain_token URLs that fail CORS and
  *   direct browser playback outside tiktok.com.
  */
@@ -120,6 +120,7 @@ const PROFILE_CACHE_TTL_MS = 120_000;
 const MAX_RESOLVED_CACHE_ENTRIES = 80;
 const RESOLVED_CACHE_TTL_MS = 300_000;
 const TIKWM_MIN_INTERVAL_MS = 1150;
+const TIKWM_BROWSER_TIMEOUT_MS = 8000;
 
 const profileCache = new Map<
   string,
@@ -435,7 +436,9 @@ function mapTikwmVideoToItem(
   const images = extractImagesFromRaw(item.images);
 
   const hdplay = sanitizeStreamUrl(asStr(item.hdplay));
-  const play = sanitizeStreamUrl(asStr(item.play) || hdplay || asStr(item.wmplay));
+  const play = sanitizeStreamUrl(
+    asStr(item.play) || hdplay || asStr(item.wmplay)
+  );
   const wmplay = sanitizeStreamUrl(asStr(item.wmplay) || play || hdplay);
   const music = sanitizeStreamUrl(asStr(item.music) || asStr(m.play));
   const musicInfoPlay = sanitizeStreamUrl(asStr(m.play) || asStr(item.music));
@@ -481,13 +484,43 @@ function mapTikwmVideoToItem(
   };
 }
 
-async function fetchTikwmJsonInBrowser(
-  url: string,
-  timeoutMs = 3800
+async function fetchTikwmEndpointInBrowser(
+  endpointUrl: string,
+  formParams?: Record<string, string>,
+  timeoutMs = TIKWM_BROWSER_TIMEOUT_MS
 ): Promise<JsonRecord | null> {
+  if (formParams) {
+    const postJson = await scheduleTikwmTask(async () => {
+      try {
+        const res = await fetch(endpointUrl, {
+          method: 'POST',
+          mode: 'cors',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          },
+          body: new URLSearchParams(formParams).toString(),
+          referrerPolicy: 'no-referrer',
+          credentials: 'omit',
+          signal: AbortSignal.timeout(timeoutMs),
+        });
+        if (!res.ok) return null;
+        return (await res.json()) as JsonRecord;
+      } catch {
+        return null;
+      }
+    });
+
+    if (postJson && postJson.code === 0 && postJson.data) {
+      return postJson;
+    }
+  }
+
   return scheduleTikwmTask(async () => {
     try {
-      const res = await fetch(url, {
+      const getUrl = formParams
+        ? `${endpointUrl}?${new URLSearchParams(formParams).toString()}`
+        : endpointUrl;
+      const res = await fetch(getUrl, {
         method: 'GET',
         mode: 'cors',
         referrerPolicy: 'no-referrer',
@@ -496,8 +529,7 @@ async function fetchTikwmJsonInBrowser(
       });
 
       if (!res.ok) return null;
-      const json = (await res.json()) as JsonRecord;
-      return json;
+      return (await res.json()) as JsonRecord;
     } catch {
       return null;
     }
@@ -530,24 +562,17 @@ async function tryBrowserDirectProfileFetch(
   cleanUser: string
 ): Promise<TikTokProfileApiResponse | null> {
   try {
-    const postsUrl = `https://www.tikwm.com/api/user/posts?unique_id=${encodeURIComponent(
-      cleanUser
-    )}&count=30&cursor=0`;
-
-    // Fetch profile metadata from edge-cached /api/tiktok?infoOnly=1 (0 TikWM calls)
-    // in parallel with 1 single paced browser TikWM user/posts call.
-    const [infoRes, firstPostsJson] = await Promise.all([
+    const [infoRes, postsJson] = await Promise.all([
       fetchProfileInfoOnlyServer(cleanUser),
-      fetchTikwmJsonInBrowser(postsUrl),
+      fetchTikwmEndpointInBrowser('https://www.tikwm.com/api/user/posts', {
+        unique_id: cleanUser,
+        count: '30',
+        cursor: '0',
+      }),
     ]);
 
     if (infoRes?.data?.user?.status === 'private') {
       return infoRes;
-    }
-
-    let postsJson = firstPostsJson;
-    if (!postsJson || postsJson.code !== 0 || !postsJson.data) {
-      postsJson = await fetchTikwmJsonInBrowser(postsUrl);
     }
 
     if (!postsJson || postsJson.code !== 0 || !postsJson.data) {
@@ -723,10 +748,13 @@ export async function fetchMoreVideosDirect(
   };
 
   try {
-    const directJson = await fetchTikwmJsonInBrowser(
-      `https://www.tikwm.com/api/user/posts?unique_id=${encodeURIComponent(
-        clean
-      )}&count=${encodeURIComponent(String(count))}&cursor=${encodeURIComponent(cursor)}`
+    const directJson = await fetchTikwmEndpointInBrowser(
+      'https://www.tikwm.com/api/user/posts',
+      {
+        unique_id: clean,
+        count: String(count),
+        cursor,
+      }
     );
 
     if (directJson && directJson.code === 0 && directJson.data) {
@@ -862,7 +890,7 @@ function sanitizeResolvedPayload(data: JsonRecord): ResolvedStreamResult {
 
 /**
  * Resolves a single post by full/short TikTok URL (supports video, photo slideshow, vm.tiktok.com).
- * Attempts paced browser-first JSON lookup before falling back to /api/resolve.
+ * Attempts paced browser-first POST/GET lookup before falling back to /api/resolve.
  */
 export async function resolvePostByUrlDirect(
   rawUrl: string
@@ -874,8 +902,9 @@ export async function resolvePostByUrlDirect(
   const cached = getCachedResolved(cacheKey);
   if (cached) return cached;
 
-  const directJson = await fetchTikwmJsonInBrowser(
-    `https://www.tikwm.com/api/?url=${encodeURIComponent(trimmed)}&hd=1`
+  const directJson = await fetchTikwmEndpointInBrowser(
+    'https://www.tikwm.com/api/',
+    { url: trimmed, hd: '1' }
   );
   if (directJson) {
     const parsed = parseBrowserTikwmPost(directJson);
@@ -925,7 +954,7 @@ export async function resolvePostByUrlDirect(
 
 /**
  * Resolves fresh playable and downloadable MP4/MP3 stream URLs by video id + username.
- * Attempts paced browser-first JSON lookup, then falls back to /api/resolve.
+ * Attempts paced browser-first POST/GET lookup, then falls back to /api/resolve.
  */
 export async function resolveVideoStreamDirect(
   videoId: string,
@@ -939,8 +968,9 @@ export async function resolveVideoStreamDirect(
 
   const postUrl = `https://www.tiktok.com/@${encodeURIComponent(clean)}/video/${encodeURIComponent(videoId)}`;
 
-  const directJson = await fetchTikwmJsonInBrowser(
-    `https://www.tikwm.com/api/?url=${encodeURIComponent(postUrl)}&hd=1`
+  const directJson = await fetchTikwmEndpointInBrowser(
+    'https://www.tikwm.com/api/',
+    { url: postUrl, hd: '1' }
   );
   if (directJson) {
     const parsed = parseBrowserTikwmPost(directJson);
