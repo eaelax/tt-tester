@@ -412,7 +412,6 @@ export default function TikTokProfileViewer({
 
       setActivePlayUrl('');
       setVideoResolving(true);
-      resolvedStreamForModalRef.current = true;
 
       const resolved = await resolveVideoStreamDirect(videoId, authorUser);
       if (activeModalIdRef.current !== videoId) return;
@@ -422,8 +421,14 @@ export default function TikTokProfileViewer({
         resolved?.hdplay,
         resolved?.wmplay,
       ]);
+      const hasUsableAnyMedia = Boolean(
+        resolvedPlayCandidates.length > 0 ||
+          resolved?.music ||
+          (resolved?.images && resolved.images.length > 0)
+      );
 
-      if (resolved) {
+      if (resolved && hasUsableAnyMedia) {
+        resolvedStreamForModalRef.current = true;
         setSelectedVideo((prev) =>
           prev
             ? {
@@ -728,34 +733,36 @@ export default function TikTokProfileViewer({
     }
 
     if (!resolvedStreamForModalRef.current && videoId) {
-      resolvedStreamForModalRef.current = true;
       setVideoResolving(true);
       const resolved = await resolveVideoStreamDirect(videoId, authorUser);
       if (activeModalIdRef.current !== videoId) return;
       setVideoResolving(false);
 
       if (resolved) {
-        setSelectedVideo((prev) =>
-          prev
-            ? {
-                ...prev,
-                play: resolved.play || prev.play,
-                hdplay: resolved.hdplay || prev.hdplay,
-                wmplay: resolved.wmplay || prev.wmplay,
-                music: resolved.music || prev.music,
-                music_info: {
-                  ...prev.music_info,
-                  play: resolved.music || prev.music_info?.play,
-                },
-              }
-            : prev
-        );
-
         const resolvedCandidate = dedupeStreamCandidates([
           resolved.play,
           resolved.hdplay,
           resolved.wmplay,
         ]).find((url) => !triedPlaybackUrlsRef.current.has(url));
+
+        if (resolvedCandidate || resolved.music) {
+          resolvedStreamForModalRef.current = true;
+          setSelectedVideo((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  play: resolved.play || prev.play,
+                  hdplay: resolved.hdplay || prev.hdplay,
+                  wmplay: resolved.wmplay || prev.wmplay,
+                  music: resolved.music || prev.music,
+                  music_info: {
+                    ...prev.music_info,
+                    play: resolved.music || prev.music_info?.play,
+                  },
+                }
+              : prev
+          );
+        }
 
         if (resolvedCandidate) {
           triedPlaybackUrlsRef.current.add(resolvedCandidate);
@@ -797,31 +804,39 @@ export default function TikTokProfileViewer({
         !resolvedStreamForModalRef.current);
 
     if (needsResolution && videoId) {
-      resolvedStreamForModalRef.current = true;
       const resolved = await resolveVideoStreamDirect(videoId, authorUser);
       if (resolved) {
-        setSelectedVideo((prev) =>
-          prev
-            ? {
-                ...prev,
-                play: resolved.play || prev.play,
-                hdplay: resolved.hdplay || prev.hdplay,
-                wmplay: resolved.wmplay || prev.wmplay,
-                music: resolved.music || prev.music,
-                music_info: {
-                  ...prev.music_info,
-                  play: resolved.music || prev.music_info?.play,
-                },
-              }
-            : prev
-        );
-
-        videoCandidates = dedupeStreamCandidates([
+        const mergedCandidates = dedupeStreamCandidates([
           resolved.hdplay,
           resolved.play,
           resolved.wmplay,
           ...videoCandidates,
         ]);
+
+        if (mergedCandidates.length > 0 || resolved.music) {
+          resolvedStreamForModalRef.current = true;
+          setSelectedVideo((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  play: resolved.play || prev.play,
+                  hdplay: resolved.hdplay || prev.hdplay,
+                  wmplay: resolved.wmplay || prev.wmplay,
+                  music: resolved.music || prev.music,
+                  music_info: {
+                    ...prev.music_info,
+                    play: resolved.music || prev.music_info?.play,
+                  },
+                }
+              : prev
+          );
+        }
+
+        videoCandidates = mergedCandidates;
+
+        if (!activePlayUrl && (resolved.play || resolved.hdplay)) {
+          setActivePlayUrl(resolved.play || resolved.hdplay || '');
+        }
       }
     }
 
@@ -894,29 +909,37 @@ export default function TikTokProfileViewer({
         !resolvedStreamForModalRef.current);
 
     if (needsResolution && videoId) {
-      resolvedStreamForModalRef.current = true;
       const resolved = await resolveVideoStreamDirect(videoId, authorUser);
       if (resolved) {
-        setSelectedVideo((prev) =>
-          prev
-            ? {
-                ...prev,
-                play: resolved.play || prev.play,
-                hdplay: resolved.hdplay || prev.hdplay,
-                wmplay: resolved.wmplay || prev.wmplay,
-                music: resolved.music || prev.music,
-                music_info: {
-                  ...prev.music_info,
-                  play: resolved.music || prev.music_info?.play,
-                },
-              }
-            : prev
-        );
-
-        audioCandidates = dedupeStreamCandidates([
+        const mergedAudio = dedupeStreamCandidates([
           resolved.music,
           ...audioCandidates,
         ]);
+
+        if (mergedAudio.length > 0 || resolved.play || resolved.hdplay) {
+          resolvedStreamForModalRef.current = true;
+          setSelectedVideo((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  play: resolved.play || prev.play,
+                  hdplay: resolved.hdplay || prev.hdplay,
+                  wmplay: resolved.wmplay || prev.wmplay,
+                  music: resolved.music || prev.music,
+                  music_info: {
+                    ...prev.music_info,
+                    play: resolved.music || prev.music_info?.play,
+                  },
+                }
+              : prev
+          );
+        }
+
+        audioCandidates = mergedAudio;
+
+        if (!activePlayUrl && (resolved.play || resolved.hdplay)) {
+          setActivePlayUrl(resolved.play || resolved.hdplay || '');
+        }
       }
     }
 
