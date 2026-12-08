@@ -6,15 +6,22 @@ import {
   SUPPORTED_LANGUAGES,
   localizeHref,
 } from '@/lib/i18n/types';
+import {
+  assessCategoryPageQuality,
+  assessCreatorProfileQuality,
+  assessStaticPageQuality,
+} from '@/lib/seo/quality';
+import {
+  ALL_LANGUAGE_CODES,
+  SITE_CONTENT_LASTMOD,
+  getCanonicalBaseUrl,
+  getSeoPageDefinitionById,
+  getSitemapStaticRoutesByType,
+  type SeoPageDefinition,
+  type SitemapChangeFreq,
+} from '@/lib/seo/registry';
 
-export type SitemapChangeFreq =
-  | 'always'
-  | 'hourly'
-  | 'daily'
-  | 'weekly'
-  | 'monthly'
-  | 'yearly'
-  | 'never';
+export type { SitemapChangeFreq };
 
 export interface SitemapRouteConfig {
   path: string;
@@ -43,53 +50,33 @@ export interface SitemapIndexEntry {
 
 export const CREATORS_PER_SITEMAP = 1000;
 
-const DEFAULT_CONTENT_LASTMOD = '2026-11-28T00:00:00.000Z';
-const LEGAL_CONTENT_LASTMOD = '2026-11-06T00:00:00.000Z';
-
 function getStableContentLastmod(): string {
   const envDate = (process.env.SITE_CONTENT_LASTMOD || '').trim();
   if (envDate && !Number.isNaN(Date.parse(envDate))) {
     return new Date(envDate).toISOString();
   }
-  return DEFAULT_CONTENT_LASTMOD;
+  return SITE_CONTENT_LASTMOD;
 }
 
-export const CORE_AND_TOOL_ROUTES: SitemapRouteConfig[] = [
-  { path: '/', changefreq: 'daily', priority: 1.0 },
-  { path: '/tiktok-video-downloader', changefreq: 'weekly', priority: 0.95 },
-  { path: '/tiktok-mp3-downloader', changefreq: 'weekly', priority: 0.9 },
-  { path: '/tiktok-profile-viewer', changefreq: 'weekly', priority: 0.9 },
-  { path: '/tiktok-story-downloader', changefreq: 'weekly', priority: 0.9 },
-  { path: '/tiktok-photo-downloader', changefreq: 'weekly', priority: 0.9 },
-  { path: '/tiktok-watermark-remover', changefreq: 'weekly', priority: 0.9 },
-  { path: '/tiktok-analytics', changefreq: 'weekly', priority: 0.85 },
-  { path: '/tiktok-money-calculator', changefreq: 'weekly', priority: 0.85 },
-  { path: '/tiktok-engagement-calculator', changefreq: 'weekly', priority: 0.85 },
-  { path: '/tiktok-caption-generator', changefreq: 'weekly', priority: 0.85 },
-  { path: '/creators', changefreq: 'daily', priority: 0.9 },
-  { path: '/categories', changefreq: 'weekly', priority: 0.85 },
-  { path: '/about-us', changefreq: 'monthly', priority: 0.8 },
-  { path: '/how-to-use-tiktok-profile-viewer', changefreq: 'monthly', priority: 0.8 },
-  { path: '/sitemap', changefreq: 'weekly', priority: 0.7 },
-];
+function definitionToRouteConfig(def: SeoPageDefinition): SitemapRouteConfig {
+  return {
+    path: def.canonicalTarget || def.path,
+    changefreq: def.changefreq || 'weekly',
+    priority: def.priority ?? 0.7,
+    lastmod: def.lastmod,
+  };
+}
 
-export const LEGAL_ROUTES: SitemapRouteConfig[] = [
-  { path: '/terms-of-service', changefreq: 'monthly', priority: 0.6, lastmod: LEGAL_CONTENT_LASTMOD },
-  { path: '/privacy-policy', changefreq: 'monthly', priority: 0.6, lastmod: LEGAL_CONTENT_LASTMOD },
-  { path: '/cookie-policy', changefreq: 'monthly', priority: 0.6, lastmod: LEGAL_CONTENT_LASTMOD },
-  { path: '/disclaimer', changefreq: 'monthly', priority: 0.6, lastmod: LEGAL_CONTENT_LASTMOD },
-  { path: '/legal-notice', changefreq: 'monthly', priority: 0.6, lastmod: LEGAL_CONTENT_LASTMOD },
-  { path: '/copyright-policy', changefreq: 'monthly', priority: 0.6, lastmod: LEGAL_CONTENT_LASTMOD },
-  { path: '/tiktok-independence-disclaimer', changefreq: 'monthly', priority: 0.6, lastmod: LEGAL_CONTENT_LASTMOD },
-  { path: '/public-content-policy', changefreq: 'monthly', priority: 0.6, lastmod: LEGAL_CONTENT_LASTMOD },
-  { path: '/content-removal-policy', changefreq: 'monthly', priority: 0.6, lastmod: LEGAL_CONTENT_LASTMOD },
-  { path: '/acceptable-use-policy', changefreq: 'monthly', priority: 0.6, lastmod: LEGAL_CONTENT_LASTMOD },
-  { path: '/security-policy', changefreq: 'monthly', priority: 0.6, lastmod: LEGAL_CONTENT_LASTMOD },
-  { path: '/service-availability-policy', changefreq: 'monthly', priority: 0.6, lastmod: LEGAL_CONTENT_LASTMOD },
-];
+const staticRegistryBuckets = getSitemapStaticRoutesByType();
+
+export const CORE_AND_TOOL_ROUTES: SitemapRouteConfig[] =
+  staticRegistryBuckets.coreAndTools.map(definitionToRouteConfig);
+
+export const LEGAL_ROUTES: SitemapRouteConfig[] =
+  staticRegistryBuckets.legal.map(definitionToRouteConfig);
 
 export function getBaseUrl(): string {
-  return (process.env.APP_URL || 'https://tikprofilesviewer.com').replace(/\/+$/, '');
+  return getCanonicalBaseUrl();
 }
 
 function escapeXml(value: string): string {
@@ -103,38 +90,59 @@ function escapeXml(value: string): string {
 
 function buildLocalizedAlternates(
   baseUrl: string,
-  canonicalPath: string
+  canonicalPath: string,
+  allowedLanguages: readonly LanguageCode[]
 ): SitemapAlternate[] {
-  const alternates: SitemapAlternate[] = SUPPORTED_LANGUAGES.map((lang) => ({
+  const ordered = SUPPORTED_LANGUAGES.filter((lang) =>
+    allowedLanguages.includes(lang.code)
+  );
+  if (ordered.length === 0) return [];
+
+  const alternates: SitemapAlternate[] = ordered.map((lang) => ({
     hreflang: lang.code,
     href: `${baseUrl}${localizeHref(canonicalPath, lang.code)}`,
   }));
 
+  const xDefaultLang = allowedLanguages.includes(DEFAULT_LANGUAGE)
+    ? DEFAULT_LANGUAGE
+    : ordered[0].code;
+
   alternates.push({
     hreflang: 'x-default',
-    href: `${baseUrl}${localizeHref(canonicalPath, DEFAULT_LANGUAGE)}`,
+    href: `${baseUrl}${localizeHref(canonicalPath, xDefaultLang)}`,
   });
 
   return alternates;
 }
 
-function expandLocalizedRoutes(
-  routes: SitemapRouteConfig[],
+function expandStaticDefinitions(
+  definitions: readonly SeoPageDefinition[],
   baseUrl: string,
   fallbackLastmod: string
 ): SitemapUrlEntry[] {
   const entries: SitemapUrlEntry[] = [];
 
-  for (const route of routes) {
-    const alternates = buildLocalizedAlternates(baseUrl, route.path);
-    const routeLastmod = route.lastmod || fallbackLastmod;
-    for (const lang of SUPPORTED_LANGUAGES) {
-      const localizedPath = localizeHref(route.path, lang.code as LanguageCode);
+  for (const def of definitions) {
+    const canonicalPath = def.canonicalTarget || def.path;
+    const routeLastmod = def.lastmod || fallbackLastmod;
+    const eligibleLangs = ALL_LANGUAGE_CODES.filter(
+      (lang) => assessStaticPageQuality(def, lang).sitemapEligible
+    );
+
+    if (eligibleLangs.length === 0) continue;
+
+    const alternates = buildLocalizedAlternates(
+      baseUrl,
+      canonicalPath,
+      eligibleLangs
+    );
+
+    for (const lang of eligibleLangs) {
       entries.push({
-        loc: `${baseUrl}${localizedPath}`,
+        loc: `${baseUrl}${localizeHref(canonicalPath, lang)}`,
         lastmod: routeLastmod,
-        changefreq: route.changefreq,
-        priority: route.priority,
+        changefreq: def.changefreq || 'weekly',
+        priority: def.priority ?? 0.7,
         alternates,
       });
     }
@@ -143,8 +151,18 @@ function expandLocalizedRoutes(
   return entries;
 }
 
+function getQualifiedCreatorsForSitemap() {
+  return CREATORS.filter((creator) =>
+    ALL_LANGUAGE_CODES.some(
+      (lang) =>
+        assessCreatorProfileQuality(creator.username, lang).sitemapEligible
+    )
+  );
+}
+
 export function getCreatorChunkCount(): number {
-  return Math.max(1, Math.ceil(CREATORS.length / CREATORS_PER_SITEMAP));
+  const qualified = getQualifiedCreatorsForSitemap();
+  return Math.max(1, Math.ceil(qualified.length / CREATORS_PER_SITEMAP));
 }
 
 export function getSitemapIndexEntries(): SitemapIndexEntry[] {
@@ -210,8 +228,9 @@ export function getSubSitemapXml(name: string): string | null {
   const contentLastmod = getStableContentLastmod();
 
   if (name === 'pages.xml') {
-    const entries = expandLocalizedRoutes(
-      [...CORE_AND_TOOL_ROUTES, ...LEGAL_ROUTES],
+    const staticDefs = getSitemapStaticRoutesByType();
+    const entries = expandStaticDefinitions(
+      [...staticDefs.coreAndTools, ...staticDefs.legal],
       baseUrl,
       contentLastmod
     );
@@ -219,35 +238,87 @@ export function getSubSitemapXml(name: string): string | null {
   }
 
   if (name === 'categories.xml') {
-    const categoryRoutes: SitemapRouteConfig[] = CATEGORIES.map((cat) => ({
-      path: `/category/${encodeURIComponent(cat.slug)}`,
-      changefreq: 'weekly',
-      priority: 0.8,
-      lastmod: contentLastmod,
-    }));
-    const entries = expandLocalizedRoutes(categoryRoutes, baseUrl, contentLastmod);
+    const categoryDef = getSeoPageDefinitionById('category-detail');
+    if (!categoryDef || !categoryDef.sitemapEligible) {
+      return buildUrlSetXml([]);
+    }
+
+    const entries: SitemapUrlEntry[] = [];
+    for (const cat of CATEGORIES) {
+      const routePath = `/category/${encodeURIComponent(cat.slug)}`;
+      const eligibleLangs = ALL_LANGUAGE_CODES.filter(
+        (lang) => assessCategoryPageQuality(cat.slug, lang).sitemapEligible
+      );
+      if (eligibleLangs.length === 0) continue;
+
+      const alternates = buildLocalizedAlternates(
+        baseUrl,
+        routePath,
+        eligibleLangs
+      );
+      for (const lang of eligibleLangs) {
+        entries.push({
+          loc: `${baseUrl}${localizeHref(routePath, lang)}`,
+          lastmod: categoryDef.lastmod || contentLastmod,
+          changefreq: categoryDef.changefreq || 'weekly',
+          priority: categoryDef.priority ?? 0.8,
+          alternates,
+        });
+      }
+    }
+
     return buildUrlSetXml(entries);
   }
 
   const creatorMatch = name.match(/^creators-(\d+)\.xml$/);
   if (creatorMatch) {
+    const creatorDef = getSeoPageDefinitionById('creator-profile');
+    if (!creatorDef || !creatorDef.sitemapEligible) {
+      return buildUrlSetXml([]);
+    }
+
     const chunkNumber = Number(creatorMatch[1]);
-    const totalChunks = getCreatorChunkCount();
-    if (!Number.isInteger(chunkNumber) || chunkNumber < 1 || chunkNumber > totalChunks) {
+    const qualifiedCreators = getQualifiedCreatorsForSitemap();
+    const totalChunks = Math.max(
+      1,
+      Math.ceil(qualifiedCreators.length / CREATORS_PER_SITEMAP)
+    );
+    if (
+      !Number.isInteger(chunkNumber) ||
+      chunkNumber < 1 ||
+      chunkNumber > totalChunks
+    ) {
       return null;
     }
 
     const start = (chunkNumber - 1) * CREATORS_PER_SITEMAP;
-    const slice = CREATORS.slice(start, start + CREATORS_PER_SITEMAP);
+    const slice = qualifiedCreators.slice(start, start + CREATORS_PER_SITEMAP);
 
-    const creatorRoutes: SitemapRouteConfig[] = slice.map((creator) => ({
-      path: `/profile/${encodeURIComponent(creator.username)}`,
-      changefreq: 'daily',
-      priority: 0.85,
-      lastmod: contentLastmod,
-    }));
+    const entries: SitemapUrlEntry[] = [];
+    for (const creator of slice) {
+      const routePath = `/profile/${encodeURIComponent(creator.username)}`;
+      const eligibleLangs = ALL_LANGUAGE_CODES.filter(
+        (lang) =>
+          assessCreatorProfileQuality(creator.username, lang).sitemapEligible
+      );
+      if (eligibleLangs.length === 0) continue;
 
-    const entries = expandLocalizedRoutes(creatorRoutes, baseUrl, contentLastmod);
+      const alternates = buildLocalizedAlternates(
+        baseUrl,
+        routePath,
+        eligibleLangs
+      );
+      for (const lang of eligibleLangs) {
+        entries.push({
+          loc: `${baseUrl}${localizeHref(routePath, lang)}`,
+          lastmod: creatorDef.lastmod || contentLastmod,
+          changefreq: creatorDef.changefreq || 'daily',
+          priority: creatorDef.priority ?? 0.85,
+          alternates,
+        });
+      }
+    }
+
     return buildUrlSetXml(entries);
   }
 

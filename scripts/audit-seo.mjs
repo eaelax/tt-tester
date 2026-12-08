@@ -19,7 +19,7 @@ function addWarning(category, message) {
   warnings.push(`[WARN] [${category}] ${message}`);
 }
 
-// Lightweight in-memory TypeScript loader for auditing lib/ modules with zero extra packages
+// Lightweight in-memory TypeScript loader for auditing lib/ modules
 const tsModuleCache = new Map();
 
 function resolveTsFile(specifier, fromDir) {
@@ -148,13 +148,15 @@ function checkCopyHygiene(label, text) {
   }
 }
 
-// 1. Load core TypeScript data & i18n modules
+// 1. Load core TypeScript data, SEO registry, quality gate, and i18n modules
 const i18nTypes = loadTsModule('lib/i18n/types.ts');
 const uiModule = loadTsModule('lib/i18n/dictionaries-ui.ts');
 const pagesModule = loadTsModule('lib/i18n/dictionaries-pages.ts');
 const legalModule = loadTsModule('lib/i18n/legal-docs.ts');
 const categoryFaqModule = loadTsModule('lib/i18n/category-faqs.ts');
 const creatorsModule = loadTsModule('lib/creators-data.ts');
+const registryModule = loadTsModule('lib/seo/registry.ts');
+const qualityModule = loadTsModule('lib/seo/quality.ts');
 const sitemapModule = loadTsModule('lib/seo/sitemap.ts');
 const settingsDefaults = loadTsModule('lib/settings-defaults.ts');
 
@@ -282,7 +284,54 @@ for (const lang of SUPPORTED_LANGS) {
   }
 }
 
-// 4. Audit Categories & Duplicate Titles/Descriptions per Locale
+// 4. Audit Centralized SEO Registry Completeness & Rules
+const seenRegistryIds = new Set();
+const seenRegistryPaths = new Set();
+
+for (const def of registryModule.SEO_PAGE_REGISTRY) {
+  if (!def.id || seenRegistryIds.has(def.id)) {
+    addError('Registry', `Duplicate or empty registry id: "${def.id}".`);
+  }
+  seenRegistryIds.add(def.id);
+
+  if (!def.path || seenRegistryPaths.has(def.path)) {
+    addError('Registry', `Duplicate or empty registry path: "${def.path}".`);
+  }
+  seenRegistryPaths.add(def.path);
+
+  if (!def.primaryTopic || !def.pagePurpose) {
+    addError('Registry', `Registry entry "${def.id}" missing primaryTopic or pagePurpose.`);
+  }
+
+  if (!Array.isArray(def.supportedLanguages) || def.supportedLanguages.length === 0) {
+    addError('Registry', `Registry entry "${def.id}" has no supportedLanguages.`);
+  }
+
+  if (def.id === 'admin') {
+    if (def.indexationRule !== 'never_index' || def.sitemapEligible !== false) {
+      addError('Registry', 'Admin registry entry must have never_index and sitemapEligible=false.');
+    }
+  }
+
+  if (!def.isDynamicPattern) {
+    const appRelPath = def.internalAppRoute || def.path;
+    const diskPagePath =
+      appRelPath === '/'
+        ? path.join(ROOT_DIR, 'app/page.tsx')
+        : path.join(ROOT_DIR, 'app', appRelPath.slice(1), 'page.tsx');
+
+    if (!fs.existsSync(diskPagePath)) {
+      addError(
+        'Registry',
+        `Registry static entry "${def.id}" (${def.path}) has no matching file at ${path.relative(ROOT_DIR, diskPagePath)}.`
+      );
+    }
+  }
+}
+
+// 5. Audit All Indexable Pages, Categories & Curated Creators for Unique Metadata & Quality Gates
+let creatorLocaleParityGapCount = 0;
+
 for (const lang of SUPPORTED_LANGS) {
   const uiDict = uiModule.UI_DICTIONARIES[lang] || {};
   const pageDict = pagesModule.PAGE_DICTIONARIES[lang] || {};
@@ -318,43 +367,131 @@ for (const lang of SUPPORTED_LANGS) {
     }
   };
 
-  registerMeta('home', uiDict['hero.homeTitle'], uiDict['hero.homeSubtitle']);
+  for (const def of registryModule.SEO_PAGE_REGISTRY) {
+    if (def.isDynamicPattern || def.indexationRule !== 'always_index') continue;
+    const assessment = qualityModule.assessStaticPageQuality(def, lang);
+    if (!assessment.indexable) {
+      addError(
+        'QualityGate',
+        `Static page "${def.id}" failed indexation check in "${lang}": ${assessment.reasons.join(', ')}`
+      );
+    }
 
-  const pageMetaGroups = [
-    'about',
-    'howto',
-    'creators',
-    'categories',
-    'videoDl',
-    'mp3Dl',
-    'viewer',
-    'storyDl',
-    'photoDl',
-    'watermark',
-    'analytics',
-    'moneyCalc',
-    'engageCalc',
-    'captionGen',
-  ];
+    if (def.metadataRequirements.titleKey && def.metadataRequirements.descriptionKey) {
+      const rawTitle =
+        pageDict[def.metadataRequirements.titleKey] ||
+        uiDict[def.metadataRequirements.titleKey];
+      const rawDesc =
+        pageDict[def.metadataRequirements.descriptionKey] ||
+        uiDict[def.metadataRequirements.descriptionKey];
+      registerMeta(`registry.${def.id}`, rawTitle, rawDesc);
 
-  for (const key of pageMetaGroups) {
-    registerMeta(
-      `page.${key}`,
-      pageDict[`page.${key}.title`],
-      pageDict[`page.${key}.subtitle`]
-    );
+      if (
+        rawTitle &&
+        rawTitle.length > def.metadataRequirements.maxTitleLength
+      ) {
+        addWarning(
+          'SEO',
+          `Title for "${def.id}" (${lang}) is ${rawTitle.length} chars, above maxTitleLength ${def.metadataRequirements.maxTitleLength}.`
+        );
+      }
+    }
   }
 
   for (const cat of creatorsModule.CATEGORIES) {
     const bundle = categoryFaqModule.getLocalizedCategoryBundle(cat, lang);
+    const catQuality = qualityModule.assessCategoryPageQuality(cat.slug, lang);
+    if (!catQuality.indexable) {
+      addError(
+        'QualityGate',
+        `Category "${cat.slug}" failed indexation check in "${lang}": ${catQuality.reasons.join(', ')}`
+      );
+    }
     registerMeta(`category/${cat.slug}`, bundle.metaTitle, bundle.metaDesc);
     if (!Array.isArray(bundle.faqs) || bundle.faqs.length < 2) {
       addError('SEO', `Category "${cat.slug}" has fewer than 2 FAQs for "${lang}".`);
     }
   }
+
+  for (const creator of creatorsModule.CREATORS) {
+    const creatorQuality = qualityModule.assessCreatorProfileQuality(
+      creator.username,
+      lang
+    );
+    if (!creatorQuality.indexable) {
+      addError(
+        'QualityGate',
+        `Curated creator "@${creator.username}" failed quality check in "${lang}": ${creatorQuality.reasons.join(', ')}`
+      );
+    }
+    if (!creatorQuality.signals.hasLocaleContentParity) {
+      creatorLocaleParityGapCount += 1;
+    }
+
+    const meta = qualityModule.buildCreatorSeoMeta(creator, lang);
+    registerMeta(`profile/${creator.username}`, meta.title, meta.description);
+    checkCopyHygiene(`CreatorMeta.${lang}/${creator.username}.title`, meta.title);
+    checkCopyHygiene(`CreatorMeta.${lang}/${creator.username}.desc`, meta.description);
+
+    if (meta.title.length > 65) {
+      addError(
+        'SEO',
+        `Creator title for "@${creator.username}" (${lang}) exceeds 65 chars (${meta.title.length}).`
+      );
+    }
+    if (meta.description.length > 160) {
+      addError(
+        'SEO',
+        `Creator description for "@${creator.username}" (${lang}) exceeds 160 chars (${meta.description.length}).`
+      );
+    }
+  }
 }
 
-// 5. Audit app/**/page.tsx routes for Metadata/Canonicals and <h1>
+if (creatorLocaleParityGapCount > 0) {
+  addWarning(
+    'InternationalSEO',
+    `${creatorLocaleParityGapCount} localized creator profile views still rely on English bio/editorial attributes in lib/creators-data.ts (tracked for Milestone 3).`
+  );
+}
+
+// 6. Verify Indexation Safeguards on Unknown, Invalid, and Qualified Handles
+const unknownAssessment = qualityModule.assessCreatorProfileQuality(
+  'unknown_arbitrary_user_99999',
+  'en'
+);
+if (
+  unknownAssessment.indexable ||
+  unknownAssessment.sitemapEligible ||
+  unknownAssessment.includeHreflang ||
+  unknownAssessment.includeEntitySchema
+) {
+  addError(
+    'IndexationGuard',
+    'Unknown creator handle must remain noindex, excluded from sitemap, without hreflang or entity schema.'
+  );
+}
+
+const invalidAssessment = qualityModule.assessCreatorProfileQuality(
+  'invalid!handle/test',
+  'en'
+);
+if (invalidAssessment.indexable || invalidAssessment.follow) {
+  addError(
+    'IndexationGuard',
+    'Invalid creator handle syntax must fail quality gate with indexable=false and follow=false.'
+  );
+}
+
+const knownAssessment = qualityModule.assessCreatorProfileQuality('khaby.lame', 'en');
+if (!knownAssessment.indexable || !knownAssessment.sitemapEligible || !knownAssessment.includeHreflang) {
+  addError(
+    'IndexationGuard',
+    'Qualified creator @khaby.lame must pass indexation, sitemap, and hreflang checks.'
+  );
+}
+
+// 7. Audit app/**/page.tsx routes for Registry Registration, Metadata, Canonicals, and <h1>
 const appDir = path.join(ROOT_DIR, 'app');
 const pageFiles = walkFiles(appDir, ['.tsx']).filter(
   (file) => path.basename(file) === 'page.tsx'
@@ -384,6 +521,15 @@ function fileOrImportsContainH1(filePath, visited = new Set()) {
 for (const pageFile of pageFiles) {
   const rel = path.relative(ROOT_DIR, pageFile).replace(/\\/g, '/');
   const src = fs.readFileSync(pageFile, 'utf8');
+
+  const routePath =
+    rel === 'app/page.tsx' ? '/' : `/${rel.slice('app/'.length, -'/page.tsx'.length)}`;
+  if (!registryModule.getSeoPageDefinitionByPath(routePath)) {
+    addError(
+      'Registry',
+      `Route "${rel}" (${routePath}) is missing an entry in lib/seo/registry.ts.`
+    );
+  }
 
   if (!fileOrImportsContainH1(pageFile)) {
     addError('Accessibility', `Route "${rel}" does not render an <h1> heading.`);
@@ -418,7 +564,40 @@ for (const pageFile of pageFiles) {
   }
 }
 
-// 6. Audit Sitemap & robots.ts consistency
+// Verify profile and category routes enforce decoding, notFound, and permanentRedirect
+const profilePageSrc = fs.readFileSync(
+  path.join(ROOT_DIR, 'app/profile/[username]/page.tsx'),
+  'utf8'
+);
+for (const token of [
+  'safeDecodeRouteParam',
+  'notFound()',
+  'permanentRedirect(',
+  'assessCreatorProfileQuality',
+  'buildCreatorSeoMeta',
+]) {
+  if (!profilePageSrc.includes(token)) {
+    addError('DynamicRoutes', `app/profile/[username]/page.tsx missing safeguard "${token}".`);
+  }
+}
+
+const categoryPageSrc = fs.readFileSync(
+  path.join(ROOT_DIR, 'app/category/[slug]/page.tsx'),
+  'utf8'
+);
+for (const token of [
+  'safeDecodeRouteParam',
+  'notFound()',
+  'permanentRedirect(',
+  'assessCategoryPageQuality',
+  'category.slug',
+]) {
+  if (!categoryPageSrc.includes(token)) {
+    addError('DynamicRoutes', `app/category/[slug]/page.tsx missing safeguard "${token}".`);
+  }
+}
+
+// 8. Audit Sitemap & robots.ts consistency
 if (fs.existsSync(path.join(ROOT_DIR, 'app/sitemap.ts'))) {
   addError(
     'Sitemap',
@@ -442,7 +621,15 @@ for (const requiredRoute of [
 const robotsSrc = fs.existsSync(path.join(ROOT_DIR, 'app/robots.ts'))
   ? fs.readFileSync(path.join(ROOT_DIR, 'app/robots.ts'), 'utf8')
   : '';
-for (const expectedToken of ['/api/', '/admintiktok', '/api/og', '/sitemaps/', 'sitemap.xml']) {
+for (const expectedToken of [
+  '/api/',
+  '/admintiktok',
+  '/api/og',
+  '/api/og?*',
+  '/_next/image?*',
+  '/sitemaps/',
+  'sitemap.xml',
+]) {
   if (!robotsSrc.includes(expectedToken)) {
     addError('Robots', `app/robots.ts is missing expected directive "${expectedToken}".`);
   }
@@ -476,11 +663,6 @@ for (const idxEntry of indexEntries) {
   }
 }
 
-// Verify every core, tool, and legal route in sitemap.ts exists in app/ or middleware aliases
-const middlewareSrc = fs.existsSync(path.join(ROOT_DIR, 'middleware.ts'))
-  ? fs.readFileSync(path.join(ROOT_DIR, 'middleware.ts'), 'utf8')
-  : '';
-
 for (const routeCfg of [
   ...sitemapModule.CORE_AND_TOOL_ROUTES,
   ...sitemapModule.LEGAL_ROUTES,
@@ -490,16 +672,23 @@ for (const routeCfg of [
     routePath === '/'
       ? path.join(ROOT_DIR, 'app/page.tsx')
       : path.join(ROOT_DIR, 'app', routePath.slice(1), 'page.tsx');
-  const hasAlias = middlewareSrc.includes(`'${routePath}':`);
-  if (!fs.existsSync(pageCandidate) && !hasAlias) {
+  const internalAlias = registryModule.INTERNAL_ROUTE_REWRITES[routePath];
+  const aliasCandidate = internalAlias
+    ? path.join(ROOT_DIR, 'app', internalAlias.slice(1), 'page.tsx')
+    : null;
+
+  if (
+    !fs.existsSync(pageCandidate) &&
+    !(aliasCandidate && fs.existsSync(aliasCandidate))
+  ) {
     addError(
       'Sitemap',
-      `Sitemap route "${routePath}" has no matching app/**/page.tsx or middleware alias.`
+      `Sitemap route "${routePath}" has no matching app/**/page.tsx or registry internal rewrite.`
     );
   }
 }
 
-// 7. Audit source files for hardcoded em dashes, AdSense policy, zero-proxy & legacy cleanup
+// 9. Audit source files for hardcoded em dashes, AdSense policy, zero-proxy & legacy cleanup
 const codeFiles = [
   ...walkFiles(path.join(ROOT_DIR, 'app'), ['.ts', '.tsx']),
   ...walkFiles(path.join(ROOT_DIR, 'components'), ['.ts', '.tsx']),
@@ -579,9 +768,8 @@ for (const legacyRel of retiredLegacyPaths) {
   }
 }
 
-// Summary Output
 console.log(
-  `SEO & i18n Audit Summary: ${SUPPORTED_LANGS.length} languages, ${LEGAL_SLUGS.length} legal pages, ${creatorsModule.CATEGORIES.length} categories, ${creatorsModule.CREATORS.length} creators, ${seenSitemapLocs.size} sitemap URLs.`
+  `SEO & pSEO Audit Summary: ${registryModule.SEO_PAGE_REGISTRY.length} registry routes, ${SUPPORTED_LANGS.length} languages, ${LEGAL_SLUGS.length} legal pages, ${creatorsModule.CATEGORIES.length} categories, ${creatorsModule.CREATORS.length} creators, ${seenSitemapLocs.size} sitemap URLs.`
 );
 
 if (warnings.length > 0) {

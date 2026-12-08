@@ -1,5 +1,6 @@
 // File: app/profile/[username]/page.tsx
 import type { Metadata } from 'next';
+import { notFound, permanentRedirect } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import Breadcrumbs from '@/components/Breadcrumbs';
@@ -9,18 +10,28 @@ import ProfileFaqBand from '@/components/ProfileFaqBand';
 import { getCreatorByUsername, getRelatedCreators } from '@/lib/creators-data';
 import { UI_DICTIONARIES } from '@/lib/i18n/dictionaries-ui';
 import { PAGE_DICTIONARIES } from '@/lib/i18n/dictionaries-pages';
-import { getLocalizedCreatorFaqs } from '@/lib/i18n/category-faqs';
-import { SUPPORTED_LANGUAGES, localizeHref } from '@/lib/i18n/types';
+import {
+  CATEGORY_NICHE_KEY_MAP,
+  getLocalizedCreatorFaqs,
+} from '@/lib/i18n/category-faqs';
+import { localizeHref } from '@/lib/i18n/types';
 import {
   SITE_LAST_UPDATED_ISO,
-  buildAlternates,
-  buildOgImageUrl,
-  formatSeoDescription,
-  formatSeoTitle,
+  buildLocalizedMetadata,
   getRequestLanguage,
   interpolateTemplate,
 } from '@/lib/seo/metadata';
-import { getBaseUrl } from '@/lib/seo/sitemap';
+import {
+  assessCreatorProfileQuality,
+  buildCreatorSeoMeta,
+  isValidTikTokHandle,
+  normalizeProfileHandle,
+  safeDecodeRouteParam,
+} from '@/lib/seo/quality';
+import {
+  getCanonicalBaseUrl,
+  getSeoPageDefinitionById,
+} from '@/lib/seo/registry';
 
 interface Props {
   params: Promise<{
@@ -30,208 +41,171 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { username } = await params;
-  const decodedUsername = decodeURIComponent(username)
-    .replace(/^@/, '')
-    .trim()
-    .toLowerCase();
-  const creator = getCreatorByUsername(decodedUsername);
+  const rawDecoded = safeDecodeRouteParam(username);
+  if (rawDecoded === null) {
+    return {
+      title: 'Profile Not Found - Tik Profiles Viewer',
+      robots: { index: false, follow: false },
+    };
+  }
+
+  const normalizedUsername = normalizeProfileHandle(rawDecoded);
+  if (!isValidTikTokHandle(normalizedUsername)) {
+    return {
+      title: 'Invalid Profile - Tik Profiles Viewer',
+      robots: { index: false, follow: false },
+    };
+  }
 
   const lang = await getRequestLanguage();
   const uiDict = UI_DICTIONARIES[lang] || UI_DICTIONARIES.en;
   const pageDict = PAGE_DICTIONARIES[lang] || PAGE_DICTIONARIES.en;
   const brandName = uiDict['brand.name'] || 'Tik Profiles Viewer';
 
-  const rawTitle = creator
-    ? interpolateTemplate(
-        pageDict['page.profile.metaTitleKnown'] ||
-          '{displayName} (@{username}) TikTok Profile & HD Videos',
-        {
-          displayName: creator.displayName,
-          username: creator.username,
-        }
-      )
-    : interpolateTemplate(
-        pageDict['page.profile.metaTitleFallback'] ||
-          '@{username} TikTok Profile & Free HD Videos',
-        { username: decodedUsername }
-      );
+  const creator = getCreatorByUsername(normalizedUsername);
+  const quality = assessCreatorProfileQuality(normalizedUsername, lang);
+  const profileDef = getSeoPageDefinitionById('creator-profile');
+  const routePath = `/profile/${encodeURIComponent(normalizedUsername)}`;
 
-  const title = formatSeoTitle(rawTitle, brandName, true, 65);
+  if (creator) {
+    const entityMeta = buildCreatorSeoMeta(
+      creator,
+      lang,
+      profileDef?.metadataRequirements.maxTitleLength ?? 65,
+      profileDef?.metadataRequirements.maxDescriptionLength ?? 160
+    );
 
-  const rawDescription = creator
-    ? interpolateTemplate(
-        pageDict['page.profile.metaDescKnown'] ||
-          'Watch and download @{username} TikTok videos in free HD MP4 without watermark. View {followers} followers and extract MP3 audio on TikProfilesViewer.com.',
-        {
-          username: creator.username,
-          followers: creator.followers,
-        }
-      )
-    : interpolateTemplate(
-        pageDict['page.profile.heroSubtitleFallback'] ||
-          'Watch and download @{username} public TikTok videos anonymously in free HD MP4 without watermark and MP3 audio.',
-        { username: decodedUsername }
-      );
-
-  const description = formatSeoDescription(rawDescription, 160);
-  const routePath = `/profile/${encodeURIComponent(decodedUsername)}`;
-  const alternates = buildAlternates(routePath, lang);
-
-  const ogImageUrl = buildOgImageUrl({
-    title: creator
-      ? `${creator.displayName} (@${creator.username})`
-      : `@${decodedUsername} TikTok Profile`,
-    subtitle: description,
-    badge: creator ? creator.category : brandName,
-    lang,
-  });
-
-  return {
-    title,
-    description,
-    robots: creator
-      ? { index: true, follow: true }
-      : { index: false, follow: true },
-    openGraph: {
-      title,
-      description,
+    return buildLocalizedMetadata({
+      pageId: 'creator-profile',
+      path: routePath,
+      canonicalPathOverride: routePath,
+      rawTitle: entityMeta.title,
+      rawDescription: entityMeta.description,
+      ogTitle: `${creator.displayName} (@${creator.username})`,
+      ogBadge: entityMeta.localizedCategory,
       type: 'profile',
-      url: alternates.canonical,
-      siteName: brandName,
-      locale: lang,
-      alternateLocale: SUPPORTED_LANGUAGES.filter((item) => item.code !== lang).map(
-        (item) => item.code
-      ),
-      images: [
-        {
-          url: ogImageUrl,
-          width: 1200,
-          height: 630,
-          alt: title,
-        },
-      ],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-      images: [ogImageUrl],
-    },
-    alternates,
-    other: {
-      'og:updated_time': SITE_LAST_UPDATED_ISO,
-    },
-  };
+      appendBrand: false,
+      supportedLanguages: profileDef?.supportedLanguages,
+      includeHreflang: quality.includeHreflang,
+      robots: quality.indexable
+        ? { index: true, follow: true }
+        : { index: false, follow: quality.follow },
+    });
+  }
+
+  const fallbackTitle = interpolateTemplate(
+    pageDict['page.profile.heroTitleFallback'] ||
+      '@{username} TikTok Profile',
+    { username: normalizedUsername }
+  );
+
+  const fallbackDescription = interpolateTemplate(
+    pageDict['page.profile.heroSubtitleFallback'] ||
+      'Watch and download @{username} public TikTok videos anonymously in free HD MP4 without watermark and MP3 audio.',
+    { username: normalizedUsername }
+  );
+
+  return buildLocalizedMetadata({
+    pageId: 'creator-profile',
+    path: routePath,
+    canonicalPathOverride: routePath,
+    rawTitle: fallbackTitle,
+    rawDescription: fallbackDescription,
+    ogTitle: `@${normalizedUsername} TikTok Profile`,
+    ogBadge: brandName,
+    type: 'profile',
+    appendBrand: true,
+    includeHreflang: false,
+    robots: { index: false, follow: quality.follow },
+  });
 }
 
 export default async function CreatorProfilePage({ params }: Props) {
   const { username } = await params;
-  const decodedUsername = decodeURIComponent(username)
-    .replace(/^@/, '')
-    .trim()
-    .toLowerCase();
-  const creator = getCreatorByUsername(decodedUsername);
-  const relatedCreators = getRelatedCreators(decodedUsername, creator?.categorySlug, 6);
-
-  const lang = await getRequestLanguage();
-  const pageDict = PAGE_DICTIONARIES[lang] || PAGE_DICTIONARIES.en;
-  const baseUrl = getBaseUrl();
-  const routePath = `/profile/${encodeURIComponent(decodedUsername)}`;
-  const canonicalUrl = `${baseUrl}${localizeHref(routePath, lang)}`;
-
-  const localizedDescription = creator
-    ? interpolateTemplate(
-        pageDict['page.profile.metaDescKnown'] ||
-          'Watch and download @{username} TikTok videos in free HD MP4 without watermark.',
-        {
-          username: creator.username,
-          followers: creator.followers,
-        }
-      )
-    : interpolateTemplate(
-        pageDict['page.profile.heroSubtitleFallback'] ||
-          'Watch and download @{username} public TikTok videos anonymously.',
-        { username: decodedUsername }
-      );
-
-  const localizedPageName = creator
-    ? interpolateTemplate(
-        pageDict['page.profile.metaTitleKnown'] ||
-          '{displayName} (@{username}) TikTok Profile',
-        {
-          displayName: creator.displayName,
-          username: creator.username,
-        }
-      )
-    : interpolateTemplate(
-        pageDict['page.profile.heroTitleFallback'] || '@{username} TikTok Profile',
-        { username: decodedUsername }
-      );
-
-  const personEntity: Record<string, unknown> = {
-    '@type': 'Person',
-    name: creator ? creator.displayName : decodedUsername,
-    alternateName: `@${decodedUsername}`,
-    identifier: decodedUsername,
-    url: canonicalUrl,
-    description: creator?.bio || localizedDescription,
-  };
-
-  if (creator) {
-    personEntity.interactionStatistic = [
-      {
-        '@type': 'InteractionCounter',
-        interactionType: 'https://schema.org/FollowAction',
-        userInteractionCount: creator.followerCount,
-      },
-      {
-        '@type': 'InteractionCounter',
-        interactionType: 'https://schema.org/LikeAction',
-        userInteractionCount: creator.heartCount,
-      },
-    ];
+  const rawDecoded = safeDecodeRouteParam(username);
+  if (rawDecoded === null) {
+    notFound();
   }
 
-  const profilePageSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'ProfilePage',
-    name: localizedPageName,
-    url: canonicalUrl,
-    inLanguage: lang,
-    dateModified: SITE_LAST_UPDATED_ISO,
-    description: localizedDescription,
-    mainEntity: personEntity,
-  };
+  const normalizedUsername = normalizeProfileHandle(rawDecoded);
+  if (!isValidTikTokHandle(normalizedUsername)) {
+    notFound();
+  }
 
-  const creatorFaqs = creator ? getLocalizedCreatorFaqs(creator, lang) : null;
+  const lang = await getRequestLanguage();
+  if (rawDecoded !== normalizedUsername) {
+    permanentRedirect(localizeHref(`/profile/${normalizedUsername}`, lang));
+  }
 
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    inLanguage: lang,
-    dateModified: SITE_LAST_UPDATED_ISO,
-    mainEntity: creatorFaqs
-      ? creatorFaqs.map((item) => ({
+  const creator = getCreatorByUsername(normalizedUsername);
+  const quality = assessCreatorProfileQuality(normalizedUsername, lang);
+  const relatedCreators = getRelatedCreators(
+    normalizedUsername,
+    creator?.categorySlug,
+    6
+  );
+
+  const uiDict = UI_DICTIONARIES[lang] || UI_DICTIONARIES.en;
+  const baseUrl = getCanonicalBaseUrl();
+  const routePath = `/profile/${encodeURIComponent(normalizedUsername)}`;
+  const canonicalUrl = `${baseUrl}${localizeHref(routePath, lang)}`;
+
+  const entityMeta = creator ? buildCreatorSeoMeta(creator, lang) : null;
+
+  const profilePageSchema =
+    quality.includeEntitySchema && creator && entityMeta
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'ProfilePage',
+          name: entityMeta.title,
+          url: canonicalUrl,
+          inLanguage: lang,
+          dateModified: SITE_LAST_UPDATED_ISO,
+          description: entityMeta.description,
+          mainEntity: {
+            '@type': 'Person',
+            name: creator.displayName,
+            alternateName: `@${creator.username}`,
+            identifier: creator.username,
+            url: canonicalUrl,
+            description: creator.bio,
+            interactionStatistic: [
+              {
+                '@type': 'InteractionCounter',
+                interactionType: 'https://schema.org/FollowAction',
+                userInteractionCount: creator.followerCount,
+              },
+              {
+                '@type': 'InteractionCounter',
+                interactionType: 'https://schema.org/LikeAction',
+                userInteractionCount: creator.heartCount,
+              },
+            ],
+          },
+        }
+      : null;
+
+  const creatorFaqs =
+    quality.includeEntitySchema && creator
+      ? getLocalizedCreatorFaqs(creator, lang)
+      : null;
+
+  const faqSchema = creatorFaqs
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        inLanguage: lang,
+        dateModified: SITE_LAST_UPDATED_ISO,
+        mainEntity: creatorFaqs.map((item) => ({
           '@type': 'Question',
           name: item.q,
           acceptedAnswer: {
             '@type': 'Answer',
             text: item.a,
           },
-        }))
-      : [1, 2, 3].map((num) => ({
-          '@type': 'Question',
-          name: interpolateTemplate(pageDict[`page.profile.q${num}`] || '', {
-            username: decodedUsername,
-          }),
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: interpolateTemplate(pageDict[`page.profile.a${num}`] || '', {
-              username: decodedUsername,
-            }),
-          },
         })),
-  };
+      }
+    : null;
 
   const heroTitle = creator
     ? `${creator.displayName} (@${creator.username})`
@@ -239,48 +213,85 @@ export default async function CreatorProfilePage({ params }: Props) {
 
   const heroSubtitle = creator?.bio ? creator.bio : undefined;
 
+  const categoryNameKey = creator
+    ? CATEGORY_NICHE_KEY_MAP[creator.categorySlug]?.nameKey
+    : undefined;
+  const localizedCategoryName = creator
+    ? (categoryNameKey ? uiDict[categoryNameKey] : undefined) ||
+      creator.category
+    : null;
+
   return (
     <div className="min-h-screen flex flex-col bg-[var(--surface-canvas)] text-[var(--ink-primary)]">
       <Navbar />
 
       <main id="main-content" className="flex-1 w-full flex flex-col">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(profilePageSchema) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-        />
+        {profilePageSchema ? (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify(profilePageSchema),
+            }}
+          />
+        ) : null}
+        {faqSchema ? (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+          />
+        ) : null}
 
         <TikTokProfileViewer
-          initialUsername={decodedUsername}
+          initialUsername={normalizedUsername}
           autoSearch={true}
           heroVariant="workbench"
           title={heroTitle}
           subtitle={heroSubtitle}
           titleKey={heroTitle ? undefined : 'page.profile.heroTitleFallback'}
-          subtitleKey={heroSubtitle ? undefined : 'page.profile.heroSubtitleFallback'}
-          titleVars={{ username: decodedUsername }}
-          subtitleVars={{ username: decodedUsername }}
+          subtitleKey={
+            heroSubtitle ? undefined : 'page.profile.heroSubtitleFallback'
+          }
+          titleVars={{ username: normalizedUsername }}
+          subtitleVars={{ username: normalizedUsername }}
           breadcrumbs={
-            <Breadcrumbs
-              items={[
-                { label: 'Creators', href: '/creators', translationKey: 'breadcrumb.creators' },
-                { label: `@${decodedUsername}` },
-              ]}
-            />
+            creator && localizedCategoryName ? (
+              <Breadcrumbs
+                items={[
+                  {
+                    label: 'Categories',
+                    href: '/categories',
+                    translationKey: 'breadcrumb.categories',
+                  },
+                  {
+                    label: localizedCategoryName,
+                    href: `/category/${creator.categorySlug}`,
+                  },
+                  { label: `@${normalizedUsername}` },
+                ]}
+              />
+            ) : (
+              <Breadcrumbs
+                items={[
+                  {
+                    label: 'Creators',
+                    href: '/creators',
+                    translationKey: 'breadcrumb.creators',
+                  },
+                  { label: `@${normalizedUsername}` },
+                ]}
+              />
+            )
           }
         />
 
         <ProfileSeoSection
-          username={decodedUsername}
+          username={normalizedUsername}
           creator={creator}
           relatedCreators={relatedCreators}
           lang={lang}
         />
 
-        <ProfileFaqBand username={decodedUsername} creator={creator} />
+        <ProfileFaqBand username={normalizedUsername} creator={creator} />
       </main>
 
       <Footer />

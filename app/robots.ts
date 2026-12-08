@@ -1,8 +1,27 @@
+// File: app/robots.ts
 import type { MetadataRoute } from 'next';
-import { getBaseUrl } from '@/lib/seo/sitemap';
+import {
+  getCanonicalBaseUrl,
+  getSeoPageDefinitionById,
+} from '@/lib/seo/registry';
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = getBaseUrl();
+  const baseUrl = getCanonicalBaseUrl();
+  const adminDef = getSeoPageDefinitionById('admin');
+  const adminPath = adminDef?.path || '/admintiktok';
+
+  const sharedAllow = [
+    '/',
+    '/_next/static/',
+    '/_next/image',
+    '/_next/image?*',
+    '/assets/',
+    '/sitemaps/',
+    '/api/og',
+    '/api/og?*',
+  ];
+
+  const sharedDisallow = ['/api/', adminPath, `/*${adminPath}`, '/*?*'];
 
   return {
     rules: [
@@ -16,13 +35,13 @@ export default function robots(): MetadataRoute.Robots {
       },
       {
         userAgent: ['Googlebot', 'Bingbot', 'Applebot', 'DuckDuckBot'],
-        allow: ['/', '/_next/static/', '/_next/image/', '/assets/', '/sitemaps/', '/api/og'],
-        disallow: ['/api/', '/admintiktok', '/*/admintiktok', '/*?*'],
+        allow: sharedAllow,
+        disallow: sharedDisallow,
       },
       {
         userAgent: '*',
-        allow: ['/', '/_next/static/', '/_next/image/', '/assets/', '/sitemaps/', '/api/og'],
-        disallow: ['/api/', '/admintiktok', '/*/admintiktok', '/*?*'],
+        allow: sharedAllow,
+        disallow: sharedDisallow,
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,

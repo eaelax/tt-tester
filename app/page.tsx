@@ -5,19 +5,16 @@ import Footer from '@/components/Footer';
 import TikTokProfileViewer from '@/components/TikTokProfileViewer';
 import HomeLowerSections from '@/components/HomeLowerSections';
 import { UI_DICTIONARIES } from '@/lib/i18n/dictionaries-ui';
-import {
-  SUPPORTED_LANGUAGES,
-  localizeHref,
-  type LanguageCode,
-} from '@/lib/i18n/types';
+import { localizeHref, type LanguageCode } from '@/lib/i18n/types';
 import {
   SITE_LAST_UPDATED_ISO,
-  buildAlternates,
-  buildOgImageUrl,
-  formatSeoDescription,
+  buildLocalizedMetadata,
   getRequestLanguage,
 } from '@/lib/seo/metadata';
-import { getBaseUrl } from '@/lib/seo/sitemap';
+import {
+  getCanonicalBaseUrl,
+  getSeoPageDefinitionById,
+} from '@/lib/seo/registry';
 
 const HOME_SERP_TITLES: Record<LanguageCode, string> = {
   en: 'Tik Profiles Viewer: Free HD Video & Profile Viewer',
@@ -35,59 +32,23 @@ const HOME_SERP_TITLES: Record<LanguageCode, string> = {
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getRequestLanguage();
   const dict = UI_DICTIONARIES[lang] || UI_DICTIONARIES.en;
+  const homeDef = getSeoPageDefinitionById('home');
   const pageTitle = HOME_SERP_TITLES[lang] || HOME_SERP_TITLES.en;
-  const pageDesc = formatSeoDescription(dict['hero.homeSubtitle'], 160);
-  const alternates = buildAlternates('/', lang);
-  const ogImageUrl = buildOgImageUrl({
-    title: pageTitle,
-    subtitle: pageDesc,
-    badge: dict['brand.name'],
-    lang,
-  });
 
-  return {
-    title: pageTitle,
-    description: pageDesc,
-    openGraph: {
-      title: pageTitle,
-      description: pageDesc,
-      url: alternates.canonical,
-      siteName: dict['brand.name'],
-      locale: lang,
-      alternateLocale: SUPPORTED_LANGUAGES.filter((item) => item.code !== lang).map(
-        (item) => item.code
-      ),
-      type: 'website',
-      images: [
-        {
-          url: ogImageUrl,
-          width: 1200,
-          height: 630,
-          alt: pageTitle,
-        },
-      ],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: pageTitle,
-      description: pageDesc,
-      images: [ogImageUrl],
-    },
-    alternates,
-    robots: {
-      index: true,
-      follow: true,
-    },
-    other: {
-      'og:updated_time': SITE_LAST_UPDATED_ISO,
-    },
-  };
+  return buildLocalizedMetadata({
+    pageId: 'home',
+    path: homeDef?.path || '/',
+    rawTitle: pageTitle,
+    descriptionKey: 'hero.homeSubtitle',
+    ogBadge: dict['brand.name'],
+    type: 'website',
+  });
 }
 
 export default async function HomePage() {
   const lang = await getRequestLanguage();
   const dict = UI_DICTIONARIES[lang] || UI_DICTIONARIES.en;
-  const baseUrl = getBaseUrl();
+  const baseUrl = getCanonicalBaseUrl();
   const localizedHomeUrl = `${baseUrl}${localizeHref('/', lang)}`;
 
   const webSiteSchema = {
