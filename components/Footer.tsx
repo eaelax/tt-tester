@@ -96,12 +96,27 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Col 2: Free Downloader Tools */}
+        {/* Col 2: Free Viewer & Downloader Tools */}
         <div className="lg:col-span-3 flex flex-col gap-3">
           <h2 className="text-[11px] font-bold uppercase tracking-wider text-[var(--ink-primary)]">
             {t('footer.freeTools')}
           </h2>
           <ul className="flex flex-col gap-1 text-xs text-[var(--ink-secondary)]">
+            <li>
+              <Link href={localizeHref('/tiktok-profile-viewer')} className={listLinkClass}>
+                {t('nav.tool.viewer.label')}
+              </Link>
+            </li>
+            <li>
+              <Link href={localizeHref('/tiktok-video-viewer')} className={listLinkClass}>
+                {t('page.videoViewer.crumb')}
+              </Link>
+            </li>
+            <li>
+              <Link href={localizeHref('/tiktok-username-search')} className={listLinkClass}>
+                {t('page.usernameSearch.crumb')}
+              </Link>
+            </li>
             <li>
               <Link href={localizeHref('/tiktok-video-downloader')} className={listLinkClass}>
                 {t('nav.tool.video.label')}
@@ -110,11 +125,6 @@ export default function Footer() {
             <li>
               <Link href={localizeHref('/tiktok-mp3-downloader')} className={listLinkClass}>
                 {t('nav.tool.mp3.label')}
-              </Link>
-            </li>
-            <li>
-              <Link href={localizeHref('/tiktok-profile-viewer')} className={listLinkClass}>
-                {t('nav.tool.viewer.label')}
               </Link>
             </li>
             <li>
@@ -135,7 +145,7 @@ export default function Footer() {
           </ul>
         </div>
 
-        {/* Col 3: Creator Analytics & Explore */}
+        {/* Col 3: Creator Analytics, Guides & Explore */}
         <div className="lg:col-span-3 flex flex-col gap-3">
           <h2 className="text-[11px] font-bold uppercase tracking-wider text-[var(--ink-primary)]">
             {t('footer.creatorTools')}
@@ -159,6 +169,11 @@ export default function Footer() {
             <li>
               <Link href={localizeHref('/tiktok-caption-generator')} className={listLinkClass}>
                 {t('nav.tool.caption.label')}
+              </Link>
+            </li>
+            <li>
+              <Link href={localizeHref('/view-tiktok-without-account-guide')} className={listLinkClass}>
+                {t('page.noAccountGuide.crumb')}
               </Link>
             </li>
             <li>

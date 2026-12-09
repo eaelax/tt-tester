@@ -1,0 +1,1 @@
+npm run audit:seo && npm run lint && npm run build

@@ -170,6 +170,65 @@ export const AR_PAGES: TranslationMap = {
   'page.videoDl.q3': 'هل يعمل على الهواتف وأجهزة الكمبيوتر؟',
   'page.videoDl.a3': 'نعم. يعمل عبر أي متصفح ويب على iPhone وAndroid وMac وWindows.',
 
+  'page.videoViewer.crumb': 'عارض فيديو تيك توك',
+  'page.videoViewer.title': 'عارض فيديو تيك توك: مشاهدة الفيديوهات بدون حساب أو تطبيق',
+  'page.videoViewer.subtitle':
+    'الصق أي رابط فيديو تيك توك عام أو اسم مستخدم لمشاهدة الفيديوهات في المتصفح بدون حساب أو تثبيت التطبيق أو تسجيل الدخول.',
+  'page.videoViewer.bandTitle': 'شاهد فيديوهات تيك توك العامة في متصفحك',
+  'page.videoViewer.bandSubtitle':
+    'شغّل روابط تيك توك المشتركة ومقاطع المبدعين دون تثبيت تطبيق الهاتف.',
+  'page.videoViewer.f1Title': 'يدعم الروابط المشتركة',
+  'page.videoViewer.f1Desc':
+    'الصق روابط tiktok.com الكاملة أو روابط vm.tiktok.com المختصرة من الرسائل لبدء التشغيل فوراً.',
+  'page.videoViewer.f2Title': 'بدون تطبيق أو تسجيل دخول',
+  'page.videoViewer.f2Desc':
+    'تخطَّ شاشات تثبيت التطبيق وشاهد المقاطع العامة بسلاسة داخل Safari أو Chrome أو Firefox أو Edge.',
+  'page.videoViewer.f3Title': 'حفظ اختياري بجودة HD وصوت MP3',
+  'page.videoViewer.f3Desc':
+    'شاهد الفيديو مباشرة في نافذة المشغل أو احفظ ملف MP4 نقي وصوت MP3 متى أردت المشاهدة دون اتصال.',
+  'page.videoViewer.faqHeading': 'الأسئلة الشائعة حول عارض الفيديو',
+  'page.videoViewer.q1': 'هل يمكنني مشاهدة رابط تيك توك بدون تثبيت التطبيق؟',
+  'page.videoViewer.a1':
+    'نعم. الصق أي رابط فيديو عام مثل tiktok.com أو vm.tiktok.com أو vt.tiktok.com في شريط البحث أعلاه لتشغيله في المتصفح.',
+  'page.videoViewer.q2': 'هل أحتاج إلى تسجيل الدخول لمشاهدة فيديوهات تيك توك العامة هنا؟',
+  'page.videoViewer.a2':
+    'لا. لن تحتاج أبداً إلى حساب أو كلمة مرور، مع ملاحظة أن الفيديوهات الخاصة أو المحذوفة لا يمكن عرضها.',
+  'page.videoViewer.q3': 'هل يرى صانع المحتوى اسمي عند مشاهدة فيديو عام؟',
+  'page.videoViewer.a3':
+    'لا. نظراً لعدم تسجيل الدخول إلى أي حساب تيك توك، لا يتم إرسال أي هوية مشاهد إلى حساب المبدع.',
+
+  'page.usernameSearch.crumb': 'البحث باسم مستخدم تيك توك',
+  'page.usernameSearch.title': 'البحث باسم مستخدم تيك توك: فحص الحسابات والمعلومات العامة',
+  'page.usernameSearch.subtitle':
+    'ابحث عن أي معرف تيك توك عام بدون حساب. استعرض النبذة وشارة التوثيق وعدد المتابعين وحالة الحساب وآخر المنشورات.',
+  'page.usernameSearch.bandTitle': 'تحقق من المعرفات وبيانات الحسابات العامة',
+  'page.usernameSearch.bandSubtitle':
+    'افحص تفاصيل أي حساب عام قبل الوثوق بالملف أو مشاركة رابطه.',
+  'page.usernameSearch.f1Title': 'حالة المعرف والحساب',
+  'page.usernameSearch.f1Desc':
+    'تحقق مما إذا كان @username يشير إلى حساب عام نشط أو حساب خاص دون فتح تطبيق تيك توك.',
+  'page.usernameSearch.f2Title': 'بطاقة بيانات عامة شاملة',
+  'page.usernameSearch.f2Desc':
+    'اعرض اسم العرض والنبذة وشارة التوثيق والصورة الشخصية والمتابعين والمتابَعين وإجمالي الإعجابات وعدد الفيديوهات.',
+  'page.usernameSearch.f3Title': 'كشف الحسابات المقلدة',
+  'page.usernameSearch.f3Desc':
+    'قارن تهجئة المعرف الدقيقة وشارة التوثيق وأرقام المتابعين وآخر الفيديوهات للتمييز بين الحساب الأصلي والمزيف.',
+  'page.usernameSearch.faqHeading': 'أسئلة شائعة حول البحث بالمعرف',
+  'page.usernameSearch.q1': 'كيف أبحث عن مستخدم تيك توك بالمعرف بدون حساب؟',
+  'page.usernameSearch.a1':
+    'اكتب @username الدقيق أو رابط الحساب في شريط البحث أعلاه لتحميل التفاصيل العامة وآخر الفيديوهات فوراً.',
+  'page.usernameSearch.q2': 'ما المعلومات التي يظهرها البحث باسم المستخدم؟',
+  'page.usernameSearch.a2':
+    'يعرض البيانات العامة فقط: الاسم، المعرف، النبذة، التوثيق، الحالة (عام أو خاص)، الصورة، المتابعين والإعجابات.',
+  'page.usernameSearch.q3': 'لماذا ظهر لي أن الحساب غير موجود أو خاص؟',
+  'page.usernameSearch.a3':
+    'قد يكون المبدع غيّر معرف @username أو حوّل حسابه إلى خاص أو حذفه، أو أنك أدخلت الاسم الظاهر بدلاً من المعرف الدقيق.',
+
+  'page.noAccountGuide.crumb': 'دليل تصفح تيك توك بدون حساب',
+  'page.noAccountGuide.title': 'تصفح تيك توك بدون حساب: القواعد وحل المشكلات الشائعة',
+  'page.noAccountGuide.subtitle':
+    'تعرّف على طريقة عمل تصفح تيك توك بدون تسجيل دخول، وقواعد سجل مشاهدات الحساب، وكيفية حل أخطاء البحث الشائعة.',
+
   'page.mp3Dl.crumb': 'أداة تنزيل صوت MP3 من تيك توك',
   'page.mp3Dl.title': 'مستخرج صوتيات وموسيقى تيك توك MP3 مجاناً',
   'page.mp3Dl.subtitle':
@@ -567,6 +626,65 @@ export const FR_PAGES: TranslationMap = {
   'page.videoDl.a2': 'Oui, 100% gratuit sans abonnement ni frais.',
   'page.videoDl.q3': 'Cela fonctionne-t-il sur téléphone et ordinateur ?',
   'page.videoDl.a3': 'Oui. Il fonctionne dans tout navigateur sur iPhone, Android, Mac et Windows PC.',
+
+  'page.videoViewer.crumb': 'Visionneuse Vidéo TikTok',
+  'page.videoViewer.title': 'Visionneuse Vidéo TikTok : Voir Sans Compte ni Application',
+  'page.videoViewer.subtitle':
+    'Collez un lien vidéo TikTok public ou un pseudo pour regarder des vidéos dans votre navigateur sans compte, sans application et sans connexion.',
+  'page.videoViewer.bandTitle': 'Regarder des Vidéos TikTok Publiques en Ligne',
+  'page.videoViewer.bandSubtitle':
+    'Lisez les liens TikTok partagés et fils publics sans installer l’application mobile.',
+  'page.videoViewer.f1Title': 'Compatible Liens Partagés',
+  'page.videoViewer.f1Desc':
+    'Collez des liens tiktok.com ou des liens courts vm.tiktok.com reçus par message pour lancer la lecture immédiatement.',
+  'page.videoViewer.f2Title': 'Sans Application ni Connexion',
+  'page.videoViewer.f2Desc':
+    'Évitez les écrans d’installation et lisez les vidéos publiques avec fluidité dans Safari, Chrome, Firefox ou Edge.',
+  'page.videoViewer.f3Title': 'Sauvegarde HD & Audio Optionnelle',
+  'page.videoViewer.f3Desc':
+    'Regardez directement dans le lecteur ou enregistrez le MP4 propre et le son MP3 pour un accès hors ligne.',
+  'page.videoViewer.faqHeading': 'FAQ Visionneuse Vidéo TikTok',
+  'page.videoViewer.q1': 'Puis-je regarder un lien TikTok sans installer l’application ?',
+  'page.videoViewer.a1':
+    'Oui. Collez n’importe quel lien public tiktok.com, vm.tiktok.com ou vt.tiktok.com ci-dessus pour le lire dans votre navigateur.',
+  'page.videoViewer.q2': 'Dois-je me connecter pour regarder les vidéos publiques ici ?',
+  'page.videoViewer.a2':
+    'Non. Aucun compte ni mot de passe n’est requis. Les vidéos privées ou supprimées ne sont toutefois pas accessibles.',
+  'page.videoViewer.q3': 'Le créateur voit-il mon nom lorsque je regarde une vidéo publique ?',
+  'page.videoViewer.a3':
+    'Non. Sans connexion à un compte TikTok, aucune identité de visiteur n’est transmise au créateur.',
+
+  'page.usernameSearch.crumb': 'Recherche Pseudo TikTok',
+  'page.usernameSearch.title': 'Recherche Pseudo TikTok : Trouver Profils & Infos Publiques',
+  'page.usernameSearch.subtitle':
+    'Recherchez un identifiant TikTok public sans compte. Consultez bio, badge vérifié, abonnés, statut public et vidéos récentes.',
+  'page.usernameSearch.bandTitle': 'Vérifier les Pseudos & Profils Publics',
+  'page.usernameSearch.bandSubtitle':
+    'Consultez les informations publiques d’un compte avant de lui faire confiance ou partager un lien.',
+  'page.usernameSearch.f1Title': 'Statut du Compte & Pseudo',
+  'page.usernameSearch.f1Desc':
+    'Vérifiez si un @pseudo mène vers un profil public actif ou un compte privé sans ouvrir TikTok.',
+  'page.usernameSearch.f2Title': 'Fiche Complète du Profil Public',
+  'page.usernameSearch.f2Desc':
+    'Consultez nom affiché, bio, badge vérifié, avatar, abonnés, abonnements, mentions j’aime et total de vidéos.',
+  'page.usernameSearch.f3Title': 'Repérer les Faux Comptes',
+  'page.usernameSearch.f3Desc':
+    'Comparez l’orthographe exacte du pseudo, le badge vérifié et l’historique vidéo pour distinguer les comptes officiels des copies.',
+  'page.usernameSearch.faqHeading': 'FAQ Recherche Pseudo TikTok',
+  'page.usernameSearch.q1': 'Comment trouver un utilisateur TikTok par pseudo sans compte ?',
+  'page.usernameSearch.a1':
+    'Tapez le @pseudo exact ou le lien du profil dans la barre de recherche ci-dessus pour charger la fiche publique et les vidéos récentes.',
+  'page.usernameSearch.q2': 'Quelles informations cette recherche affiche-t-elle ?',
+  'page.usernameSearch.a2':
+    'Uniquement les données publiques : nom, @pseudo, bio, badge vérifié, statut public ou privé, avatar, compteurs et publications publiques.',
+  'page.usernameSearch.q3': 'Pourquoi une recherche renvoie-t-elle introuvable ou privé ?',
+  'page.usernameSearch.a3':
+    'Le créateur a peut-être changé son @pseudo, passé son compte en privé, supprimé le profil, ou utilisé un surnom différent.',
+
+  'page.noAccountGuide.crumb': 'Guide Voir TikTok Sans Compte',
+  'page.noAccountGuide.title': 'Voir TikTok Sans Compte : Règles, Limites & Dépannage',
+  'page.noAccountGuide.subtitle':
+    'Comprenez comment fonctionne la lecture publique sans connexion, les règles d’historique de visites et comment corriger les erreurs de recherche.',
 
   'page.mp3Dl.crumb': 'Téléchargeur Audio MP3 TikTok',
   'page.mp3Dl.title': 'Extracteur Audio MP3 TikTok Gratuit & Téléchargeur de Sons',
@@ -966,6 +1084,65 @@ export const ES_PAGES: TranslationMap = {
   'page.videoDl.q3': '¿Funciona en teléfonos y computadoras?',
   'page.videoDl.a3': 'Sí. Funciona en cualquier navegador en iPhone, Android, Mac y Windows PC.',
 
+  'page.videoViewer.crumb': 'Visor de Videos TikTok',
+  'page.videoViewer.title': 'Visor de Videos TikTok: Ver Videos Sin Cuenta ni Aplicación',
+  'page.videoViewer.subtitle':
+    'Pega cualquier enlace público de TikTok o nombre de usuario para ver videos en tu navegador sin cuenta, sin instalar la app y sin iniciar sesión.',
+  'page.videoViewer.bandTitle': 'Ver Videos Públicos de TikTok en tu Navegador',
+  'page.videoViewer.bandSubtitle':
+    'Reproduce enlaces compartidos de TikTok y listas de creadores sin instalar la app móvil.',
+  'page.videoViewer.f1Title': 'Compatible con Enlaces Compartidos',
+  'page.videoViewer.f1Desc':
+    'Pega enlaces completos de tiktok.com o enlaces cortos vm.tiktok.com desde mensajes para reproducir al instante.',
+  'page.videoViewer.f2Title': 'Sin App ni Muro de Registro',
+  'page.videoViewer.f2Desc':
+    'Evita avisos para instalar la aplicación y mira clips públicos con fluidez en Safari, Chrome, Firefox o Edge.',
+  'page.videoViewer.f3Title': 'Guardado HD y Audio Opcional',
+  'page.videoViewer.f3Desc':
+    'Mira el video en el reproductor web o guarda el archivo MP4 limpio y audio MP3 si deseas verlo sin conexión.',
+  'page.videoViewer.faqHeading': 'Preguntas sobre el Visor de Videos TikTok',
+  'page.videoViewer.q1': '¿Puedo ver un enlace de TikTok sin instalar la app oficial?',
+  'page.videoViewer.a1':
+    'Sí. Pega cualquier enlace público de tiktok.com, vm.tiktok.com o vt.tiktok.com arriba para reproducirlo directamente en el navegador.',
+  'page.videoViewer.q2': '¿Debo iniciar sesión para ver videos públicos de TikTok aquí?',
+  'page.videoViewer.a2':
+    'No. Nunca necesitas cuenta ni contraseña, aunque los videos privados o eliminados no se pueden reproducir.',
+  'page.videoViewer.q3': '¿El creador ve mi nombre cuando miro un video público?',
+  'page.videoViewer.a3':
+    'No. Al no haber sesión iniciada en ninguna cuenta de TikTok, no se envía identidad del espectador al creador.',
+
+  'page.usernameSearch.crumb': 'Buscador de Usuarios TikTok',
+  'page.usernameSearch.title': 'Buscador de Usuarios TikTok: Perfiles e Info Pública',
+  'page.usernameSearch.subtitle':
+    'Busca cualquier usuario público de TikTok sin cuenta. Consulta biografía, insignia verificada, seguidores, estado público y publicaciones recientes.',
+  'page.usernameSearch.bandTitle': 'Verifica Usuarios e Información Pública',
+  'page.usernameSearch.bandSubtitle':
+    'Comprueba los datos públicos de una cuenta antes de confiar en un perfil o compartir un enlace.',
+  'page.usernameSearch.f1Title': 'Estado de Cuenta y Usuario',
+  'page.usernameSearch.f1Desc':
+    'Comprueba si un @usuario apunta a un perfil público activo o a una cuenta privada sin abrir TikTok.',
+  'page.usernameSearch.f2Title': 'Tarjeta Completa de Perfil Público',
+  'page.usernameSearch.f2Desc':
+    'Revisa nombre visible, biografía, verificación, avatar, seguidores, seguidos, me gusta y número de videos.',
+  'page.usernameSearch.f3Title': 'Detecta Cuentas Imitadoras',
+  'page.usernameSearch.f3Desc':
+    'Verifica la ortografía exacta del usuario, la insignia de verificación y los videos recientes para diferenciar cuentas oficiales de copias.',
+  'page.usernameSearch.faqHeading': 'Preguntas sobre Búsqueda por Usuario',
+  'page.usernameSearch.q1': '¿Cómo busco un usuario de TikTok sin tener cuenta?',
+  'page.usernameSearch.a1':
+    'Escribe el @usuario exacto o el enlace del perfil arriba. El visor cargará los detalles públicos y videos recientes al instante.',
+  'page.usernameSearch.q2': '¿Qué datos muestra este buscador por usuario?',
+  'page.usernameSearch.a2':
+    'Muestra solo información pública: nombre, @usuario, bio, verificación, estado público o privado, avatar, cifras y videos públicos.',
+  'page.usernameSearch.q3': '¿Por qué un usuario de TikTok aparece como no encontrado o privado?',
+  'page.usernameSearch.a3':
+    'El creador pudo cambiar su @usuario, poner su cuenta en Privado, borrar el perfil o usar un nombre visible distinto al @usuario exacto.',
+
+  'page.noAccountGuide.crumb': 'Guía Ver TikTok Sin Cuenta',
+  'page.noAccountGuide.title': 'Ver TikTok Sin Cuenta: Reglas, Límites y Soluciones',
+  'page.noAccountGuide.subtitle':
+    'Aprende cómo funciona ver perfiles públicos de TikTok sin registro, el historial de visitas y cómo resolver errores comunes.',
+
   'page.mp3Dl.crumb': 'Descargador Audio MP3 TikTok',
   'page.mp3Dl.title': 'Extractor de Audio MP3 de TikTok Gratis y Descargador de Sonidos',
   'page.mp3Dl.subtitle':
@@ -1141,7 +1318,7 @@ export const ES_PAGES: TranslationMap = {
   'page.engageCalc.sharesLabel': 'Total compartidos y guardados',
   'page.engageCalc.viewsLabel': 'Total de vistas del video',
   'page.engageCalc.followersLabel': 'Total de seguidores',
-  'page.engageCalc.formulaViews': 'Fórmula: ((Me gusta + Comentarios + Compartidos) / Vistas) x 100',
+  'page.engageCalc.formulaViews': 'Fórmula: ((Me gusta + Comentarios + Compartidos) / Vues) x 100',
   'page.engageCalc.formulaFollowers': 'Fórmula: ((Me gusta + Comentarios + Compartidos) / Seguidores) x 100',
   'page.engageCalc.resultHeading': 'Tasa de interacción calculada',
   'page.engageCalc.totalInteractions': 'Interacciones totales',
