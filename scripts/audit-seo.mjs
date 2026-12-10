@@ -148,13 +148,14 @@ function checkCopyHygiene(label, text) {
   }
 }
 
-// 1. Load core TypeScript data, SEO registry, quality gate, and i18n modules
+// 1. Load core TypeScript data, SEO registry, quality gate, guides, and i18n modules
 const i18nTypes = loadTsModule('lib/i18n/types.ts');
 const uiModule = loadTsModule('lib/i18n/dictionaries-ui.ts');
 const pagesModule = loadTsModule('lib/i18n/dictionaries-pages.ts');
 const legalModule = loadTsModule('lib/i18n/legal-docs.ts');
 const categoryFaqModule = loadTsModule('lib/i18n/category-faqs.ts');
 const creatorsModule = loadTsModule('lib/creators-data.ts');
+const guidesModule = loadTsModule('lib/guides-data-b.ts');
 const registryModule = loadTsModule('lib/seo/registry.ts');
 const qualityModule = loadTsModule('lib/seo/quality.ts');
 const sitemapModule = loadTsModule('lib/seo/sitemap.ts');
@@ -178,7 +179,7 @@ for (const langInfo of i18nTypes.SUPPORTED_LANGUAGES) {
   }
 }
 
-// 1b. Validate Creator & Category Dataset Integrity (Milestones 3 & 4)
+// 1b. Validate Creator & Category Dataset Integrity
 const datasetValidation = creatorsModule.validateCreatorsDataset();
 if (!datasetValidation.valid) {
   for (const err of datasetValidation.errors) {
@@ -464,7 +465,6 @@ for (const lang of SUPPORTED_LANGS) {
     }
   }
 
-  // Audit CATEGORY_UI_COPY presence and hygiene
   if (!categoryFaqModule.CATEGORY_UI_COPY[lang]) {
     addError('InternationalSEO', `CATEGORY_UI_COPY missing locale "${lang}".`);
   } else {
@@ -680,7 +680,6 @@ for (const lang of SUPPORTED_LANGS) {
   }
 }
 
-// Category indexation guard checks: empty (0 creators), limited (1 creator), unknown slug
 const sampleComedyCat = creatorsModule.getCategoryBySlug('comedy');
 const sampleComedyCreators = creatorsModule.getCreatorsByCategory('comedy');
 
@@ -1094,8 +1093,424 @@ for (const legacyRel of retiredLegacyPaths) {
   }
 }
 
+// 10. Milestone 6: Internal Linking, Topical Authority, Breadcrumb & Orphan Audits
+const staticCanonicalPaths = new Set(
+  registryModule.SEO_PAGE_REGISTRY.filter(
+    (def) => !def.isDynamicPattern && def.indexationRule !== 'never_index'
+  ).map((def) => def.canonicalTarget || def.path)
+);
+
+const canonicalAliases = registryModule.CANONICAL_PATH_REDIRECTS || {};
+const knownCategorySlugs = new Set(creatorsModule.CATEGORIES.map((c) => c.slug));
+const knownCreatorHandles = new Set(creatorsModule.CREATORS.map((c) => c.username));
+
+const MACHINE_OR_STATIC_ASSET_PATHS = new Set([
+  '/sitemap.xml',
+  '/ads.txt',
+  '/llms.txt',
+  '/llms-full.txt',
+  '/robots.txt',
+]);
+
+function isValidStaticOrEntityRoute(rawPath) {
+  const clean = rawPath.split('?')[0].split('#')[0];
+  if (!clean.startsWith('/')) return false;
+  if (MACHINE_OR_STATIC_ASSET_PATHS.has(clean)) return true;
+  if (clean.startsWith('/assets/') || clean.startsWith('/api/') || clean.startsWith('/sitemaps/')) {
+    return true;
+  }
+  if (staticCanonicalPaths.has(clean)) return true;
+
+  if (clean.startsWith('/category/')) {
+    const slug = clean.slice('/category/'.length);
+    return knownCategorySlugs.has(slug);
+  }
+  if (clean.startsWith('/profile/')) {
+    const handle = clean.slice('/profile/'.length);
+    return knownCreatorHandles.has(handle);
+  }
+  return false;
+}
+
+const inboundLinksAll = new Map();
+const inboundLinksBodyAndNav = new Map();
+
+function recordInboundLink(targetPath, sourceRel) {
+  const clean = targetPath.split('?')[0].split('#')[0];
+  if (!inboundLinksAll.has(clean)) {
+    inboundLinksAll.set(clean, new Set());
+  }
+  inboundLinksAll.get(clean).add(sourceRel);
+
+  const isSitemapOrFooter =
+    sourceRel === 'app/sitemap/page.tsx' || sourceRel === 'components/Footer.tsx';
+  if (!isSitemapOrFooter) {
+    if (!inboundLinksBodyAndNav.has(clean)) {
+      inboundLinksBodyAndNav.set(clean, new Set());
+    }
+    inboundLinksBodyAndNav.get(clean).add(sourceRel);
+  }
+}
+
+for (const file of codeFiles) {
+  const rel = path.relative(ROOT_DIR, file).replace(/\\/g, '/');
+  if (
+    rel.startsWith('app/api/') ||
+    rel === 'lib/seo/registry.ts' ||
+    rel === 'lib/seo/metadata.ts' ||
+    rel === 'lib/seo/sitemap.ts' ||
+    rel === 'lib/seo/quality.ts' ||
+    rel === 'lib/i18n/types.ts'
+  ) {
+    continue;
+  }
+
+  const content = fs.readFileSync(file, 'utf8');
+  const lines = content.split('\n');
+
+  // Check for unlocalized <Link href="/..."> in public app/ and components/
+  if (
+    (rel.startsWith('app/') || rel.startsWith('components/')) &&
+    !rel.startsWith('app/admintiktok/')
+  ) {
+    const rawLinkRegex = /<Link\b[^>]*\bhref\s*=\s*["'](\/[^"']*)["']/g;
+    let rawMatch;
+    while ((rawMatch = rawLinkRegex.exec(content)) !== null) {
+      const target = rawMatch[1];
+      if (!MACHINE_OR_STATIC_ASSET_PATHS.has(target)) {
+        addError(
+          'InternalLinking',
+          `Static <Link href="${target}"> in "${rel}" is missing localizeHref(...) for locale preservation.`
+        );
+      }
+    }
+  }
+
+  // Extract static route literals used in localizeHref('...'), href: '...', or href="..."
+  const routePatterns = [
+    /localizeHref\(\s*['"](\/[^'"]*)['"]/g,
+    /\bhref\s*:\s*['"](\/[^'"]*)['"]/g,
+    /<Link\b[^>]*\bhref\s*=\s*["'](\/[^"']*)["']/g,
+  ];
+
+  for (const regex of routePatterns) {
+    let match;
+    while ((match = regex.exec(content)) !== null) {
+      const target = match[1];
+      const lineIdx = content.slice(0, match.index).split('\n').length - 1;
+      const lineText = lines[lineIdx] || '';
+
+      // Allow SearchAction urlTemplate base '/profile' in app/page.tsx
+      if (target === '/profile' && lineText.includes('urlTemplate')) {
+        continue;
+      }
+
+      const cleanTarget = target.split('?')[0].split('#')[0];
+
+      // Skip private admin link inside admin page itself
+      if (cleanTarget === '/admintiktok') {
+        addError('InternalLinking', `Public link to private route /admintiktok found in "${rel}".`);
+        continue;
+      }
+
+      // Check non-canonical alias targets
+      if (Object.prototype.hasOwnProperty.call(canonicalAliases, cleanTarget)) {
+        addError(
+          'InternalLinking',
+          `Link in "${rel}" points to non-canonical redirect alias "${cleanTarget}" instead of "${canonicalAliases[cleanTarget]}".`
+        );
+        continue;
+      }
+
+      // Check explicit /en prefix or trailing slash on non-root paths
+      if (cleanTarget === '/en' || cleanTarget.startsWith('/en/')) {
+        addError(
+          'InternalLinking',
+          `Link in "${rel}" contains explicit default locale prefix "${cleanTarget}".`
+        );
+        continue;
+      }
+      if (cleanTarget.length > 1 && cleanTarget.endsWith('/')) {
+        addError(
+          'InternalLinking',
+          `Link in "${rel}" contains non-canonical trailing slash "${cleanTarget}".`
+        );
+        continue;
+      }
+
+      if (!isValidStaticOrEntityRoute(cleanTarget)) {
+        addError(
+          'InternalLinking',
+          `Broken or unregistered internal link "${cleanTarget}" in "${rel}".`
+        );
+        continue;
+      }
+
+      recordInboundLink(cleanTarget, rel);
+    }
+  }
+
+  // Validate guide slugs referenced inside TOOL_CONTEXT_CLUSTERS or getGuideDocument(...)
+  const guideSlugRegex = /\bslug\s*:\s*['"]([a-z0-9-]+)['"]/g;
+  let guideMatch;
+  while ((guideMatch = guideSlugRegex.exec(content)) !== null) {
+    const slugVal = guideMatch[1];
+    if (guidesModule.getAllGuideSlugs().includes(slugVal)) {
+      recordInboundLink(`/${slugVal}`, rel);
+    }
+  }
+
+  // Validate Breadcrumb parent href literals
+  const breadcrumbMatch = content.match(/<Breadcrumbs\b[\s\S]*?\/>/g);
+  if (breadcrumbMatch) {
+    for (const block of breadcrumbMatch) {
+      const bcHrefRegex = /\bhref\s*:\s*['"]([^'"]+)['"]/g;
+      let bcMatch;
+      while ((bcMatch = bcHrefRegex.exec(block)) !== null) {
+        const bcTarget = bcMatch[1];
+        if (Object.prototype.hasOwnProperty.call(canonicalAliases, bcTarget)) {
+          addError(
+            'Breadcrumbs',
+            `Breadcrumb in "${rel}" links to non-canonical alias "${bcTarget}".`
+          );
+        } else if (!isValidStaticOrEntityRoute(bcTarget)) {
+          addError(
+            'Breadcrumbs',
+            `Breadcrumb in "${rel}" links to invalid destination "${bcTarget}".`
+          );
+        }
+      }
+    }
+  }
+}
+
+// Validate guide CTA links across all 10 languages (no broken, duplicate, or self-links)
+for (const lang of SUPPORTED_LANGS) {
+  const docs = guidesModule.getAllGuideDocs(lang);
+  for (const doc of docs) {
+    const seenCtaHrefs = new Set();
+    const selfPath = `/${doc.slug}`;
+
+    for (const cta of doc.ctaLinks || []) {
+      const cleanCta = cta.href.split('?')[0].split('#')[0];
+      if (cleanCta === selfPath) {
+        addError(
+          'InternalLinking',
+          `Guide "${doc.slug}" (${lang}) contains self-link in ctaLinks.`
+        );
+      }
+      if (seenCtaHrefs.has(cleanCta)) {
+        addError(
+          'InternalLinking',
+          `Guide "${doc.slug}" (${lang}) has duplicate ctaLink "${cleanCta}".`
+        );
+      }
+      seenCtaHrefs.add(cleanCta);
+
+      if (Object.prototype.hasOwnProperty.call(canonicalAliases, cleanCta)) {
+        addError(
+          'InternalLinking',
+          `Guide "${doc.slug}" (${lang}) ctaLink points to non-canonical alias "${cleanCta}".`
+        );
+      } else if (!isValidStaticOrEntityRoute(cleanCta)) {
+        addError(
+          'InternalLinking',
+          `Guide "${doc.slug}" (${lang}) ctaLink points to invalid route "${cleanCta}".`
+        );
+      }
+
+      recordInboundLink(cleanCta, `lib/guides-data:${doc.slug}`);
+    }
+  }
+}
+
+// Validate LocalizedToolView.tsx cluster links (no self-links, no duplicate targets, valid guide slugs)
+const localizedToolSrc = fs.readFileSync(
+  path.join(ROOT_DIR, 'components/LocalizedToolView.tsx'),
+  'utf8'
+);
+const toolPathMapMatch = localizedToolSrc.match(
+  /const TOOL_PATH_BY_KEY[\s\S]*?=\s*\{([\s\S]*?)\};/
+);
+const toolClustersMatch = localizedToolSrc.match(
+  /const TOOL_CONTEXT_CLUSTERS[\s\S]*?=\s*\{([\s\S]*?)\};/
+);
+if (!toolPathMapMatch || !toolClustersMatch) {
+  addError(
+    'InternalLinking',
+    'components/LocalizedToolView.tsx missing TOOL_PATH_BY_KEY or TOOL_CONTEXT_CLUSTERS.'
+  );
+} else {
+  const toolPaths = {};
+  for (const entry of toolPathMapMatch[1].matchAll(/(\w+)\s*:\s*['"]([^'"]+)['"]/g)) {
+    toolPaths[entry[1]] = entry[2];
+  }
+  const clusterBlocks = [
+    ...toolClustersMatch[1].matchAll(/(\w+)\s*:\s*\[([\s\S]*?)\]/g),
+  ];
+  for (const block of clusterBlocks) {
+    const key = block[1];
+    const selfRoute = toolPaths[key];
+    const body = block[2];
+    const targets = [];
+
+    for (const m of body.matchAll(/slug\s*:\s*['"]([^'"]+)['"]/g)) {
+      if (!guidesModule.getAllGuideSlugs().includes(m[1])) {
+        addError(
+          'InternalLinking',
+          `LocalizedToolView cluster "${key}" references unknown guide slug "${m[1]}".`
+        );
+      }
+      targets.push(`/${m[1]}`);
+    }
+    for (const m of body.matchAll(/href\s*:\s*['"]([^'"]+)['"]/g)) {
+      if (!isValidStaticOrEntityRoute(m[1])) {
+        addError(
+          'InternalLinking',
+          `LocalizedToolView cluster "${key}" references invalid route "${m[1]}".`
+        );
+      }
+      targets.push(m[1]);
+    }
+
+    const uniqueTargets = new Set();
+    for (const tPath of targets) {
+      if (tPath === selfRoute) {
+        addError(
+          'InternalLinking',
+          `LocalizedToolView cluster "${key}" contains self-link "${tPath}".`
+        );
+      }
+      if (uniqueTargets.has(tPath)) {
+        addError(
+          'InternalLinking',
+          `LocalizedToolView cluster "${key}" contains duplicate link "${tPath}".`
+        );
+      }
+      uniqueTargets.add(tPath);
+    }
+  }
+}
+
+// Validate CreatorToolsSection.tsx covers all 12 tools without duplicates
+const creatorToolsSrc = fs.readFileSync(
+  path.join(ROOT_DIR, 'components/CreatorToolsSection.tsx'),
+  'utf8'
+);
+const allToolsHrefs = [...creatorToolsSrc.matchAll(/href\s*:\s*['"](\/tiktok-[^'"]+)['"]/g)].map(
+  (m) => m[1]
+);
+const expectedToolRoutes = registryModule.SEO_PAGE_REGISTRY.filter(
+  (def) => def.pageType === 'tool_landing' || def.pageType === 'utility_tool'
+).map((def) => def.path);
+
+for (const expectedTool of expectedToolRoutes) {
+  if (!allToolsHrefs.includes(expectedTool)) {
+    addError(
+      'InternalLinking',
+      `components/CreatorToolsSection.tsx is missing tool route "${expectedTool}".`
+    );
+  }
+}
+if (new Set(allToolsHrefs).size !== allToolsHrefs.length) {
+  addError(
+    'InternalLinking',
+    'components/CreatorToolsSection.tsx contains duplicate tool routes.'
+  );
+}
+
+// Validate Navbar.tsx covers core navigation hubs + all 12 tools
+const navbarSrc = fs.readFileSync(
+  path.join(ROOT_DIR, 'components/Navbar.tsx'),
+  'utf8'
+);
+for (const navTarget of [
+  '/creators',
+  '/categories',
+  '/how-to-use-tiktok-profile-viewer',
+  '/about-us',
+  ...expectedToolRoutes,
+]) {
+  if (!navbarSrc.includes(`'${navTarget}'`) && !navbarSrc.includes(`"${navTarget}"`)) {
+    addError(
+      'InternalLinking',
+      `components/Navbar.tsx is missing navigation link to "${navTarget}".`
+    );
+  }
+}
+
+// Validate CreatorsDirectoryView.tsx breadcrumb fix and category hub links
+const creatorsViewSrc = fs.readFileSync(
+  path.join(ROOT_DIR, 'components/CreatorsDirectoryView.tsx'),
+  'utf8'
+);
+if (creatorsViewSrc.includes("label: t('page.creators.title')")) {
+  addError(
+    'Breadcrumbs',
+    "components/CreatorsDirectoryView.tsx must use t('breadcrumb.topCreators') instead of full H1 title."
+  );
+}
+for (const requiredToken of [
+  "'/categories'",
+  '/category/',
+  "'/tiktok-profile-viewer'",
+  "'/tiktok-analytics'",
+]) {
+  if (!creatorsViewSrc.includes(requiredToken)) {
+    addError(
+      'InternalLinking',
+      `components/CreatorsDirectoryView.tsx missing expected hub link "${requiredToken}".`
+    );
+  }
+}
+
+// Validate HTML Sitemap covers all tools + guides
+const htmlSitemapSrc = fs.readFileSync(
+  path.join(ROOT_DIR, 'app/sitemap/page.tsx'),
+  'utf8'
+);
+for (const expectedTool of expectedToolRoutes) {
+  if (!htmlSitemapSrc.includes(`'${expectedTool}'`)) {
+    addError(
+      'InternalLinking',
+      `app/sitemap/page.tsx is missing tool route "${expectedTool}".`
+    );
+  }
+}
+if (!htmlSitemapSrc.includes('getAllGuideDocs')) {
+  addError(
+    'InternalLinking',
+    'app/sitemap/page.tsx must include all informational guides via getAllGuideDocs.'
+  );
+}
+
+// Validate zero orphan static indexable routes across SEO_PAGE_REGISTRY
+for (const def of registryModule.SEO_PAGE_REGISTRY) {
+  if (def.isDynamicPattern || def.indexationRule !== 'always_index') continue;
+  const targetPath = def.canonicalTarget || def.path;
+  if (targetPath === '/') continue;
+
+  const totalSources = inboundLinksAll.get(targetPath);
+  if (!totalSources || totalSources.size === 0) {
+    addError(
+      'OrphanAudit',
+      `Indexable static route "${targetPath}" has zero inbound internal links.`
+    );
+  }
+
+  if (def.pageType !== 'legal_trust' && targetPath !== '/sitemap') {
+    const bodySources = inboundLinksBodyAndNav.get(targetPath);
+    if (!bodySources || bodySources.size === 0) {
+      addError(
+        'OrphanAudit',
+        `Important non-legal route "${targetPath}" has no inbound links outside Footer and /sitemap.`
+      );
+    }
+  }
+}
+
 console.log(
-  `SEO & pSEO Audit Summary: ${registryModule.SEO_PAGE_REGISTRY.length} registry routes, ${SUPPORTED_LANGS.length} languages, ${LEGAL_SLUGS.length} legal pages, ${creatorsModule.CATEGORIES.length} categories, ${creatorsModule.CREATORS.length} creators, ${seenSitemapLocs.size} sitemap URLs.`
+  `SEO & pSEO Audit Summary: ${registryModule.SEO_PAGE_REGISTRY.length} registry routes, ${SUPPORTED_LANGS.length} languages, ${LEGAL_SLUGS.length} legal pages, ${creatorsModule.CATEGORIES.length} categories, ${creatorsModule.CREATORS.length} creators, ${seenSitemapLocs.size} sitemap URLs, ${inboundLinksAll.size} linked internal paths.`
 );
 
 if (warnings.length > 0) {

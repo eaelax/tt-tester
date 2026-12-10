@@ -1,4 +1,3 @@
-// File: components/Navbar.tsx
 'use client';
 
 import { useState, useRef, useEffect, useSyncExternalStore } from 'react';
@@ -10,16 +9,66 @@ import { stripLangPrefix } from '@/lib/i18n/types';
 import { MotionDropdownPanel } from './MotionPrimitives';
 
 const TOOL_ITEMS = [
-  { href: '/tiktok-video-downloader', key: 'video' },
-  { href: '/tiktok-mp3-downloader', key: 'mp3' },
-  { href: '/tiktok-profile-viewer', key: 'viewer' },
-  { href: '/tiktok-story-downloader', key: 'story' },
-  { href: '/tiktok-photo-downloader', key: 'photo' },
-  { href: '/tiktok-watermark-remover', key: 'watermark' },
-  { href: '/tiktok-analytics', key: 'analytics' },
-  { href: '/tiktok-money-calculator', key: 'money' },
-  { href: '/tiktok-engagement-calculator', key: 'engage' },
-  { href: '/tiktok-caption-generator', key: 'caption' },
+  {
+    href: '/tiktok-profile-viewer',
+    labelKey: 'nav.tool.viewer.label',
+    descKey: 'nav.tool.viewer.desc',
+  },
+  {
+    href: '/tiktok-video-viewer',
+    labelKey: 'page.videoViewer.crumb',
+    descKey: 'page.videoViewer.bandSubtitle',
+  },
+  {
+    href: '/tiktok-username-search',
+    labelKey: 'page.usernameSearch.crumb',
+    descKey: 'page.usernameSearch.bandSubtitle',
+  },
+  {
+    href: '/tiktok-video-downloader',
+    labelKey: 'nav.tool.video.label',
+    descKey: 'nav.tool.video.desc',
+  },
+  {
+    href: '/tiktok-mp3-downloader',
+    labelKey: 'nav.tool.mp3.label',
+    descKey: 'nav.tool.mp3.desc',
+  },
+  {
+    href: '/tiktok-story-downloader',
+    labelKey: 'nav.tool.story.label',
+    descKey: 'nav.tool.story.desc',
+  },
+  {
+    href: '/tiktok-photo-downloader',
+    labelKey: 'nav.tool.photo.label',
+    descKey: 'nav.tool.photo.desc',
+  },
+  {
+    href: '/tiktok-watermark-remover',
+    labelKey: 'nav.tool.watermark.label',
+    descKey: 'nav.tool.watermark.desc',
+  },
+  {
+    href: '/tiktok-analytics',
+    labelKey: 'nav.tool.analytics.label',
+    descKey: 'nav.tool.analytics.desc',
+  },
+  {
+    href: '/tiktok-money-calculator',
+    labelKey: 'nav.tool.money.label',
+    descKey: 'nav.tool.money.desc',
+  },
+  {
+    href: '/tiktok-engagement-calculator',
+    labelKey: 'nav.tool.engage.label',
+    descKey: 'nav.tool.engage.desc',
+  },
+  {
+    href: '/tiktok-caption-generator',
+    labelKey: 'nav.tool.caption.label',
+    descKey: 'nav.tool.caption.desc',
+  },
 ] as const;
 
 const SHORT_CODE_FALLBACK: Record<string, string> = {
@@ -124,15 +173,22 @@ export default function Navbar() {
   }, []);
 
   const navLinkClass = (active: boolean) =>
-    `h-9 px-3.5 rounded-xl inline-flex items-center justify-center text-[13px] font-semibold transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+    `h-9 px-2.5 xl:px-3 rounded-xl inline-flex items-center justify-center text-[13px] font-semibold whitespace-nowrap transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
       active
         ? 'bg-slate-900/[0.08] text-[var(--ink-primary)]'
         : 'text-[var(--ink-primary)]/80 hover:bg-[var(--accent-primary)]/12 hover:text-[var(--accent-primary-text)]'
     }`;
 
+  const isHomeActive = cleanPathname === '/';
+  const isCreatorsActive =
+    cleanPathname === '/creators' || cleanPathname.startsWith('/profile/');
+  const isCategoriesActive =
+    cleanPathname === '/categories' || cleanPathname.startsWith('/category/');
+  const isHowToActive = cleanPathname === '/how-to-use-tiktok-profile-viewer';
   const isAboutActive =
     cleanPathname === '/about-us' ||
     cleanPathname === '/about-tiktok-profile-viewer';
+  const isToolsActive = TOOL_ITEMS.some((tool) => cleanPathname === tool.href);
 
   const hasMobileOverlay = mobileMenuOpen || langDropdownOpen;
 
@@ -147,7 +203,7 @@ export default function Navbar() {
           : 'bg-transparent border-b border-transparent'
       }`}
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         {/* Brand Mark */}
         <Link
           href={localizeHref('/')}
@@ -176,27 +232,27 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Nav Links */}
-        <nav aria-label="Main Navigation" className="hidden lg:flex items-center gap-1.5 shrink-0">
+        <nav aria-label="Main Navigation" className="hidden lg:flex items-center gap-1 xl:gap-1.5 shrink-0">
           <Link
             href={localizeHref('/')}
             onClick={handleGoHome}
-            className={navLinkClass(cleanPathname === '/')}
+            className={navLinkClass(isHomeActive)}
           >
             {t('nav.home')}
           </Link>
 
           <Link
-            href={localizeHref('/about-us')}
-            className={navLinkClass(isAboutActive)}
+            href={localizeHref('/creators')}
+            className={navLinkClass(isCreatorsActive)}
           >
-            {t('nav.about')}
+            {t('nav.creators')}
           </Link>
 
           <Link
-            href={localizeHref('/how-to-use-tiktok-profile-viewer')}
-            className={navLinkClass(cleanPathname === '/how-to-use-tiktok-profile-viewer')}
+            href={localizeHref('/categories')}
+            className={navLinkClass(isCategoriesActive)}
           >
-            {t('nav.howToUse')}
+            {t('nav.categories')}
           </Link>
 
           {/* Tools Dropdown */}
@@ -210,9 +266,11 @@ export default function Navbar() {
                   pathname: activePathname,
                 })
               }
-              className={`h-9 px-3.5 rounded-xl inline-flex items-center justify-center gap-1.5 text-[13px] font-semibold transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+              className={`h-9 px-2.5 xl:px-3 rounded-xl inline-flex items-center justify-center gap-1 text-[13px] font-semibold whitespace-nowrap transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                 toolsDropdownOpen
                   ? 'bg-[var(--accent-primary)]/12 text-[var(--accent-primary-text)]'
+                  : isToolsActive
+                  ? 'bg-slate-900/[0.08] text-[var(--ink-primary)]'
                   : 'text-[var(--ink-primary)]/80 hover:bg-[var(--accent-primary)]/12 hover:text-[var(--accent-primary-text)]'
               }`}
             >
@@ -228,25 +286,46 @@ export default function Navbar() {
 
             <MotionDropdownPanel
               isOpen={toolsDropdownOpen}
-              className="absolute top-full end-0 mt-2 w-[34rem] max-w-[90vw] max-h-[460px] overflow-y-auto rounded-xl bg-[var(--surface-elevated)] border border-[var(--border-subtle)] shadow-[var(--shadow-workbench)] p-2.5 z-50 grid grid-cols-2 gap-1"
+              className="absolute top-full end-0 mt-2 w-[34rem] max-w-[90vw] max-h-[480px] overflow-y-auto rounded-xl bg-[var(--surface-elevated)] border border-[var(--border-subtle)] shadow-[var(--shadow-workbench)] p-2.5 z-50 grid grid-cols-2 gap-1"
             >
-              {TOOL_ITEMS.map((tool) => (
-                <Link
-                  key={tool.href}
-                  href={localizeHref(tool.href)}
-                  onClick={closeAllDrawers}
-                  className="px-3 py-2 rounded-lg hover:bg-[var(--pastel-blue)]/40 text-[var(--ink-primary)] transition-colors group focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--focus-ring)]"
-                >
-                  <div className="font-semibold text-xs group-hover:text-[var(--accent-primary-text)] transition-colors">
-                    {t(`nav.tool.${tool.key}.label`)}
-                  </div>
-                  <div className="text-[11px] text-[var(--ink-muted)] mt-0.5 line-clamp-1">
-                    {t(`nav.tool.${tool.key}.desc`)}
-                  </div>
-                </Link>
-              ))}
+              {TOOL_ITEMS.map((tool) => {
+                const isToolActive = cleanPathname === tool.href;
+                return (
+                  <Link
+                    key={tool.href}
+                    href={localizeHref(tool.href)}
+                    onClick={closeAllDrawers}
+                    className={`px-3 py-2 rounded-lg transition-colors group focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--focus-ring)] ${
+                      isToolActive
+                        ? 'bg-[var(--pastel-blue)] text-[var(--accent-cyan-text)]'
+                        : 'hover:bg-[var(--pastel-blue)]/40 text-[var(--ink-primary)]'
+                    }`}
+                  >
+                    <div className="font-semibold text-xs group-hover:text-[var(--accent-primary-text)] transition-colors">
+                      {t(tool.labelKey)}
+                    </div>
+                    <div className="text-[11px] text-[var(--ink-muted)] mt-0.5 line-clamp-1">
+                      {t(tool.descKey)}
+                    </div>
+                  </Link>
+                );
+              })}
             </MotionDropdownPanel>
           </div>
+
+          <Link
+            href={localizeHref('/how-to-use-tiktok-profile-viewer')}
+            className={navLinkClass(isHowToActive)}
+          >
+            {t('nav.howToUse')}
+          </Link>
+
+          <Link
+            href={localizeHref('/about-us')}
+            className={navLinkClass(isAboutActive)}
+          >
+            {t('nav.about')}
+          </Link>
 
           <div className="w-px h-5 bg-[var(--border-strong)]/40 mx-1" aria-hidden="true" />
 
@@ -262,7 +341,7 @@ export default function Navbar() {
                   pathname: activePathname,
                 })
               }
-              className={`h-9 px-3.5 rounded-xl text-[13px] font-semibold border transition-colors duration-150 cursor-pointer inline-flex items-center justify-center gap-1.5 shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+              className={`h-9 px-3 rounded-xl text-[13px] font-semibold border transition-colors duration-150 cursor-pointer inline-flex items-center justify-center gap-1.5 shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
                 langDropdownOpen
                   ? 'bg-slate-50 border-[var(--border-strong)] text-[var(--ink-primary)]'
                   : 'bg-white hover:bg-slate-50 border-[var(--border-subtle)] text-[var(--ink-primary)]'
@@ -422,12 +501,48 @@ export default function Navbar() {
             href={localizeHref('/')}
             onClick={handleGoHome}
             className={`min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between transition-colors ${
-              cleanPathname === '/'
+              isHomeActive
                 ? 'bg-[var(--accent-soft)] text-[var(--accent-primary-text)]'
                 : 'text-[var(--ink-primary)] hover:bg-[var(--surface-canvas)]'
             }`}
           >
             <span>{t('nav.home')}</span>
+          </Link>
+
+          <Link
+            href={localizeHref('/creators')}
+            onClick={closeAllDrawers}
+            className={`min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between transition-colors ${
+              isCreatorsActive
+                ? 'bg-[var(--accent-soft)] text-[var(--accent-primary-text)]'
+                : 'text-[var(--ink-primary)] hover:bg-[var(--surface-canvas)]'
+            }`}
+          >
+            <span>{t('nav.creators')}</span>
+          </Link>
+
+          <Link
+            href={localizeHref('/categories')}
+            onClick={closeAllDrawers}
+            className={`min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between transition-colors ${
+              isCategoriesActive
+                ? 'bg-[var(--accent-soft)] text-[var(--accent-primary-text)]'
+                : 'text-[var(--ink-primary)] hover:bg-[var(--surface-canvas)]'
+            }`}
+          >
+            <span>{t('nav.categories')}</span>
+          </Link>
+
+          <Link
+            href={localizeHref('/how-to-use-tiktok-profile-viewer')}
+            onClick={closeAllDrawers}
+            className={`min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between transition-colors ${
+              isHowToActive
+                ? 'bg-[var(--accent-soft)] text-[var(--accent-primary-text)]'
+                : 'text-[var(--ink-primary)] hover:bg-[var(--surface-canvas)]'
+            }`}
+          >
+            <span>{t('nav.howToUse')}</span>
           </Link>
 
           <Link
@@ -440,18 +555,6 @@ export default function Navbar() {
             }`}
           >
             <span>{t('nav.about')}</span>
-          </Link>
-
-          <Link
-            href={localizeHref('/how-to-use-tiktok-profile-viewer')}
-            onClick={closeAllDrawers}
-            className={`min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between transition-colors ${
-              cleanPathname === '/how-to-use-tiktok-profile-viewer'
-                ? 'bg-[var(--accent-soft)] text-[var(--accent-primary-text)]'
-                : 'text-[var(--ink-primary)] hover:bg-[var(--surface-canvas)]'
-            }`}
-          >
-            <span>{t('nav.howToUse')}</span>
           </Link>
 
           <div className="pt-2.5 mt-1.5 border-t border-[var(--border-subtle)]">
@@ -473,10 +576,10 @@ export default function Navbar() {
                     }`}
                   >
                     <span className="text-[13px] font-semibold leading-snug">
-                      {t(`nav.tool.${tool.key}.label`)}
+                      {t(tool.labelKey)}
                     </span>
                     <span className="text-[11px] font-normal text-[var(--ink-muted)] leading-snug">
-                      {t(`nav.tool.${tool.key}.desc`)}
+                      {t(tool.descKey)}
                     </span>
                   </Link>
                 );

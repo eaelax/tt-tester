@@ -1,4 +1,3 @@
-// File: components/EngagementCalculatorView.tsx
 'use client';
 
 import { useState } from 'react';
@@ -13,6 +12,7 @@ import {
 } from 'lucide-react';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import AdSlot from '@/components/AdSlot';
+import CreatorToolsSection from '@/components/CreatorToolsSection';
 import { useI18n } from '@/lib/i18n/context';
 
 export default function EngagementCalculatorView() {
@@ -300,6 +300,32 @@ export default function EngagementCalculatorView() {
             </p>
           </div>
         </section>
+
+        {/* Contextual Related Creator Tools & Directory Links */}
+        <CreatorToolsSection
+          variant="compact"
+          currentPath="/tiktok-engagement-calculator"
+          heading={t('tools.title')}
+          subtitle={t('tools.subtitle')}
+          filterPaths={[
+            '/tiktok-analytics',
+            '/tiktok-money-calculator',
+            '/tiktok-caption-generator',
+            '/tiktok-profile-viewer',
+          ]}
+          extraLinks={[
+            {
+              href: '/creators',
+              label: t('nav.creators'),
+              description: t('home.trendingSubtitle'),
+            },
+            {
+              href: '/categories',
+              label: t('nav.categories'),
+              description: t('page.categories.subtitle'),
+            },
+          ]}
+        />
 
         <AdSlot placement="footer" />
       </div>

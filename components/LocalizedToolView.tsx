@@ -1,4 +1,3 @@
-// File: components/LocalizedToolView.tsx
 import Link from 'next/link';
 import {
   Film,
@@ -22,6 +21,8 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 import TikTokProfileViewer from '@/components/TikTokProfileViewer';
 import CreatorToolsSection from '@/components/CreatorToolsSection';
 import AdSlot from '@/components/AdSlot';
+import { getGuideDocument } from '@/lib/guides-data-b';
+import type { GuideSlug } from '@/lib/guides-data-a';
 import { getLocaleDictionaries } from '@/lib/i18n/server';
 import {
   interpolateTemplate,
@@ -99,6 +100,88 @@ interface ToolGeoStrings {
     watermark?: string;
   }[];
 }
+
+const TOOL_PATH_BY_KEY: Record<ToolKey, string> = {
+  videoDl: '/tiktok-video-downloader',
+  mp3Dl: '/tiktok-mp3-downloader',
+  viewer: '/tiktok-profile-viewer',
+  storyDl: '/tiktok-story-downloader',
+  photoDl: '/tiktok-photo-downloader',
+  watermark: '/tiktok-watermark-remover',
+  videoViewer: '/tiktok-video-viewer',
+  usernameSearch: '/tiktok-username-search',
+};
+
+type ClusterTarget =
+  | { type: 'guide'; slug: GuideSlug }
+  | { type: 'route'; href: string; labelKey: string };
+
+const TOOL_CONTEXT_CLUSTERS: Record<ToolKey, readonly ClusterTarget[]> = {
+  viewer: [
+    { type: 'guide', slug: 'view-tiktok-without-account-guide' },
+    { type: 'guide', slug: 'can-someone-see-tiktok-profile-views' },
+    { type: 'guide', slug: 'public-vs-private-tiktok-accounts' },
+    { type: 'guide', slug: 'tiktok-viewer-vs-tiktok-app' },
+    { type: 'route', href: '/creators', labelKey: 'nav.creators' },
+    { type: 'route', href: '/categories', labelKey: 'nav.categories' },
+  ],
+  videoViewer: [
+    { type: 'guide', slug: 'view-tiktok-without-account-guide' },
+    { type: 'guide', slug: 'tiktok-profile-not-loading-troubleshooting' },
+    { type: 'guide', slug: 'tiktok-viewer-vs-tiktok-app' },
+    { type: 'guide', slug: 'can-someone-see-tiktok-profile-views' },
+    { type: 'route', href: '/how-to-use-tiktok-profile-viewer', labelKey: 'nav.howToUse' },
+    { type: 'route', href: '/creators', labelKey: 'nav.creators' },
+  ],
+  usernameSearch: [
+    { type: 'guide', slug: 'public-vs-private-tiktok-accounts' },
+    { type: 'guide', slug: 'can-someone-see-tiktok-profile-views' },
+    { type: 'guide', slug: 'tiktok-profile-not-loading-troubleshooting' },
+    { type: 'guide', slug: 'view-tiktok-without-account-guide' },
+    { type: 'route', href: '/creators', labelKey: 'nav.creators' },
+    { type: 'route', href: '/categories', labelKey: 'nav.categories' },
+  ],
+  videoDl: [
+    { type: 'route', href: '/how-to-use-tiktok-profile-viewer', labelKey: 'nav.howToUse' },
+    { type: 'guide', slug: 'view-tiktok-without-account-guide' },
+    { type: 'guide', slug: 'tiktok-profile-not-loading-troubleshooting' },
+    { type: 'guide', slug: 'tiktok-viewer-vs-tiktok-app' },
+    { type: 'route', href: '/creators', labelKey: 'nav.creators' },
+    { type: 'route', href: '/categories', labelKey: 'nav.categories' },
+  ],
+  mp3Dl: [
+    { type: 'route', href: '/how-to-use-tiktok-profile-viewer', labelKey: 'nav.howToUse' },
+    { type: 'guide', slug: 'view-tiktok-without-account-guide' },
+    { type: 'guide', slug: 'tiktok-profile-not-loading-troubleshooting' },
+    { type: 'guide', slug: 'public-vs-private-tiktok-accounts' },
+    { type: 'route', href: '/creators', labelKey: 'nav.creators' },
+    { type: 'route', href: '/categories', labelKey: 'nav.categories' },
+  ],
+  storyDl: [
+    { type: 'guide', slug: 'can-someone-see-tiktok-profile-views' },
+    { type: 'guide', slug: 'public-vs-private-tiktok-accounts' },
+    { type: 'guide', slug: 'view-tiktok-without-account-guide' },
+    { type: 'guide', slug: 'tiktok-profile-not-loading-troubleshooting' },
+    { type: 'route', href: '/creators', labelKey: 'nav.creators' },
+    { type: 'route', href: '/categories', labelKey: 'nav.categories' },
+  ],
+  photoDl: [
+    { type: 'route', href: '/how-to-use-tiktok-profile-viewer', labelKey: 'nav.howToUse' },
+    { type: 'guide', slug: 'public-vs-private-tiktok-accounts' },
+    { type: 'guide', slug: 'tiktok-profile-not-loading-troubleshooting' },
+    { type: 'guide', slug: 'view-tiktok-without-account-guide' },
+    { type: 'route', href: '/creators', labelKey: 'nav.creators' },
+    { type: 'route', href: '/categories', labelKey: 'nav.categories' },
+  ],
+  watermark: [
+    { type: 'route', href: '/how-to-use-tiktok-profile-viewer', labelKey: 'nav.howToUse' },
+    { type: 'guide', slug: 'tiktok-viewer-vs-tiktok-app' },
+    { type: 'guide', slug: 'tiktok-profile-not-loading-troubleshooting' },
+    { type: 'guide', slug: 'view-tiktok-without-account-guide' },
+    { type: 'route', href: '/creators', labelKey: 'nav.creators' },
+    { type: 'route', href: '/categories', labelKey: 'nav.categories' },
+  ],
+};
 
 const TOOL_GEO_COPY: Record<LanguageCode, ToolGeoStrings> = {
   en: {
@@ -1019,6 +1102,7 @@ export default async function LocalizedToolView({
   const t = (key: string, vars?: Record<string, string | number>) =>
     interpolateTemplate(uiDict[key] ?? pageDict[key] ?? key, vars);
 
+  const currentPath = TOOL_PATH_BY_KEY[toolKey];
   const geoCopy = TOOL_GEO_COPY[lang] || TOOL_GEO_COPY.en;
   const activeSteps = geoCopy.stepsByTool[toolKey] || geoCopy.stepsByTool.videoDl;
 
@@ -1043,14 +1127,30 @@ export default async function LocalizedToolView({
     })),
   };
 
-  const relatedLinks = [
-    { href: '/tiktok-video-viewer', labelKey: 'page.videoViewer.crumb' },
-    { href: '/tiktok-username-search', labelKey: 'page.usernameSearch.crumb' },
-    { href: '/tiktok-profile-viewer', labelKey: 'nav.tool.viewer.label' },
-    { href: '/view-tiktok-without-account-guide', labelKey: 'page.noAccountGuide.crumb' },
-    { href: '/creators', labelKey: 'nav.creators' },
-    { href: '/categories', labelKey: 'nav.categories' },
-  ];
+  const clusterTargets = TOOL_CONTEXT_CLUSTERS[toolKey] || [];
+  const relatedLinks: { href: string; label: string; description?: string }[] = [];
+  const seenRelated = new Set<string>([currentPath]);
+
+  for (const target of clusterTargets) {
+    if (target.type === 'guide') {
+      const guide = getGuideDocument(target.slug, lang);
+      const href = `/${guide.slug}`;
+      if (seenRelated.has(href)) continue;
+      seenRelated.add(href);
+      relatedLinks.push({
+        href,
+        label: guide.navLabel,
+        description: guide.subtitle,
+      });
+    } else {
+      if (seenRelated.has(target.href)) continue;
+      seenRelated.add(target.href);
+      relatedLinks.push({
+        href: target.href,
+        label: t(target.labelKey),
+      });
+    }
+  }
 
   return (
     <main id="main-content" className="flex-1 w-full flex flex-col">
@@ -1218,7 +1318,7 @@ export default async function LocalizedToolView({
             </section>
           )}
 
-          {/* Band 3: Internal Linking to Tools, Guides, Directory & Footer Ad Slot */}
+          {/* Band 3: Intent-Matched Guides & Discovery Hubs + Sibling Tools + Footer Ad Slot */}
           <section className="w-full bg-[var(--surface-canvas)] py-10 sm:py-12">
             <div className="max-w-[1120px] mx-auto px-4 sm:px-6 space-y-8">
               <div className="p-5 rounded-2xl bg-[var(--surface-elevated)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)]">
@@ -1230,16 +1330,23 @@ export default async function LocalizedToolView({
                     <Link
                       key={item.href}
                       href={localizeHref(item.href, lang)}
-                      className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[var(--surface-canvas)] hover:bg-[var(--pastel-blue)] border border-[var(--border-subtle)] hover:border-[var(--accent-cyan)] text-xs font-semibold text-[var(--ink-primary)] hover:text-[var(--accent-cyan-text)] flex items-center justify-between gap-2 transition-colors"
+                      className="min-h-[54px] px-3.5 py-2.5 rounded-xl bg-[var(--surface-canvas)] hover:bg-[var(--pastel-blue)] border border-[var(--border-subtle)] hover:border-[var(--accent-cyan)] text-xs font-semibold text-[var(--ink-primary)] hover:text-[var(--accent-cyan-text)] flex items-center justify-between gap-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                     >
-                      <span className="truncate">{t(item.labelKey)}</span>
+                      <div className="min-w-0">
+                        <span className="block truncate font-bold">{item.label}</span>
+                        {item.description ? (
+                          <span className="block truncate text-[11px] font-normal text-[var(--ink-muted)] mt-0.5">
+                            {item.description}
+                          </span>
+                        ) : null}
+                      </div>
                       <ChevronRight className="w-3.5 h-3.5 shrink-0 text-[var(--ink-muted)] rtl:rotate-180" />
                     </Link>
                   ))}
                 </div>
               </div>
 
-              <CreatorToolsSection />
+              <CreatorToolsSection currentPath={currentPath} />
               <AdSlot placement="footer" className="mt-8 mb-0" />
             </div>
           </section>
