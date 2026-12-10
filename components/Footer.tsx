@@ -21,10 +21,92 @@ const SITEMAP_LABELS: Record<LanguageCode, string> = {
   hi: 'साइटमैप',
 };
 
+interface GuideLinkLabels {
+  noAccount: string;
+  profileViews: string;
+  publicPrivate: string;
+  troubleshooting: string;
+  viewerVsApp: string;
+}
+
+const GUIDE_FOOTER_LABELS: Record<LanguageCode, GuideLinkLabels> = {
+  en: {
+    noAccount: 'View TikTok Without Account',
+    profileViews: 'Can Someone See Profile Views?',
+    publicPrivate: 'Public vs Private Accounts',
+    troubleshooting: 'Profile Not Loading Fixes',
+    viewerVsApp: 'Profile Viewer vs TikTok App',
+  },
+  ar: {
+    noAccount: 'تصفح تيك توك بدون حساب',
+    profileViews: 'هل تظهر مشاهدة الحساب؟',
+    publicPrivate: 'الحسابات العامة والخاصة',
+    troubleshooting: 'حل مشاكل تحميل الحساب',
+    viewerVsApp: 'عارض الويب مقابل التطبيق',
+  },
+  fr: {
+    noAccount: 'Voir TikTok Sans Compte',
+    profileViews: 'Vues de Profil Visibles ?',
+    publicPrivate: 'Public vs Privé TikTok',
+    troubleshooting: 'Dépannage Profil Bloqué',
+    viewerVsApp: 'Visionneuse vs App TikTok',
+  },
+  es: {
+    noAccount: 'Ver TikTok Sin Cuenta',
+    profileViews: '¿Ven Quien Mira el Perfil?',
+    publicPrivate: 'Cuentas Públicas vs Privadas',
+    troubleshooting: 'Soluciones de Carga TikTok',
+    viewerVsApp: 'Visor Web vs App TikTok',
+  },
+  de: {
+    noAccount: 'TikTok ohne Konto ansehen',
+    profileViews: 'Sieht man Profilaufrufe?',
+    publicPrivate: 'Öffentlich vs. Privat',
+    troubleshooting: 'Fehlerbehebung beim Laden',
+    viewerVsApp: 'Viewer vs. TikTok App',
+  },
+  ru: {
+    noAccount: 'TikTok без аккаунта',
+    profileViews: 'Видны ли просмотры профиля?',
+    publicPrivate: 'Открытый vs приватный',
+    troubleshooting: 'Не грузится профиль: решение',
+    viewerVsApp: 'Просмотрщик vs Приложение',
+  },
+  zh: {
+    noAccount: '免账号看 TikTok 指南',
+    profileViews: '对方能看到主页访问吗？',
+    publicPrivate: '公开与私密账号对比',
+    troubleshooting: '主页无法加载排查',
+    viewerVsApp: '网页查看器 vs 客户端',
+  },
+  pt: {
+    noAccount: 'Ver TikTok Sem Conta',
+    profileViews: 'Veem Visitas ao Perfil?',
+    publicPrivate: 'Público vs Privado',
+    troubleshooting: 'Perfil Não Carrega: Soluções',
+    viewerVsApp: 'Leitor Web vs App TikTok',
+  },
+  he: {
+    noAccount: 'צפייה בטיקטוק ללא חשבון',
+    profileViews: 'האם רואים צפיות בפרופיל?',
+    publicPrivate: 'ציבורי מול פרטי',
+    troubleshooting: 'פתרון תקלות טעינה',
+    viewerVsApp: 'מציג הווב מול האפליקציה',
+  },
+  hi: {
+    noAccount: 'बिना अकाउंट TikTok देखें',
+    profileViews: 'क्या प्रोफाइल देखना दिखता है?',
+    publicPrivate: 'पब्लिक बनाम प्राइवेट',
+    troubleshooting: 'प्रोफाइल लोड न होने पर मदद',
+    viewerVsApp: 'वेब व्यूअर बनाम TikTok ऐप',
+  },
+};
+
 export default function Footer() {
   const { lang, t, localizeHref } = useI18n();
   const [settings] = useSiteSettings();
   const sitemapLabel = SITEMAP_LABELS[lang] || SITEMAP_LABELS.en;
+  const guideLabels = GUIDE_FOOTER_LABELS[lang] || GUIDE_FOOTER_LABELS.en;
   const showPrivacyPreferences =
     Boolean(settings.consentModeEnabled) && hasActiveAdSlots(settings);
 
@@ -88,6 +170,12 @@ export default function Footer() {
               {t('footer.topCreators')}
             </Link>
             <Link
+              href={localizeHref('/categories')}
+              className="min-h-[38px] inline-flex items-center px-3 py-1.5 rounded-lg bg-[var(--surface-canvas)] hover:bg-[var(--pastel-blue)] border border-[var(--border-subtle)] hover:border-[var(--accent-cyan)] hover:text-[var(--accent-cyan-text)] font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+            >
+              {t('nav.categories')}
+            </Link>
+            <Link
               href={localizeHref('/sitemap')}
               className="min-h-[38px] inline-flex items-center px-3 py-1.5 rounded-lg bg-[var(--surface-canvas)] hover:bg-[var(--pastel-blue)] border border-[var(--border-subtle)] hover:border-[var(--accent-cyan)] hover:text-[var(--accent-cyan-text)] font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
             >
@@ -145,7 +233,7 @@ export default function Footer() {
           </ul>
         </div>
 
-        {/* Col 3: Creator Analytics, Guides & Explore */}
+        {/* Col 3: Creator Analytics & Informational Guides */}
         <div className="lg:col-span-3 flex flex-col gap-3">
           <h2 className="text-[11px] font-bold uppercase tracking-wider text-[var(--ink-primary)]">
             {t('footer.creatorTools')}
@@ -171,24 +259,35 @@ export default function Footer() {
                 {t('nav.tool.caption.label')}
               </Link>
             </li>
+          </ul>
+
+          <h2 className="text-[11px] font-bold uppercase tracking-wider text-[var(--ink-primary)] pt-2">
+            {t('footer.exploreHeading')}
+          </h2>
+          <ul className="flex flex-col gap-1 text-xs text-[var(--ink-secondary)]">
             <li>
               <Link href={localizeHref('/view-tiktok-without-account-guide')} className={listLinkClass}>
-                {t('page.noAccountGuide.crumb')}
+                {guideLabels.noAccount}
               </Link>
             </li>
             <li>
-              <Link href={localizeHref('/creators')} className={listLinkClass}>
-                {t('nav.creators')}
+              <Link href={localizeHref('/can-someone-see-tiktok-profile-views')} className={listLinkClass}>
+                {guideLabels.profileViews}
               </Link>
             </li>
             <li>
-              <Link href={localizeHref('/categories')} className={listLinkClass}>
-                {t('nav.categories')}
+              <Link href={localizeHref('/public-vs-private-tiktok-accounts')} className={listLinkClass}>
+                {guideLabels.publicPrivate}
               </Link>
             </li>
             <li>
-              <Link href={localizeHref('/sitemap')} className={listLinkClass}>
-                {sitemapLabel}
+              <Link href={localizeHref('/tiktok-profile-not-loading-troubleshooting')} className={listLinkClass}>
+                {guideLabels.troubleshooting}
+              </Link>
+            </li>
+            <li>
+              <Link href={localizeHref('/tiktok-viewer-vs-tiktok-app')} className={listLinkClass}>
+                {guideLabels.viewerVsApp}
               </Link>
             </li>
           </ul>
