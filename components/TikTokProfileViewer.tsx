@@ -86,7 +86,12 @@ export interface ProfileStats {
   videoCount: number | null;
 }
 
-const FEATURED_SUGGESTIONS = [
+export interface SuggestedHandleItem {
+  username: string;
+  name: string;
+}
+
+const FEATURED_SUGGESTIONS: SuggestedHandleItem[] = [
   { username: 'khaby.lame', name: 'Khaby Lame' },
   { username: 'charlidamelio', name: "Charli D'Amelio" },
   { username: 'mrbeast', name: 'MrBeast' },
@@ -173,6 +178,8 @@ interface TikTokProfileViewerProps {
   titleVars?: Record<string, string | number>;
   subtitleVars?: Record<string, string | number>;
   heroVariant?: 'default' | 'workbench';
+  suggestedHandles?: SuggestedHandleItem[];
+  alwaysShowChildren?: boolean;
   breadcrumbs?: React.ReactNode;
   children?: React.ReactNode;
 }
@@ -187,6 +194,8 @@ export default function TikTokProfileViewer({
   titleVars,
   subtitleVars,
   heroVariant = 'default',
+  suggestedHandles,
+  alwaysShowChildren = false,
   breadcrumbs,
   children,
 }: TikTokProfileViewerProps) {
@@ -244,6 +253,9 @@ export default function TikTokProfileViewer({
   const lastDownloadedKeyRef = useRef<string>('');
   const videoCardRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const hasActiveResult = Boolean(authorProfile || videos.length > 0 || loading);
+
+  const activeSuggestions =
+    suggestedHandles !== undefined ? suggestedHandles : FEATURED_SUGGESTIONS;
 
   const hasActiveInGridAd = Boolean(
     settings.ads?.some(
@@ -1086,28 +1098,29 @@ export default function TikTokProfileViewer({
     </form>
   );
 
-  const renderPopularRow = () => (
-    <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-      <span className="text-xs font-semibold text-[var(--ink-secondary)] whitespace-nowrap">
-        {t('search.popular')}
-      </span>
-      {FEATURED_SUGGESTIONS.map((item) => (
-        <button
-          key={item.username}
-          type="button"
-          dir="ltr"
-          data-no-translate="true"
-          onClick={() => {
-            setUsernameInput(item.username);
-            void handleSearch(item.username, true);
-          }}
-          className="h-7 text-xs font-semibold px-2.5 rounded-lg bg-slate-900/[0.06] hover:bg-[var(--accent-primary)] text-[var(--ink-primary)] hover:text-white border border-slate-900/[0.08] hover:border-[var(--accent-primary)] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
-        >
-          @{item.username}
-        </button>
-      ))}
-    </div>
-  );
+  const renderPopularRow = () =>
+    activeSuggestions.length > 0 ? (
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+        <span className="text-xs font-semibold text-[var(--ink-secondary)] whitespace-nowrap">
+          {t('search.popular')}
+        </span>
+        {activeSuggestions.map((item) => (
+          <button
+            key={item.username}
+            type="button"
+            dir="ltr"
+            data-no-translate="true"
+            onClick={() => {
+              setUsernameInput(item.username);
+              void handleSearch(item.username, true);
+            }}
+            className="h-8 text-xs font-semibold px-3 rounded-lg bg-slate-900/[0.06] hover:bg-[var(--accent-primary)] text-[var(--ink-primary)] hover:text-white border border-slate-900/[0.08] hover:border-[var(--accent-primary)] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            @{item.username}
+          </button>
+        ))}
+      </div>
+    ) : null;
 
   const renderErrorNotice = () =>
     errorMsg ? (
@@ -1918,7 +1931,7 @@ export default function TikTokProfileViewer({
         )}
       </AnimatePresence>
 
-      {!hasActiveResult && children}
+      {(!hasActiveResult || alwaysShowChildren) && children}
 
       <DownloadCounterModal
         isOpen={counterModalOpen}

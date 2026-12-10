@@ -4,14 +4,15 @@ import {
   getCategoryBySlug,
   getCreatorByUsername,
   getCreatorsByCategory,
+  getRelatedCategories,
   isValidCreatorHandleFormat,
   type CategoryData,
   type CreatorData,
 } from '@/lib/creators-data';
 import {
-  CATEGORY_NICHE_KEY_MAP,
   getLocalizedCategoryBundle,
   getLocalizedCreatorProfile,
+  hasLocalizedCategoryContent,
   hasLocalizedCreatorContent,
 } from '@/lib/i18n/category-faqs';
 import { PAGE_DICTIONARIES } from '@/lib/i18n/dictionaries-pages';
@@ -383,7 +384,9 @@ export function buildCreatorSeoMeta(
 
 export function buildCategorySeoMeta(
   category: CategoryData,
-  lang: LanguageCode
+  lang: LanguageCode,
+  maxTitleLength = 68,
+  maxDescLength = 160
 ): {
   name: string;
   description: string;
@@ -391,11 +394,24 @@ export function buildCategorySeoMeta(
   metaDesc: string;
 } {
   const bundle = getLocalizedCategoryBundle(category, lang);
+  const cleanTitle = bundle.metaTitle.replace(/\s+/g, ' ').trim();
+  const cleanDesc = bundle.metaDesc.replace(/\s+/g, ' ').trim();
+
+  const metaTitle =
+    cleanTitle.length <= maxTitleLength
+      ? cleanTitle
+      : trimAtWordBoundary(cleanTitle, maxTitleLength);
+
+  const metaDesc =
+    cleanDesc.length <= maxDescLength
+      ? cleanDesc
+      : `${trimAtWordBoundary(cleanDesc, maxDescLength - 3)}...`;
+
   return {
     name: bundle.name,
     description: bundle.description,
-    metaTitle: bundle.metaTitle,
-    metaDesc: bundle.metaDesc,
+    metaTitle,
+    metaDesc,
   };
 }
 
@@ -523,12 +539,12 @@ export function assessCreatorProfileQuality(
   };
 }
 
-export function assessCategoryPageQuality(
-  slug: string,
+export function assessCategoryRecordQuality(
+  category: CategoryData | undefined,
+  creatorsInNiche: CreatorData[],
   lang: LanguageCode
 ): SeoQualityAssessment {
-  const category = getCategoryBySlug(slug);
-  if (!category) {
+  if (!category || !category.slug.trim()) {
     return {
       eligible: false,
       indexable: false,
@@ -549,35 +565,72 @@ export function assessCategoryPageQuality(
 
   const def = getSeoPageDefinitionById('category-detail');
   const langSupported = def ? isLanguageSupportedForPage(def, lang) : true;
+  const maxTitleLen = def?.metadataRequirements.maxTitleLength ?? 68;
+  const maxDescLen = def?.metadataRequirements.maxDescriptionLength ?? 160;
   const bundle = getLocalizedCategoryBundle(category, lang);
-  const creatorsInNiche = getCreatorsByCategory(category.slug);
+  const meta = buildCategorySeoMeta(category, lang, maxTitleLen, maxDescLen);
+
+  const validCreators = creatorsInNiche.filter(
+    (c) =>
+      c.categorySlug === category.slug &&
+      Boolean(c.displayName.trim()) &&
+      Boolean(c.username.trim()) &&
+      Boolean(c.bio.trim()) &&
+      Boolean(c.knownFor.trim()) &&
+      c.followerCount > 0 &&
+      c.heartCount > 0
+  );
 
   const hasDistinctMetadata = Boolean(
-    bundle.metaTitle.trim().length >= 12 && bundle.metaDesc.trim().length >= 40
+    meta.metaTitle.trim().length >= 15 &&
+      meta.metaDesc.trim().length >= 60 &&
+      meta.metaTitle.trim() !== bundle.name.trim()
   );
+
   const hasStructuredFacts = Boolean(
     bundle.name.trim() &&
-      bundle.description.trim() &&
+      bundle.description.trim().length >= 20 &&
+      bundle.introduction.trim().length >= 60 &&
+      bundle.contentFormats.length >= 3 &&
+      bundle.discoveryTips.length >= 2 &&
       bundle.faqs.length >= 2 &&
-      category.trendingTags.length >= 2
+      category.trendingTags.length >= 2 &&
+      /^\d{4}-\d{2}-\d{2}$/.test(category.snapshotDate)
   );
-  const hasTopicRelationships = creatorsInNiche.length >= 1;
+
+  const relatedCategories = getRelatedCategories(category.slug, 2);
+  const hasTopicRelationships = Boolean(
+    validCreators.length >= 2 && relatedCategories.length >= 2
+  );
+
   const hasLocaleContentParity = Boolean(
-    bundle.name.trim() && bundle.faqs.length >= 2
+    bundle.isLocalized &&
+      (lang === DEFAULT_LANGUAGE ||
+        (hasLocalizedCategoryContent(category.slug, lang) &&
+          bundle.metaTitle !== category.title &&
+          bundle.metaDesc !== category.seoDescription))
   );
 
   const reasons: string[] = [];
   if (!langSupported) reasons.push('unsupported_language');
   if (!hasDistinctMetadata) reasons.push('insufficient_metadata');
   if (!hasStructuredFacts) reasons.push('insufficient_category_facts');
-  if (!hasTopicRelationships) reasons.push('empty_category');
+  if (validCreators.length === 0) {
+    reasons.push('empty_category');
+  } else if (validCreators.length < 2) {
+    reasons.push('insufficient_creator_listings');
+  }
+  if (relatedCategories.length < 2) reasons.push('missing_related_categories');
+  if (!hasLocaleContentParity) reasons.push('missing_locale_content_parity');
 
   const eligible =
     def?.indexationRule !== 'never_index' &&
     langSupported &&
     hasDistinctMetadata &&
     hasStructuredFacts &&
-    hasTopicRelationships;
+    validCreators.length >= 2 &&
+    hasTopicRelationships &&
+    hasLocaleContentParity;
 
   return {
     eligible,
@@ -595,6 +648,15 @@ export function assessCategoryPageQuality(
       hasLocaleContentParity,
     },
   };
+}
+
+export function assessCategoryPageQuality(
+  slug: string,
+  lang: LanguageCode
+): SeoQualityAssessment {
+  const category = getCategoryBySlug(slug);
+  const creatorsInNiche = category ? getCreatorsByCategory(category.slug) : [];
+  return assessCategoryRecordQuality(category, creatorsInNiche, lang);
 }
 
 export function assessStaticPageQuality(

@@ -178,11 +178,29 @@ for (const langInfo of i18nTypes.SUPPORTED_LANGUAGES) {
   }
 }
 
-// 1b. Validate Creator Dataset Integrity (Milestone 3)
+// 1b. Validate Creator & Category Dataset Integrity (Milestones 3 & 4)
 const datasetValidation = creatorsModule.validateCreatorsDataset();
 if (!datasetValidation.valid) {
   for (const err of datasetValidation.errors) {
     addError('CreatorDataset', err);
+  }
+}
+
+for (const cat of creatorsModule.CATEGORIES) {
+  const relatedCats = creatorsModule.getRelatedCategories(cat.slug, 4);
+  if (relatedCats.length < 2) {
+    addError(
+      'InternalLinking',
+      `Category "${cat.slug}" has fewer than 2 related categories.`
+    );
+  }
+  for (const relCat of relatedCats) {
+    if (relCat.slug === cat.slug) {
+      addError(
+        'InternalLinking',
+        `getRelatedCategories returned self-link for "${cat.slug}".`
+      );
+    }
   }
 }
 
@@ -446,7 +464,23 @@ for (const lang of SUPPORTED_LANGS) {
     }
   }
 
+  // Audit CATEGORY_UI_COPY presence and hygiene
+  if (!categoryFaqModule.CATEGORY_UI_COPY[lang]) {
+    addError('InternationalSEO', `CATEGORY_UI_COPY missing locale "${lang}".`);
+  } else {
+    for (const val of collectLegalStrings(categoryFaqModule.CATEGORY_UI_COPY[lang])) {
+      checkCopyHygiene(`CATEGORY_UI_COPY.${lang}`, val);
+    }
+  }
+
   for (const cat of creatorsModule.CATEGORIES) {
+    if (!categoryFaqModule.hasLocalizedCategoryContent(cat.slug, lang)) {
+      addError(
+        'InternationalSEO',
+        `Category "${cat.slug}" (${lang}) lacks localized category bundle content.`
+      );
+    }
+
     const bundle = categoryFaqModule.getLocalizedCategoryBundle(cat, lang);
     const catQuality = qualityModule.assessCategoryPageQuality(cat.slug, lang);
     if (!catQuality.indexable) {
@@ -455,7 +489,62 @@ for (const lang of SUPPORTED_LANGS) {
         `Category "${cat.slug}" failed indexation check in "${lang}": ${catQuality.reasons.join(', ')}`
       );
     }
-    registerMeta(`category/${cat.slug}`, bundle.metaTitle, bundle.metaDesc);
+    if (
+      !catQuality.sitemapEligible ||
+      !catQuality.includeHreflang ||
+      !catQuality.includeEntitySchema
+    ) {
+      addError(
+        'QualityGate',
+        `Qualified category "${cat.slug}" (${lang}) failed sitemap/hreflang/schema checks.`
+      );
+    }
+
+    const catMeta = qualityModule.buildCategorySeoMeta(cat, lang);
+    registerMeta(`category/${cat.slug}`, catMeta.metaTitle, catMeta.metaDesc);
+
+    checkCopyHygiene(`CategoryMeta.${lang}/${cat.slug}.title`, catMeta.metaTitle);
+    checkCopyHygiene(`CategoryMeta.${lang}/${cat.slug}.desc`, catMeta.metaDesc);
+    checkCopyHygiene(`CategoryIntro.${lang}/${cat.slug}`, bundle.introduction);
+    for (const item of [...bundle.contentFormats, ...bundle.discoveryTips]) {
+      checkCopyHygiene(`CategoryFact.${lang}/${cat.slug}`, item);
+    }
+    for (const faq of bundle.faqs) {
+      checkCopyHygiene(`CategoryFAQ.${lang}/${cat.slug}.q`, faq.question);
+      checkCopyHygiene(`CategoryFAQ.${lang}/${cat.slug}.a`, faq.answer);
+    }
+
+    if (catMeta.metaTitle.length > 68) {
+      addError(
+        'SEO',
+        `Category title for "${cat.slug}" (${lang}) exceeds 68 chars (${catMeta.metaTitle.length}).`
+      );
+    }
+    if (catMeta.metaDesc.length > 160) {
+      addError(
+        'SEO',
+        `Category description for "${cat.slug}" (${lang}) exceeds 160 chars (${catMeta.metaDesc.length}).`
+      );
+    }
+    if (catMeta.metaDesc.endsWith('...')) {
+      addError(
+        'SEO',
+        `Category description for "${cat.slug}" (${lang}) was truncated mid-sentence ("...").`
+      );
+    }
+    if (lang !== 'en') {
+      if (
+        bundle.metaTitle === cat.title ||
+        bundle.metaDesc === cat.seoDescription ||
+        bundle.introduction === cat.introduction
+      ) {
+        addError(
+          'InternationalSEO',
+          `Category "${cat.slug}" (${lang}) leaked untranslated English metadata or intro.`
+        );
+      }
+    }
+
     if (!Array.isArray(bundle.faqs) || bundle.faqs.length < 2) {
       addError('SEO', `Category "${cat.slug}" has fewer than 2 FAQs for "${lang}".`);
     }
@@ -549,7 +638,7 @@ if (creatorLocaleParityGapCount > 0) {
   );
 }
 
-// 6. Verify Indexation Safeguards on Unknown, Invalid, and Qualified Handles
+// 6. Verify Indexation Safeguards on Unknown, Invalid, Empty, and Thin Entities
 const unknownAssessment = qualityModule.assessCreatorProfileQuality(
   'unknown_arbitrary_user_99999',
   'en'
@@ -589,6 +678,58 @@ for (const lang of SUPPORTED_LANGS) {
       `Qualified creator @khaby.lame (${lang}) must pass indexation, sitemap, and hreflang checks.`
     );
   }
+}
+
+// Category indexation guard checks: empty (0 creators), limited (1 creator), unknown slug
+const sampleComedyCat = creatorsModule.getCategoryBySlug('comedy');
+const sampleComedyCreators = creatorsModule.getCreatorsByCategory('comedy');
+
+const emptyCategoryAssessment = qualityModule.assessCategoryRecordQuality(
+  sampleComedyCat,
+  [],
+  'en'
+);
+if (
+  emptyCategoryAssessment.indexable ||
+  emptyCategoryAssessment.sitemapEligible ||
+  emptyCategoryAssessment.includeHreflang ||
+  emptyCategoryAssessment.includeEntitySchema ||
+  !emptyCategoryAssessment.follow ||
+  !emptyCategoryAssessment.reasons.includes('empty_category')
+) {
+  addError(
+    'IndexationGuard',
+    'Empty category (0 creators) must fail indexation with follow=true, no sitemap/hreflang/schema, and reason "empty_category".'
+  );
+}
+
+const thinCategoryAssessment = qualityModule.assessCategoryRecordQuality(
+  sampleComedyCat,
+  sampleComedyCreators.slice(0, 1),
+  'en'
+);
+if (
+  thinCategoryAssessment.indexable ||
+  thinCategoryAssessment.sitemapEligible ||
+  thinCategoryAssessment.includeHreflang ||
+  thinCategoryAssessment.includeEntitySchema ||
+  !thinCategoryAssessment.reasons.includes('insufficient_creator_listings')
+) {
+  addError(
+    'IndexationGuard',
+    'Limited-creator thin category (1 creator) must fail indexation and sitemap inclusion.'
+  );
+}
+
+const unknownCategoryAssessment = qualityModule.assessCategoryPageQuality(
+  'nonexistent-category-xyz',
+  'en'
+);
+if (unknownCategoryAssessment.indexable || unknownCategoryAssessment.follow) {
+  addError(
+    'IndexationGuard',
+    'Unknown category slug must return indexable=false and follow=false.'
+  );
 }
 
 // 7. Audit app/**/page.tsx routes for Registry Registration, Metadata, Canonicals, and <h1>
@@ -664,7 +805,7 @@ for (const pageFile of pageFiles) {
   }
 }
 
-// Verify profile and category routes enforce decoding, notFound, permanentRedirect, and entity schemas
+// Verify profile and category routes + components enforce safeguards and internal linking
 const profilePageSrc = fs.readFileSync(
   path.join(ROOT_DIR, 'app/profile/[username]/page.tsx'),
   'utf8'
@@ -705,10 +846,80 @@ for (const token of [
   'notFound()',
   'permanentRedirect(',
   'assessCategoryPageQuality',
+  'buildCategorySeoMeta',
+  'followerCount',
+  'CollectionPage',
+  'ItemList',
+  'FAQPage',
   'category.slug',
 ]) {
   if (!categoryPageSrc.includes(token)) {
     addError('DynamicRoutes', `app/category/[slug]/page.tsx missing safeguard "${token}".`);
+  }
+}
+
+const categoryDetailViewSrc = fs.readFileSync(
+  path.join(ROOT_DIR, 'components/CategoryDetailView.tsx'),
+  'utf8'
+);
+for (const token of [
+  'CategoryCreatorExplorer',
+  'getRelatedCategories',
+  'CATEGORY_UI_COPY',
+  '/categories',
+  '/tiktok-profile-viewer',
+  '/tiktok-analytics',
+  '/view-tiktok-without-account-guide',
+]) {
+  if (!categoryDetailViewSrc.includes(token)) {
+    addError(
+      'InternalLinking',
+      `components/CategoryDetailView.tsx missing expected integration "${token}".`
+    );
+  }
+}
+
+const categoryExplorerPath = path.join(
+  ROOT_DIR,
+  'components/CategoryCreatorExplorer.tsx'
+);
+if (!fs.existsSync(categoryExplorerPath)) {
+  addError('Components', 'Missing components/CategoryCreatorExplorer.tsx.');
+} else {
+  const explorerSrc = fs.readFileSync(categoryExplorerPath, 'utf8');
+  for (const token of [
+    'creators.length === 0',
+    '/profile/',
+    '/categories',
+    '/creators',
+    'emptyCategoryTitle',
+    'showMoreCreators',
+  ]) {
+    if (!explorerSrc.includes(token)) {
+      addError(
+        'Components',
+        `components/CategoryCreatorExplorer.tsx missing expected behavior "${token}".`
+      );
+    }
+  }
+}
+
+const categoriesHubSrc = fs.readFileSync(
+  path.join(ROOT_DIR, 'components/CategoriesPageView.tsx'),
+  'utf8'
+);
+for (const token of [
+  'CollectionPage',
+  'ItemList',
+  '/category/',
+  '/profile/',
+  '/creators',
+]) {
+  if (!categoriesHubSrc.includes(token)) {
+    addError(
+      'InternalLinking',
+      `components/CategoriesPageView.tsx missing expected hub link or schema "${token}".`
+    );
   }
 }
 

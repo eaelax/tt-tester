@@ -28,6 +28,11 @@ export interface CategoryData {
   iconName: string;
   shortDescription: string;
   seoDescription: string;
+  introduction: string;
+  contentFormats: string[];
+  discoveryTips: string[];
+  relatedCategorySlugs: string[];
+  snapshotDate: string;
   creatorUsernames: string[];
   trendingTags: string[];
   faqs: { question: string; answer: string }[];
@@ -47,12 +52,27 @@ export const CATEGORIES: CategoryData[] = [
   {
     slug: 'comedy',
     name: 'Comedy & Entertainment',
-    title: 'Top TikTok Comedians & Viral Sketch Creators',
+    title: 'Comedy & Entertainment TikTok Creators Directory',
     iconName: 'Laugh',
     shortDescription:
-      'Discover the funniest TikTok creators, viral parodies, and life-hack debunkers.',
+      'Discover public TikTok comedy creators, silent reaction skits, visual illusions, and vocal performers.',
     seoDescription:
-      'Explore trending TikTok comedy creators, view engagement stats, and download funny clips in HD watermark-free MP4 and MP3 audio.',
+      'Discover public comedy TikTok profiles including silent skits, visual illusions, beatboxing, and character sketches without an account.',
+    introduction:
+      'The Comedy & Entertainment directory brings together public TikTok creators specializing in silent reactions, match-cut visual illusions, multi-character dialogue skits, and vocal percussion. You can filter creators by topic or country, review reference snapshot stats, and open any profile directly in your browser with no TikTok account.',
+    contentFormats: [
+      'Wordless reaction stitches comparing complicated hacks to simple fixes',
+      'Match-cut sleight-of-hand shorts and forced-perspective visual illusions',
+      'Single-actor multi-character family and workplace dialogue skits',
+      'Studio beatboxing routines and rhythm-driven musical comedy clips',
+    ],
+    discoveryTips: [
+      'Check each creator card topic tags to separate silent visual humor from dialogue-heavy character comedy.',
+      'Open an individual profile page to inspect recent public uploads and current follower figures without logging in.',
+      'Use the in-category sort selector to order profiles by reference snapshot followers, likes, or alphabetical handle.',
+    ],
+    relatedCategorySlugs: ['dance-music', 'gaming', 'pets-animals', 'food-cooking'],
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     creatorUsernames: [
       'khaby.lame',
       'zachking',
@@ -64,31 +84,46 @@ export const CATEGORIES: CategoryData[] = [
     trendingTags: ['#funny', '#comedy', '#humor', '#meme', '#sketch', '#lol'],
     faqs: [
       {
-        question: 'Who is the most followed comedy creator on TikTok?',
+        question: 'What styles of comedy creators are included in this category?',
         answer:
-          'Khaby Lame (@khaby.lame) is the most followed comedy creator on TikTok with over 160 million followers, famous for his silent reactions to overcomplicated life hacks.',
+          'This directory covers distinct public comedy formats on TikTok, including silent reaction skits (@khaby.lame), optical illusion editing (@zachking), multi-character acting (@kallmekris), beatboxing (@spencerx), challenge stunts (@mrbeast), and musical comedy (@jasonderulo).',
       },
       {
-        question: 'Can I download TikTok comedy clips without watermarks?',
+        question: 'How are comedy creators ordered in this directory?',
         answer:
-          'Yes. Using Tik Profiles Viewer, you can download any public TikTok comedy video in original HD MP4 quality without the bouncing TikTok watermark logo.',
+          'By default, profiles are ordered descending by reference snapshot follower count as of November 28, 2026. You can switch the sort order to snapshot likes or alphabetical name using the explorer controls.',
       },
       {
-        question: 'How do TikTok comedians achieve high engagement rates?',
+        question: 'Can I view public comedy TikTok profiles without logging in?',
         answer:
-          'Comedy creators often maintain 8 to 15 percent engagement rates because funny short videos drive high rewatch counts, active comments, and shares.',
+          'Yes. Selecting any creator card opens their profile page on TikProfilesViewer.com, where live public details and recent posts load directly in your browser without a TikTok login.',
       },
     ],
   },
   {
     slug: 'food-cooking',
     name: 'Food & Cooking',
-    title: 'Best TikTok Chefs, Foodies & Recipe Creators',
+    title: 'Food & Cooking TikTok Creators: Chefs & Recipes',
     iconName: 'Utensils',
     shortDescription:
-      'Watch mouthwatering culinary creations, quick 15-minute recipes, and restaurant reviews.',
+      'Browse public culinary creators sharing ASMR cooking, quick home recipes, handmade pasta, and chef critiques.',
     seoDescription:
-      'Browse the top culinary and recipe creators on TikTok. View follower counts, stream recipes without watermarks, and save audio tracks.',
+      'Browse public food and cooking TikTok creators sharing ASMR recipes, movie dish recreations, handmade pasta, and open-fire meals.',
+    introduction:
+      'The Food & Cooking directory indexes public TikTok chefs, cookbook authors, and recipe creators spanning ASMR frying clips, regional Italian pasta, open-fire Turkish grilling, and movie dish recreations. Filter by cooking style or country to find creators whose pacing and ingredients match what you want to watch.',
+    contentFormats: [
+      'Overhead ASMR cooking sequences focused on crisp textures without spoken narration',
+      'Split-screen chef reaction duets critiquing creative home recipes and knife skills',
+      'Fast-cut recreations of famous meals from animated films and cinema',
+      'From-scratch handmade pasta, dough hydration, and fast-food upgrade tutorials',
+    ],
+    discoveryTips: [
+      'Choose creators tagged with ASMR Cooking or Fast-Cut Cooking when you prefer visual step-by-step preparation over spoken commentary.',
+      'Review the Country filter to explore regional culinary traditions from Italy, Japan, Turkey, the UK, and the United States.',
+      'Open any profile to verify current public posts and bio links directly in your browser.',
+    ],
+    relatedCategorySlugs: ['travel-adventure', 'comedy', 'fitness-sports', 'pets-animals'],
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     creatorUsernames: [
       'cznburak',
       'gordonramsayofficial',
@@ -107,26 +142,46 @@ export const CATEGORIES: CategoryData[] = [
     ],
     faqs: [
       {
-        question: 'How do I download TikTok recipe videos to cook later?',
+        question: 'Which cooking formats appear most across these Food & Cooking profiles?',
         answer:
-          'Search any food creator on Tik Profiles Viewer (like @gordonramsayofficial or @cznburak) and click Download HD Video to save the cooking tutorial directly to your device.',
+          'This niche includes open-fire large-scale grilling (@cznburak), rapid ASMR snack prep (@bayashi.tiktok), chef technique critiques (@gordonramsayofficial), movie-inspired recipes (@albert_cancook), handmade pasta (@the_pastaqueen), and from-scratch fast-food upgrades (@joshuaweissman).',
       },
       {
-        question: 'Who are the top chefs on TikTok?',
+        question: 'Are the follower and like numbers on recipe creator cards live?',
         answer:
-          'Notable chefs on TikTok include Gordon Ramsay (@gordonramsayofficial), Burak Özdemir (@cznburak), Bayashi (@bayashi.tiktok), and Albert Cancook (@albert_cancook).',
+          'Directory cards show curated snapshot metrics from November 28, 2026 so profiles can be compared consistently. Open any individual creator page to request live public counts directly.',
+      },
+      {
+        question: 'Do I need the TikTok app to browse public chef profiles?',
+        answer:
+          'No. Every creator card links to a browser-based public profile viewer where you can inspect public bios and recent recipe posts without installing the mobile app.',
       },
     ],
   },
   {
     slug: 'tech-ai',
     name: 'Tech & AI',
-    title: 'Top TikTok Tech Reviewers, AI Hacks & Gadget Creators',
+    title: 'Tech & AI TikTok Creators: Hardware & Camera Profiles',
     iconName: 'Cpu',
     shortDescription:
-      'Stay ahead of the curve with AI tools, smartphone reviews, PC setups, and software tricks.',
+      'Explore public tech reviewers covering smartphones, blind camera tests, PC builds, and studio setups.',
     seoDescription:
-      'Discover premier tech and AI creators on TikTok. View stats, download tutorial videos without watermarks, and analyze engagement metrics.',
+      'Explore public tech TikTok profiles covering smartphone camera tests, custom PC builds, studio gear tours, and practical gadget reviews.',
+    introduction:
+      'The Tech & AI directory gathers public technology reviewers and hardware builders who publish concise smartphone impressions, blind camera comparisons, unusual gadget roundups, and PC workshop teardowns. Compare creators across the US, UK, and Canada before inspecting their live public uploads.',
+    contentFormats: [
+      'Side-by-side smartphone camera comparisons testing night mode, zoom, and skin tones',
+      'Battery drain, display brightness, and processor stress-test breakdowns',
+      'Custom water-cooled PC builds, server experiments, and component teardowns',
+      'Unboxing impressions and multi-camera creator desk organization tours',
+    ],
+    discoveryTips: [
+      'Filter by topics like Camera Comparisons or Custom PC Builds to match mobile buyers versus PC hardware enthusiasts.',
+      'Compare snapshot metrics alongside verification status to confirm official studio channels.',
+      'Pair profile inspection with our Analytics utility to check recent engagement patterns on hardware launches.',
+    ],
+    relatedCategorySlugs: ['education-science', 'gaming', 'travel-adventure', 'comedy'],
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     creatorUsernames: [
       'mkbhd',
       'supersaf',
@@ -137,50 +192,90 @@ export const CATEGORIES: CategoryData[] = [
     trendingTags: ['#techtok', '#gadgets', '#apple', '#techreview', '#ai', '#productivity'],
     faqs: [
       {
-        question: 'Can I download TikTok tech tutorials to watch offline?',
+        question: 'What kind of tech creators are listed in this directory?',
         answer:
-          'Yes, Tik Profiles Viewer allows instant watermark-free MP4 downloads so you can watch software tutorials, coding tips, and hardware guides offline.',
+          'The Tech & AI category covers smartphone and EV reviewers (@mkbhd), practical camera face-offs (@supersaf), unusual gadget roundups (@mrwhosetheboss), Apple and desk setup coverage (@ijustine), and custom PC hardware channels (@linustech).',
       },
       {
-        question: 'What is the best way to analyze a tech creator on TikTok?',
+        question: 'How can I verify official tech reviewer handles before sharing links?',
         answer:
-          'Use the Tik Profiles Viewer Analytics tool to check average view counts, engagement percentage, and total likes across their public posts.',
+          'Check the Verified badge, exact @username spelling, and snapshot country on each card, then open the profile page to review their live bio and recent uploads.',
+      },
+      {
+        question: 'Can I analyze a tech creator engagement rate from public posts?',
+        answer:
+          'Yes. After discovering a handle here, you can inspect their profile directly or enter their @username into the Profile Analytics tool for recent post metrics.',
       },
     ],
   },
   {
     slug: 'gaming',
     name: 'Gaming & Esports',
-    title: 'Best TikTok Gamers, Streamers & Esports Highlights',
+    title: 'Gaming & Esports TikTok Creators: Streamers & Clips',
     iconName: 'Gamepad2',
     shortDescription:
-      'Watch intense gaming clips, speedruns, funny glitches, and esports tournament highlights.',
+      'Browse public gaming creators sharing battle royale clips, FPS squad banter, map guides, and stream highlights.',
     seoDescription:
-      'Explore top TikTok gaming personalities. Stream clips without watermarks, download sound effects in MP3, and view gamer profile statistics.',
+      'Browse public gaming TikTok accounts featuring battle royale highlights, FPS squad moments, map strategy guides, and variety streams.',
+    introduction:
+      'The Gaming & Esports directory features public streamers and competitive players posting high-frame-rate battle royale highlights, tactical map breakdowns, speedruns, and comedic multiplayer squad clips. Use the filters below to distinguish strategy guides from variety stream moments.',
+    contentFormats: [
+      'High-elimination battle royale end-game clutches captured from live broadcasts',
+      'Annotated gameplay replays breaking down seasonal map changes and weapon balance',
+      'Webcam reaction clips highlighting funny co-op mishaps and squad voice comms',
+      'Precision shooter mechanics and speedrun attempts in competitive lobbies',
+    ],
+    discoveryTips: [
+      'Use topic tags like Fortnite Strategy vs. Variety Gaming to separate tactical tutorials from comedy stream highlights.',
+      'Open any profile to watch public clips in your browser without needing a gaming platform login.',
+      'Check Education & Science or Tech & AI for creator desk hardware and PC build coverage.',
+    ],
+    relatedCategorySlugs: ['tech-ai', 'comedy', 'dance-music', 'fitness-sports'],
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     creatorUsernames: ['ninja', 'pokimane', 'timthetatman', 'tfue', 'sypherpk'],
     trendingTags: ['#gaming', '#gamer', '#gamertok', '#esports', '#fortnite', '#minecraft'],
     faqs: [
       {
-        question: 'How do I extract TikTok gaming sound clips in MP3 format?',
+        question: 'What types of gaming accounts are covered in Gaming & Esports?',
         answer:
-          'Open the gamer profile on Tik Profiles Viewer, select any video card, and click Download Audio (MP3) to save the background music or sound clip.',
+          'This directory includes competitive battle royale streamers (@ninja, @tfue), tactical map analysts (@sypherpk), FPS squad humor (@timthetatman), and variety gaming creators (@pokimane).',
       },
       {
-        question: 'Can I view gamer TikTok profiles without having an account?',
+        question: 'Can I browse gaming TikTok profiles without creating an account?',
         answer:
-          'Yes. Tik Profiles Viewer is 100% anonymous and free. No TikTok login, app installation, or personal account is required.',
+          'Yes. Every profile linked in this category opens publicly in your browser with no TikTok account, app download, or login wall.',
+      },
+      {
+        question: 'Why do snapshot follower counts differ slightly from live TikTok?',
+        answer:
+          'Category directory cards use a shared reference snapshot dated November 28, 2026 for consistent comparison. Live counts update whenever you open an individual profile page.',
       },
     ],
   },
   {
     slug: 'fitness-sports',
     name: 'Fitness & Sports',
-    title: 'Top TikTok Fitness Coaches, Athletes & Workout Routines',
+    title: 'Fitness & Sports TikTok Creators: Calisthenics & Gym',
     iconName: 'Dumbbell',
     shortDescription:
-      'Get inspired by gym workout routines, calisthenics, mobility drills, and athletic stunts.',
+      'Discover public fitness coaches and athletes sharing calisthenics, strength form cues, and outdoor stunts.',
     seoDescription:
-      'Find leading fitness coaches and athletes on TikTok. Download workout tutorials in watermark-free HD to follow along at the gym.',
+      'Discover public fitness TikTok profiles focused on bodyweight calisthenics, strength training form, mobility drills, and athletic stunts.',
+    introduction:
+      'The Fitness & Sports directory collects public coaches, strength athletes, and bodyweight specialists posting beginner exercise regressions, calisthenics skills, CrossFit conditioning, and bodybuilding splits. Filter by training topic to match beginner mobility drills or advanced gym programs.',
+    contentFormats: [
+      'Scalable bodyweight progressions moving from wall pushups to full-range strength',
+      'Outdoor calisthenics skill tutorials with rep counters and slow-motion form cues',
+      'Gym-floor strength demonstrations pairing lifting mechanics with lighthearted humor',
+      'Acrobatic tumbling sequences and heavy hypertrophy training clips',
+    ],
+    discoveryTips: [
+      'Look for Beginner Fitness or Bodyweight Regressions tags if you want equipment-free workouts at home.',
+      'Compare different coaching styles from calm form explanations to high-energy outdoor circuits.',
+      'Open any coach profile to view recent public workout demonstrations directly in the browser.',
+    ],
+    relatedCategorySlugs: ['food-cooking', 'education-science', 'dance-music', 'travel-adventure'],
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     creatorUsernames: [
       'demibagby',
       'leanbeefpatty',
@@ -198,26 +293,46 @@ export const CATEGORIES: CategoryData[] = [
     ],
     faqs: [
       {
-        question: 'How can I save TikTok workout videos to my phone gallery?',
+        question: 'Are there beginner-friendly fitness coaches in this category?',
         answer:
-          'Enter the fitness creator username on Tik Profiles Viewer, tap on the workout routine video, and click Download HD Video. The MP4 saves directly to your device storage.',
+          'Yes. Creators like Hybrid Calisthenics (@hybridcalisthenics) focus specifically on scalable bodyweight regressions and joint mobility for beginners, while others cover street calisthenics (@chris_heria), CrossFit stunts (@demibagby), gym strength (@leanbeefpatty), and bodybuilding (@cbum).',
       },
       {
-        question: 'Are fitness videos downloaded with watermarks?',
+        question: 'How should I inspect a workout creator recent clips?',
         answer:
-          'No. All videos downloaded through Tik Profiles Viewer are clean, high-definition streams with zero watermark or creator overlays.',
+          'Click any creator card to open their public profile page on TikProfilesViewer.com, where recent workout tutorials load cleanly inside your mobile or desktop browser.',
+      },
+      {
+        question: 'Does viewing fitness profiles leave a profile view record?',
+        answer:
+          'No. Browsing public profiles through our web interface requires no login and does not register your account in TikTok visitor lists.',
       },
     ],
   },
   {
     slug: 'dance-music',
     name: 'Dance & Music',
-    title: 'Trending TikTok Dancers, Choreographers & Musical Artists',
+    title: 'Dance & Music TikTok Creators: Choreographers & Singers',
     iconName: 'Music',
     shortDescription:
-      'Learn viral dance trends, watch choreography, and extract trending sound tracks.',
+      'Explore public dance and music creators sharing choreography, beat-sync clips, and studio vocals.',
     seoDescription:
-      'Discover viral TikTok dance creators and musicians. Download HD choreography videos and extract original trending audio files in MP3 format.',
+      'Explore public dance and music TikTok creators sharing synchronized choreography, beat-sync clips, studio vocals, and group routines.',
+    introduction:
+      'The Dance & Music directory brings together public choreographers, pop vocalists, and synchronized street-dance crews. Browse creator bios, compare snapshot milestones, and jump straight to live public videos or studio previews without signing in.',
+    contentFormats: [
+      'Upbeat solo choreography routines matched to trending pop and hip-hop beats',
+      'Stabilized close-up facial-sync performances and pop single teasers',
+      'One-take camera-tracking group routines filmed in public locations',
+      'Recording-booth vocal harmonies and tour rehearsal behind-the-scenes clips',
+    ],
+    discoveryTips: [
+      'Filter by Dance Trends vs. Pop Singles to focus on choreography creators or recording artists.',
+      'Check verified status and exact @handle spelling before opening or sharing a creator profile.',
+      'Explore Comedy & Entertainment for vocal beatboxers and crossover musical performers.',
+    ],
+    relatedCategorySlugs: ['comedy', 'beauty-fashion', 'fitness-sports', 'gaming'],
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     creatorUsernames: [
       'charlidamelio',
       'bellapoarch',
@@ -235,26 +350,46 @@ export const CATEGORIES: CategoryData[] = [
     ],
     faqs: [
       {
-        question: 'How do I download the original sound from a viral TikTok dance?',
+        question: 'Which dance and music creators are listed in this category?',
         answer:
-          'Select the dance video in Tik Profiles Viewer and click Download Audio (MP3) to download the clean audio file directly.',
+          'This directory includes choreographers and dancers such as Charli D’Amelio (@charlidamelio), Michael Le (@michael.le), and Addison Rae (@addisonre), alongside recording artists Bella Poarch (@bellapoarch) and Dixie D’Amelio (@dixiedamelio).',
       },
       {
-        question: 'Who are the biggest dance influencers on TikTok?',
+        question: 'Can I watch choreography videos without installing TikTok?',
         answer:
-          'Charli D’Amelio (@charlidamelio), Addison Rae (@addisonre), and Michael Le (@michael.le) are among the most famous dance creators in TikTok history.',
+          'Yes. Selecting any creator opens their public video grid directly in your browser so you can watch routines smoothly on phone or desktop.',
+      },
+      {
+        question: 'Why do directory numbers use a fixed snapshot date?',
+        answer:
+          'Snapshot metrics from November 28, 2026 allow fair comparison and sorting inside the category directory, while opening a creator page lets you inspect live public figures.',
       },
     ],
   },
   {
     slug: 'beauty-fashion',
     name: 'Beauty & Fashion',
-    title: 'Top TikTok Beauty Creators, Makeup Artists & Style Icons',
+    title: 'Beauty & Fashion TikTok Creators: Makeup & Skincare',
     iconName: 'Sparkles',
     shortDescription:
-      'Explore makeup tutorials, skincare routines, outfit inspiration, and fashion trends.',
+      'Browse public beauty and fashion profiles covering makeup wear tests, skincare ingredients, and styling.',
     seoDescription:
-      'Browse popular beauty and fashion creators on TikTok. View profiles anonymously and download tutorial clips in watermark-free HD.',
+      'Browse public beauty and fashion TikTok profiles covering foundation wear tests, skincare ingredient reviews, face paint, and styling.',
+    introduction:
+      'The Beauty & Fashion directory showcases public makeup artists, skincare educators, illusion face painters, and editorial fashion stylists. Use the filters to explore close-up cosmetic wear tests, plain-language ingredient breakdowns, or full-outfit styling challenges.',
+    contentFormats: [
+      'Ring-lit foundation wear tests comparing coverage, finish, and drugstore vs. luxury value',
+      'Plain-language ingredient label breakdowns covering cleansers, acids, and daily SPF',
+      'Time-lapse 3D optical illusion face painting and graphic editorial eyeshadow looks',
+      'Themed runway styling challenges focusing on proportion, layering, and tailoring',
+    ],
+    discoveryTips: [
+      'Select Skincare Ingredients or Makeup Reviews tags to separate educational skincare creators from glam artists.',
+      'Check the Country filter to explore creators across the United States and the United Kingdom.',
+      'Open any creator profile to check recent public product trials without needing an account.',
+    ],
+    relatedCategorySlugs: ['dance-music', 'travel-adventure', 'comedy', 'food-cooking'],
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     creatorUsernames: [
       'mikaylanogueira',
       'jamescharles',
@@ -265,26 +400,46 @@ export const CATEGORIES: CategoryData[] = [
     trendingTags: ['#beautytok', '#makeup', '#skincare', '#fashion', '#ootd', '#style'],
     faqs: [
       {
-        question: 'How do I save TikTok makeup tutorials without watermarks?',
+        question: 'What sub-topics are represented in Beauty & Fashion?',
         answer:
-          'Search any beauty creator username on Tik Profiles Viewer, select the tutorial clip, and click Download HD Video to save the clean MP4 file.',
+          'Creators here span makeup wear tests (@mikaylanogueira), graphic editorial eyeshadow (@jamescharles), skincare ingredient education (@hyram), 3D illusion face paint (@abbyroberts), and high-fashion outfit styling (@wisdomkaye).',
       },
       {
-        question: 'Can I browse fashion creators anonymously?',
+        question: 'Can I view beauty creator profiles anonymously without an account?',
         answer:
-          'Yes. You do not need a TikTok login, and creators never see your profile visits.',
+          'Yes. You can open any public profile directly from this directory with no TikTok login and no visitor trace left on the creator account.',
+      },
+      {
+        question: 'How do I check a beauty creator recent videos without logging in?',
+        answer:
+          'Click any creator card below to launch their live public viewer page, where recent posts and bio details load directly in your browser.',
       },
     ],
   },
   {
     slug: 'education-science',
     name: 'Education & Science',
-    title: 'Top TikTok Science Communicators, Teachers & Fact Creators',
+    title: 'Education & Science TikTok Creators: STEM & Space',
     iconName: 'GraduationCap',
     shortDescription:
-      'Learn space facts, physics experiments, language tips, and bite-sized science lessons.',
+      'Discover public science communicators sharing biology Q&A, chemistry reactions, space news, and physics demos.',
     seoDescription:
-      'Discover top educational and science creators on TikTok. Watch explainers smoothly and save study clips in HD MP4 without watermarks.',
+      'Discover public science and STEM TikTok accounts explaining biology Q&A, chemistry lab reactions, space telescopes, and physics demos.',
+    introduction:
+      'The Education & Science directory highlights public STEM communicators, engineers, and lab chemists who break down astronomy discoveries, biology questions, tabletop physics demonstrations, and chemical synthesis in clear short videos. Filter by scientific field to explore topics cleanly.',
+    contentFormats: [
+      'Green-screen science Q&A explainers pairing viewer questions with research visuals',
+      'Deep-space telescope imagery walkthroughs and planetary scale comparisons',
+      'Macro laboratory glassware chemistry reactions with step-by-step safety context',
+      'High-speed slow-motion engineering builds and tabletop physics props',
+    ],
+    discoveryTips: [
+      'Use topic tags such as Space Telescopes, Chemistry Experiments, or Engineering Builds to pinpoint your field.',
+      'Verify creator credentials and official handles directly via the Verified badge and profile bio.',
+      'Explore Tech & AI for related hardware testing and engineering teardowns.',
+    ],
+    relatedCategorySlugs: ['tech-ai', 'travel-adventure', 'fitness-sports', 'food-cooking'],
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     creatorUsernames: [
       'hankgreen',
       'markrober',
@@ -295,26 +450,46 @@ export const CATEGORIES: CategoryData[] = [
     trendingTags: ['#edutok', '#science', '#learnontiktok', '#facts', '#space', '#physics'],
     faqs: [
       {
-        question: 'Can teachers and students save educational TikTok clips offline?',
+        question: 'Which STEM subjects are covered in Education & Science?',
         answer:
-          'Yes. Use Tik Profiles Viewer to save public educational explainers in clean HD MP4 for offline classroom or study review.',
+          'This category covers biology and general curiosity Q&A (@hankgreen), mechanical engineering builds (@markrober), laboratory chemistry (@nilered), astrophysics and space telescopes (@astro_alexandra), and physics/climate demonstrations (@billnye).',
       },
       {
-        question: 'Who are the most popular science creators on TikTok?',
+        question: 'Are these official science communicator profiles?',
         answer:
-          'Creators like Hank Green (@hankgreen), Mark Rober (@markrober), and NileRed (@nilered) share widely watched science explainers and experiments.',
+          'Every listed handle is verified in our curated dataset with snapshot details from November 28, 2026 and links to the official public TikTok profile.',
+      },
+      {
+        question: 'Can students or educators inspect these profiles without a TikTok account?',
+        answer:
+          'Yes. Any public profile in this directory opens directly in standard school or home web browsers without requiring a TikTok sign-in.',
       },
     ],
   },
   {
     slug: 'travel-adventure',
     name: 'Travel & Lifestyle',
-    title: 'Best TikTok Travel Creators, Photographers & Explorers',
+    title: 'Travel & Lifestyle TikTok Creators: Guides & Drones',
     iconName: 'Compass',
     shortDescription:
-      'Discover hidden travel destinations, city guides, scenic cinematography, and lifestyle vlogs.',
+      'Explore public travel profiles featuring cultural stories, street food diaries, drone reels, and solo itineraries.',
     seoDescription:
-      'Explore top travel creators on TikTok. Watch destination guides without lag and download scenic HD clips without watermarks.',
+      'Explore public travel TikTok profiles featuring one-minute cultural stories, street food diaries, drone cinematography, and solo routes.',
+    introduction:
+      'The Travel & Lifestyle directory brings together public explorers, travel filmmakers, and cultural documentarians sharing country-by-country market tours, one-minute community stories, FPV drone transitions, and practical solo travel safety guides.',
+    contentFormats: [
+      '60-second on-location mini-documentaries spotlighting local innovators and traditions',
+      'Handheld street-food and local neighborhood diaries across countries worldwide',
+      'Color-graded vertical drone cinematography and seamless landscape transitions',
+      'Actionable solo travel planning, packing checklists, and overland road itineraries',
+    ],
+    discoveryTips: [
+      'Filter by topics like Solo Travel or Drone Cinematography depending on whether you want logistics tips or scenic reels.',
+      'Pair travel creator profiles with Food & Cooking to explore international street food creators.',
+      'Check creator bios on their profile page for country-specific context and recent trip clips.',
+    ],
+    relatedCategorySlugs: ['food-cooking', 'education-science', 'beauty-fashion', 'tech-ai'],
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     creatorUsernames: [
       'samkolder',
       'drewbinsky',
@@ -325,26 +500,46 @@ export const CATEGORIES: CategoryData[] = [
     trendingTags: ['#traveltok', '#travel', '#wanderlust', '#explore', '#adventure', '#vlog'],
     faqs: [
       {
-        question: 'How can I save TikTok travel guides before a trip?',
+        question: 'What styles of travel content appear in Travel & Lifestyle?',
         answer:
-          'Open the travel creator profile on Tik Profiles Viewer and download their destination clips in clean MP4 so you can watch offline while traveling.',
+          'Creators here span one-minute global stories (@nasdaily), country-by-country street food vlogs (@drewbinsky), FPV drone filmmaking (@samkolder), spontaneous human-connection adventures (@yes_theory), and solo travel safety guides (@lexie.limitless).',
       },
       {
-        question: 'Can I extract travel vlog background songs in MP3?',
+        question: 'Can I search travel creators by country or niche topic?',
         answer:
-          'Yes. Click any travel video and choose Download Audio (MP3) to save the original sound track.',
+          'Yes. Use the interactive filter bar below to search by keyword, filter by snapshot country, or click topic tags.',
+      },
+      {
+        question: 'Do I need an account to view travel creator profiles?',
+        answer:
+          'No. Clicking any profile opens their public bio and recent travel uploads directly in your browser without signing into TikTok.',
       },
     ],
   },
   {
     slug: 'pets-animals',
     name: 'Pets & Animals',
-    title: 'Top TikTok Pet Accounts, Cute Dogs, Cats & Wildlife Creators',
+    title: 'Pets & Animals TikTok Creators: Dogs, Cats & Rescue',
     iconName: 'Heart',
     shortDescription:
-      'Watch heartwarming pet moments, clever animal tricks, and rescue stories on TikTok.',
+      'Browse public pet accounts starring cooking cats, Golden Retriever taste tests, dog tricks, and rescue cats.',
     seoDescription:
-      'Browse the cutest pet and animal creators on TikTok. Watch clips anonymously and download watermark-free HD videos.',
+      'Browse public pet TikTok accounts starring miniature cooking cats, Golden Retriever taste tests, agility tricks, and rescue stories.',
+    introduction:
+      'The Pets & Animals directory showcases public dog and cat accounts loved for wholesome family storytelling, miniature kitchen cat skits, expressive Golden Retriever taste tests, agile Pomeranian tricks, and shelter rescue updates.',
+    contentFormats: [
+      'Eye-level tabletop miniature cooking and craft skits starring an expressive cat',
+      'Close-up dog taste-test reactions paired with inner-monologue subtitle storytelling',
+      'Agile trick routines, seasonal pet costumes, and cozy pop-culture parodies',
+      'Gentle rescue shelter adoption stories and everyday feline care moments',
+    ],
+    discoveryTips: [
+      'Filter by Cat Cooking, Golden Retriever, or Rescue Cats to quickly find dogs or cats.',
+      'All accounts in this category link directly to their public browser viewer page with zero login barriers.',
+      'Note that pet accounts are modeled cleanly with non-human entity schemas matching their visible profiles.',
+    ],
+    relatedCategorySlugs: ['comedy', 'food-cooking', 'travel-adventure', 'fitness-sports'],
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     creatorUsernames: [
       'thatlittlepuff',
       'tuckerbudzyn',
@@ -355,14 +550,19 @@ export const CATEGORIES: CategoryData[] = [
     trendingTags: ['#petsoftiktok', '#dogsoftiktok', '#catsoftiktok', '#animals', '#cute'],
     faqs: [
       {
-        question: 'Who is the most popular pet creator on TikTok?',
+        question: 'Which well-known pet accounts are in this directory?',
         answer:
-          'That Little Puff (@thatlittlepuff) and Tucker Budzyn (@tuckerbudzyn) are among the largest pet creator accounts on TikTok with tens of millions of followers.',
+          'This directory features That Little Puff (@thatlittlepuff), Tucker Budzyn (@tuckerbudzyn), Jiffpom (@jiffpom), Doug The Pug (@itsdougthepug), and rescue feline Nala Cat (@nala_cat).',
       },
       {
-        question: 'Can I download funny pet videos without the TikTok watermark?',
+        question: 'Can families watch these public pet clips without creating a TikTok login?',
         answer:
-          'Yes. Click any video on the creator profile and select Download HD Video to save the clean MP4.',
+          'Yes. Opening any pet profile loads their public bio and recent family-friendly clips directly in your browser without signing up for TikTok.',
+      },
+      {
+        question: 'How are pet creators sorted in the list?',
+        answer:
+          'By default, accounts are ordered descending by reference snapshot follower count as of November 28, 2026, with options to sort by snapshot likes or name.',
       },
     ],
   },
@@ -1721,6 +1921,44 @@ export function getCreatorsByCategory(categorySlug: string): CreatorData[] {
   return CREATORS.filter((c) => c.categorySlug === categorySlug);
 }
 
+export function getRelatedCategories(
+  categorySlug: string,
+  limit = 4
+): CategoryData[] {
+  const current = getCategoryBySlug(categorySlug);
+  const safeLimit = Math.max(1, limit);
+
+  if (!current) {
+    return CATEGORIES.slice(0, safeLimit);
+  }
+
+  const related: CategoryData[] = [];
+  for (const slug of current.relatedCategorySlugs) {
+    if (slug === current.slug) continue;
+    const match = getCategoryBySlug(slug);
+    if (match && !related.some((item) => item.slug === match.slug)) {
+      related.push(match);
+    }
+    if (related.length >= safeLimit) {
+      return related;
+    }
+  }
+
+  for (const fallback of CATEGORIES) {
+    if (
+      fallback.slug !== current.slug &&
+      !related.some((item) => item.slug === fallback.slug)
+    ) {
+      related.push(fallback);
+    }
+    if (related.length >= safeLimit) {
+      break;
+    }
+  }
+
+  return related;
+}
+
 export function getRelatedCreators(
   username: string,
   categorySlug?: string,
@@ -1749,8 +1987,6 @@ export function getRelatedCreators(
     return peers.slice(0, safeLimit);
   }
 
-  // When no category context exists (e.g., unknown profile lookup), return a
-  // multi-category discovery sample instead of repeating one single category.
   const seenCategories = new Set<string>();
   const diverseSample: CreatorData[] = [];
 
@@ -1771,6 +2007,9 @@ export function validateCreatorsDataset(): DatasetValidationResult {
   const errors: string[] = [];
   const categoryMap = new Map<string, CategoryData>();
   const categorySlugSet = new Set<string>();
+  const categoryTitleSet = new Set<string>();
+  const categoryDescSet = new Set<string>();
+  const categoryIntroSet = new Set<string>();
 
   for (const cat of CATEGORIES) {
     if (!cat.slug || !/^[a-z0-9-]+$/.test(cat.slug)) {
@@ -1782,8 +2021,47 @@ export function validateCreatorsDataset(): DatasetValidationResult {
     categorySlugSet.add(cat.slug);
     categoryMap.set(cat.slug, cat);
 
-    if (!cat.name.trim() || !cat.shortDescription.trim() || !cat.seoDescription.trim()) {
-      errors.push(`Category "${cat.slug}" has missing title or description fields.`);
+    if (
+      !cat.name.trim() ||
+      !cat.title.trim() ||
+      !cat.shortDescription.trim() ||
+      !cat.seoDescription.trim() ||
+      !cat.introduction.trim()
+    ) {
+      errors.push(`Category "${cat.slug}" has missing title, intro, or description fields.`);
+    }
+    if (cat.introduction.trim().length < 60) {
+      errors.push(`Category "${cat.slug}" introduction is too short.`);
+    }
+    if (categoryTitleSet.has(cat.title.trim())) {
+      errors.push(`Duplicate category title: "${cat.title}".`);
+    }
+    categoryTitleSet.add(cat.title.trim());
+
+    if (categoryDescSet.has(cat.seoDescription.trim())) {
+      errors.push(`Duplicate category seoDescription on "${cat.slug}".`);
+    }
+    categoryDescSet.add(cat.seoDescription.trim());
+
+    if (categoryIntroSet.has(cat.introduction.trim())) {
+      errors.push(`Duplicate category introduction on "${cat.slug}".`);
+    }
+    categoryIntroSet.add(cat.introduction.trim());
+
+    if (!SNAPSHOT_DATE_PATTERN.test(cat.snapshotDate)) {
+      errors.push(`Category "${cat.slug}" has invalid snapshotDate.`);
+    }
+    if (!Array.isArray(cat.contentFormats) || cat.contentFormats.length < 3) {
+      errors.push(`Category "${cat.slug}" must include at least 3 contentFormats.`);
+    }
+    if (!Array.isArray(cat.discoveryTips) || cat.discoveryTips.length < 2) {
+      errors.push(`Category "${cat.slug}" must include at least 2 discoveryTips.`);
+    }
+    if (!Array.isArray(cat.relatedCategorySlugs) || cat.relatedCategorySlugs.length < 2) {
+      errors.push(`Category "${cat.slug}" must include at least 2 relatedCategorySlugs.`);
+    }
+    if (new Set(cat.relatedCategorySlugs).size !== cat.relatedCategorySlugs.length) {
+      errors.push(`Category "${cat.slug}" has duplicate relatedCategorySlugs entries.`);
     }
     if (!Array.isArray(cat.trendingTags) || cat.trendingTags.length < 2) {
       errors.push(`Category "${cat.slug}" must include at least 2 trending tags.`);
@@ -1793,6 +2071,18 @@ export function validateCreatorsDataset(): DatasetValidationResult {
     }
     if (new Set(cat.creatorUsernames).size !== cat.creatorUsernames.length) {
       errors.push(`Category "${cat.slug}" has duplicate creatorUsernames entries.`);
+    }
+  }
+
+  for (const cat of CATEGORIES) {
+    for (const relSlug of cat.relatedCategorySlugs) {
+      if (relSlug === cat.slug) {
+        errors.push(`Category "${cat.slug}" lists itself in relatedCategorySlugs.`);
+      } else if (!categoryMap.has(relSlug)) {
+        errors.push(
+          `Category "${cat.slug}" references unknown relatedCategorySlug "${relSlug}".`
+        );
+      }
     }
   }
 
