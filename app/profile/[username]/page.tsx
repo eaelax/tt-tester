@@ -7,12 +7,17 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 import TikTokProfileViewer from '@/components/TikTokProfileViewer';
 import ProfileSeoSection from '@/components/ProfileSeoSection';
 import ProfileFaqBand from '@/components/ProfileFaqBand';
-import { getCreatorByUsername, getRelatedCreators } from '@/lib/creators-data';
+import {
+  getCreatorByUsername,
+  getCreatorTikTokUrl,
+  getRelatedCreators,
+} from '@/lib/creators-data';
 import { UI_DICTIONARIES } from '@/lib/i18n/dictionaries-ui';
 import { PAGE_DICTIONARIES } from '@/lib/i18n/dictionaries-pages';
 import {
   CATEGORY_NICHE_KEY_MAP,
   getLocalizedCreatorFaqs,
+  getLocalizedCreatorProfile,
 } from '@/lib/i18n/category-faqs';
 import { localizeHref } from '@/lib/i18n/types';
 import {
@@ -75,6 +80,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       profileDef?.metadataRequirements.maxDescriptionLength ?? 160
     );
 
+    const snapshotIso = creator.snapshotDate
+      ? `${creator.snapshotDate}T00:00:00.000Z`
+      : SITE_LAST_UPDATED_ISO;
+
     return buildLocalizedMetadata({
       pageId: 'creator-profile',
       path: routePath,
@@ -87,6 +96,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       appendBrand: false,
       supportedLanguages: profileDef?.supportedLanguages,
       includeHreflang: quality.includeHreflang,
+      dateModified: snapshotIso,
       robots: quality.indexable
         ? { index: true, follow: true }
         : { index: false, follow: quality.follow },
@@ -138,6 +148,9 @@ export default async function CreatorProfilePage({ params }: Props) {
   }
 
   const creator = getCreatorByUsername(normalizedUsername);
+  const localizedCreator = creator
+    ? getLocalizedCreatorProfile(creator, lang)
+    : undefined;
   const quality = assessCreatorProfileQuality(normalizedUsername, lang);
   const relatedCreators = getRelatedCreators(
     normalizedUsername,
@@ -151,37 +164,64 @@ export default async function CreatorProfilePage({ params }: Props) {
   const canonicalUrl = `${baseUrl}${localizeHref(routePath, lang)}`;
 
   const entityMeta = creator ? buildCreatorSeoMeta(creator, lang) : null;
+  const snapshotIso =
+    creator?.snapshotDate
+      ? `${creator.snapshotDate}T00:00:00.000Z`
+      : SITE_LAST_UPDATED_ISO;
+  const externalTikTokUrl = creator
+    ? getCreatorTikTokUrl(creator.username)
+    : '';
 
+  const buildMainEntitySchema = () => {
+    if (!creator || !localizedCreator) return null;
+
+    const baseEntity: Record<string, unknown> = {
+      name: creator.displayName,
+      alternateName: `@${creator.username}`,
+      identifier: creator.username,
+      url: canonicalUrl,
+      description: localizedCreator.bio,
+      ...(externalTikTokUrl ? { sameAs: [externalTikTokUrl] } : {}),
+    };
+
+    if (creator.entityType === 'pet') {
+      return {
+        '@type': 'Thing',
+        ...baseEntity,
+      };
+    }
+
+    return {
+      '@type':
+        creator.entityType === 'organization' ? 'Organization' : 'Person',
+      ...baseEntity,
+      interactionStatistic: [
+        {
+          '@type': 'InteractionCounter',
+          interactionType: 'https://schema.org/FollowAction',
+          userInteractionCount: creator.followerCount,
+        },
+        {
+          '@type': 'InteractionCounter',
+          interactionType: 'https://schema.org/LikeAction',
+          userInteractionCount: creator.heartCount,
+        },
+      ],
+    };
+  };
+
+  const mainEntity = buildMainEntitySchema();
   const profilePageSchema =
-    quality.includeEntitySchema && creator && entityMeta
+    quality.includeEntitySchema && creator && entityMeta && mainEntity
       ? {
           '@context': 'https://schema.org',
           '@type': 'ProfilePage',
           name: entityMeta.title,
           url: canonicalUrl,
           inLanguage: lang,
-          dateModified: SITE_LAST_UPDATED_ISO,
+          dateModified: snapshotIso,
           description: entityMeta.description,
-          mainEntity: {
-            '@type': 'Person',
-            name: creator.displayName,
-            alternateName: `@${creator.username}`,
-            identifier: creator.username,
-            url: canonicalUrl,
-            description: creator.bio,
-            interactionStatistic: [
-              {
-                '@type': 'InteractionCounter',
-                interactionType: 'https://schema.org/FollowAction',
-                userInteractionCount: creator.followerCount,
-              },
-              {
-                '@type': 'InteractionCounter',
-                interactionType: 'https://schema.org/LikeAction',
-                userInteractionCount: creator.heartCount,
-              },
-            ],
-          },
+          mainEntity,
         }
       : null;
 
@@ -195,7 +235,7 @@ export default async function CreatorProfilePage({ params }: Props) {
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
         inLanguage: lang,
-        dateModified: SITE_LAST_UPDATED_ISO,
+        dateModified: snapshotIso,
         mainEntity: creatorFaqs.map((item) => ({
           '@type': 'Question',
           name: item.q,
@@ -211,7 +251,7 @@ export default async function CreatorProfilePage({ params }: Props) {
     ? `${creator.displayName} (@${creator.username})`
     : undefined;
 
-  const heroSubtitle = creator?.bio ? creator.bio : undefined;
+  const heroSubtitle = localizedCreator?.bio ? localizedCreator.bio : undefined;
 
   const categoryNameKey = creator
     ? CATEGORY_NICHE_KEY_MAP[creator.categorySlug]?.nameKey

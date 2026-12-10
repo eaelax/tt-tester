@@ -1,12 +1,16 @@
+export type CreatorEntityType = 'person' | 'organization' | 'pet';
+
 export interface CreatorData {
   username: string;
   displayName: string;
+  entityType: CreatorEntityType;
   category: string;
   categorySlug: string;
   followers: string;
   followerCount: number;
   likes: string;
   heartCount: number;
+  snapshotDate: string;
   bio: string;
   verified: boolean;
   avatar: string;
@@ -28,6 +32,16 @@ export interface CategoryData {
   trendingTags: string[];
   faqs: { question: string; answer: string }[];
 }
+
+export interface DatasetValidationResult {
+  valid: boolean;
+  errors: string[];
+}
+
+export const CREATOR_DIRECTORY_SNAPSHOT_DATE = '2026-11-28';
+
+const HANDLE_PATTERN = /^[a-z0-9._]{1,32}$/;
+const SNAPSHOT_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 export const CATEGORIES: CategoryData[] = [
   {
@@ -359,12 +373,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'khaby.lame',
     displayName: 'Khaby Lame',
+    entityType: 'person',
     category: 'Comedy & Entertainment',
     categorySlug: 'comedy',
     followers: '162.8M',
     followerCount: 162800000,
     likes: '2.5B',
     heartCount: 2500000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'If you want to laugh, you are in the right place! Italian-Senegalese creator known for silent life-hack debunking.',
     verified: true,
     avatar: '/api/avatar?username=khaby.lame',
@@ -382,12 +398,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'mrbeast',
     displayName: 'MrBeast',
+    entityType: 'person',
     category: 'Comedy & Entertainment',
     categorySlug: 'comedy',
     followers: '104.2M',
     followerCount: 104200000,
     likes: '1.1B',
     heartCount: 1100000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'I want to make the world a better place before I die. Philanthropist and creator of high-stakes challenges.',
     verified: true,
     avatar: '/api/avatar?username=mrbeast',
@@ -405,12 +423,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'zachking',
     displayName: 'Zach King',
+    entityType: 'person',
     category: 'Comedy & Entertainment',
     categorySlug: 'comedy',
     followers: '82.3M',
     followerCount: 82300000,
     likes: '1.2B',
     heartCount: 1200000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Bringing a little more wonder into the world. Master of digital sleight of hand and illusion videos.',
     verified: true,
     avatar: '/api/avatar?username=zachking',
@@ -428,12 +448,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'spencerx',
     displayName: 'Spencer X',
+    entityType: 'person',
     category: 'Comedy & Entertainment',
     categorySlug: 'comedy',
     followers: '55.3M',
     followerCount: 55300000,
     likes: '1.3B',
     heartCount: 1300000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'One-man beatbox powerhouse producing mind-blowing tracks entirely with his mouth.',
     verified: true,
     avatar: '/api/avatar?username=spencerx',
@@ -451,12 +473,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'jasonderulo',
     displayName: 'Jason Derulo',
+    entityType: 'person',
     category: 'Comedy & Entertainment',
     categorySlug: 'comedy',
     followers: '60.4M',
     followerCount: 60400000,
     likes: '1.4B',
     heartCount: 1400000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Savage Love! Singer, entertainer, and creator of viral culinary and dance skits.',
     verified: true,
     avatar: '/api/avatar?username=jasonderulo',
@@ -474,12 +498,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'kallmekris',
     displayName: 'Kris Collins (Kallmekris)',
+    entityType: 'person',
     category: 'Comedy & Entertainment',
     categorySlug: 'comedy',
     followers: '51.2M',
     followerCount: 51200000,
     likes: '2.4B',
     heartCount: 2400000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Canadian comedy creator famous for multi-character family skits and relatable humor.',
     verified: true,
     avatar: '/api/avatar?username=kallmekris',
@@ -499,12 +525,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'cznburak',
     displayName: 'Burak Özdemir (CznBurak)',
+    entityType: 'person',
     category: 'Food & Cooking',
     categorySlug: 'food-cooking',
     followers: '75.2M',
     followerCount: 75200000,
     likes: '1.5B',
     heartCount: 1500000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Smiley chef preparing giant kebabs, burgers, and Turkish feasts with a constant smile.',
     verified: true,
     avatar: '/api/avatar?username=cznburak',
@@ -522,12 +550,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'bayashi.tiktok',
     displayName: 'Bayashi',
+    entityType: 'person',
     category: 'Food & Cooking',
     categorySlug: 'food-cooking',
     followers: '54.8M',
     followerCount: 54800000,
     likes: '1.6B',
     heartCount: 1600000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'ASMR fast-paced cooking tutorials featuring deep-fried cheeses, meats, and delicious comfort food.',
     verified: true,
     avatar: '/api/avatar?username=bayashi.tiktok',
@@ -545,12 +575,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'gordonramsayofficial',
     displayName: 'Gordon Ramsay',
+    entityType: 'person',
     category: 'Food & Cooking',
     categorySlug: 'food-cooking',
     followers: '40.6M',
     followerCount: 40600000,
     likes: '620M',
     heartCount: 620000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Always judging your cooking. Multi-Michelin starred chef and TV personality.',
     verified: true,
     avatar: '/api/avatar?username=gordonramsayofficial',
@@ -568,12 +600,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'albert_cancook',
     displayName: 'Albert Niazhvinski (Albert Cancook)',
+    entityType: 'person',
     category: 'Food & Cooking',
     categorySlug: 'food-cooking',
     followers: '15.8M',
     followerCount: 15800000,
     likes: '380M',
     heartCount: 380000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Fast-cut culinary creator turning iconic movie dishes and restaurant classics into home recipes.',
     verified: true,
     avatar: '/api/avatar?username=albert_cancook',
@@ -591,12 +625,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'the_pastaqueen',
     displayName: 'Nadia Caterina Munno (The Pasta Queen)',
+    entityType: 'person',
     category: 'Food & Cooking',
     categorySlug: 'food-cooking',
     followers: '3.6M',
     followerCount: 3600000,
     likes: '64M',
     heartCount: 64000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Italian cookbook author sharing authentic pasta recipes, sauces, and dramatic Mediterranean cooking.',
     verified: true,
     avatar: '/api/avatar?username=the_pastaqueen',
@@ -614,12 +650,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'joshuaweissman',
     displayName: 'Joshua Weissman',
+    entityType: 'person',
     category: 'Food & Cooking',
     categorySlug: 'food-cooking',
     followers: '9.4M',
     followerCount: 9400000,
     likes: '240M',
     heartCount: 240000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Chef and cookbook author making gourmet "But Better" versions of popular fast food classics.',
     verified: true,
     avatar: '/api/avatar?username=joshuaweissman',
@@ -639,12 +677,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'mkbhd',
     displayName: 'Marques Brownlee (MKBHD)',
+    entityType: 'person',
     category: 'Tech & AI',
     categorySlug: 'tech-ai',
     followers: '3.8M',
     followerCount: 3800000,
     likes: '68M',
     heartCount: 68000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Crisp tech reviews, smartphone blind camera tests, and deep dives into the future of technology.',
     verified: true,
     avatar: '/api/avatar?username=mkbhd',
@@ -662,12 +702,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'mrwhosetheboss',
     displayName: 'Arun Maini (Mrwhosetheboss)',
+    entityType: 'person',
     category: 'Tech & AI',
     categorySlug: 'tech-ai',
     followers: '3.1M',
     followerCount: 3100000,
     likes: '59M',
     heartCount: 59000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'UK-based technology reviewer testing smartphones, weird gadgets, and next-gen AI hardware.',
     verified: true,
     avatar: '/api/avatar?username=mrwhosetheboss',
@@ -685,12 +727,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'supersaf',
     displayName: 'Safwan Ahmedmia (SuperSaf)',
+    entityType: 'person',
     category: 'Tech & AI',
     categorySlug: 'tech-ai',
     followers: '1.2M',
     followerCount: 1200000,
     likes: '21M',
     heartCount: 21000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Smartphone camera comparisons, unboxings, and consumer gadget insights.',
     verified: true,
     avatar: '/api/avatar?username=supersaf',
@@ -708,12 +752,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'ijustine',
     displayName: 'Justine Ezarik (iJustine)',
+    entityType: 'person',
     category: 'Tech & AI',
     categorySlug: 'tech-ai',
     followers: '1.4M',
     followerCount: 1400000,
     likes: '28M',
     heartCount: 28000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Tech creator covering Apple releases, studio gear, gaming setups, and electric vehicles.',
     verified: true,
     avatar: '/api/avatar?username=ijustine',
@@ -731,12 +777,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'linustech',
     displayName: 'Linus Tech Tips',
+    entityType: 'organization',
     category: 'Tech & AI',
     categorySlug: 'tech-ai',
     followers: '2.4M',
     followerCount: 2400000,
     likes: '45M',
     heartCount: 45000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'PC hardware builds, server experiments, and consumer electronics explainers.',
     verified: true,
     avatar: '/api/avatar?username=linustech',
@@ -756,12 +804,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'ninja',
     displayName: 'Tyler Blevins (Ninja)',
+    entityType: 'person',
     category: 'Gaming & Esports',
     categorySlug: 'gaming',
     followers: '19.2M',
     followerCount: 19200000,
     likes: '180M',
     heartCount: 180000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'World famous gaming streamer, competitive battle royale pioneer, and content creator.',
     verified: true,
     avatar: '/api/avatar?username=ninja',
@@ -779,12 +829,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'pokimane',
     displayName: 'Imane Anys (Pokimane)',
+    entityType: 'person',
     category: 'Gaming & Esports',
     categorySlug: 'gaming',
     followers: '6.7M',
     followerCount: 6700000,
     likes: '85M',
     heartCount: 85000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Gaming enthusiast, variety streamer, and co-founder of RTS talent agency.',
     verified: true,
     avatar: '/api/avatar?username=pokimane',
@@ -802,12 +854,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'timthetatman',
     displayName: 'TimTheTatman',
+    entityType: 'person',
     category: 'Gaming & Esports',
     categorySlug: 'gaming',
     followers: '4.3M',
     followerCount: 4300000,
     likes: '72M',
     heartCount: 72000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Variety FPS streamer sharing funny squad highlights and live reaction moments.',
     verified: true,
     avatar: '/api/avatar?username=timthetatman',
@@ -825,12 +879,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'sypherpk',
     displayName: 'Ali Hassan (SypherPK)',
+    entityType: 'person',
     category: 'Gaming & Esports',
     categorySlug: 'gaming',
     followers: '7.5M',
     followerCount: 7500000,
     likes: '140M',
     heartCount: 140000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Competitive Fortnite creator sharing map updates, tournament tips, and gameplay breakdowns.',
     verified: true,
     avatar: '/api/avatar?username=sypherpk',
@@ -848,12 +904,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'tfue',
     displayName: 'Turner Tenney (Tfue)',
+    entityType: 'person',
     category: 'Gaming & Esports',
     categorySlug: 'gaming',
     followers: '7.9M',
     followerCount: 7900000,
     likes: '95M',
     heartCount: 95000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Esports veteran known for high-skill shooter gameplay and speedrun clips.',
     verified: true,
     avatar: '/api/avatar?username=tfue',
@@ -873,12 +931,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'demibagby',
     displayName: 'Demi Bagby',
+    entityType: 'person',
     category: 'Fitness & Sports',
     categorySlug: 'fitness-sports',
     followers: '14.5M',
     followerCount: 14500000,
     likes: '340M',
     heartCount: 340000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Crossfit athlete, stunt enthusiast, and calisthenics adventurer spreading positive energy.',
     verified: true,
     avatar: '/api/avatar?username=demibagby',
@@ -896,12 +956,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'leanbeefpatty',
     displayName: 'Patty (LeanBeefPatty)',
+    entityType: 'person',
     category: 'Fitness & Sports',
     categorySlug: 'fitness-sports',
     followers: '8.2M',
     followerCount: 8200000,
     likes: '215M',
     heartCount: 215000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Strength athlete and fitness creator mixing gym training tips with lighthearted humor.',
     verified: true,
     avatar: '/api/avatar?username=leanbeefpatty',
@@ -919,12 +981,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'chris_heria',
     displayName: 'Chris Heria',
+    entityType: 'person',
     category: 'Fitness & Sports',
     categorySlug: 'fitness-sports',
     followers: '3.4M',
     followerCount: 3400000,
     likes: '42M',
     heartCount: 42000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Calisthenics coach sharing bodyweight workouts, handstand progressions, and home routines.',
     verified: true,
     avatar: '/api/avatar?username=chris_heria',
@@ -942,12 +1006,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'hybridcalisthenics',
     displayName: 'Hampton (Hybrid Calisthenics)',
+    entityType: 'person',
     category: 'Fitness & Sports',
     categorySlug: 'fitness-sports',
     followers: '5.1M',
     followerCount: 5100000,
     likes: '110M',
     heartCount: 110000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Encouraging, beginner-friendly bodyweight fitness and mobility guides for every age.',
     verified: true,
     avatar: '/api/avatar?username=hybridcalisthenics',
@@ -965,12 +1031,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'cbum',
     displayName: 'Chris Bumstead (CBum)',
+    entityType: 'person',
     category: 'Fitness & Sports',
     categorySlug: 'fitness-sports',
     followers: '9.8M',
     followerCount: 9800000,
     likes: '165M',
     heartCount: 165000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Classic Physique champion sharing bodybuilding training splits, mindset, and prep clips.',
     verified: true,
     avatar: '/api/avatar?username=cbum',
@@ -990,12 +1058,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'charlidamelio',
     displayName: 'Charli D’Amelio',
+    entityType: 'person',
     category: 'Dance & Music',
     categorySlug: 'dance-music',
     followers: '155.4M',
     followerCount: 155400000,
     likes: '11.6B',
     heartCount: 11600000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'All smiles here :) Viral dancer, creator, and entrepreneur from Connecticut.',
     verified: true,
     avatar: '/api/avatar?username=charlidamelio',
@@ -1013,12 +1083,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'bellapoarch',
     displayName: 'Bella Poarch',
+    entityType: 'person',
     category: 'Dance & Music',
     categorySlug: 'dance-music',
     followers: '94.1M',
     followerCount: 94100000,
     likes: '2.3B',
     heartCount: 2300000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Navy veteran, singer, and creator of the most liked video in TikTok history (M to the B).',
     verified: true,
     avatar: '/api/avatar?username=bellapoarch',
@@ -1036,12 +1108,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'addisonre',
     displayName: 'Addison Rae',
+    entityType: 'person',
     category: 'Dance & Music',
     categorySlug: 'dance-music',
     followers: '88.5M',
     followerCount: 88500000,
     likes: '5.9B',
     heartCount: 5900000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Pop singer, actress, and dance icon from Louisiana.',
     verified: true,
     avatar: '/api/avatar?username=addisonre',
@@ -1059,12 +1133,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'dixiedamelio',
     displayName: 'Dixie D’Amelio',
+    entityType: 'person',
     category: 'Dance & Music',
     categorySlug: 'dance-music',
     followers: '55.8M',
     followerCount: 55800000,
     likes: '3.3B',
     heartCount: 3300000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Singer and digital creator sharing behind-the-scenes studio clips and music releases.',
     verified: true,
     avatar: '/api/avatar?username=dixiedamelio',
@@ -1082,12 +1158,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'michael.le',
     displayName: 'Michael Le (JustMaiko)',
+    entityType: 'person',
     category: 'Dance & Music',
     categorySlug: 'dance-music',
     followers: '51.4M',
     followerCount: 51400000,
     likes: '1.5B',
     heartCount: 1500000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Choreographer and dancer known for escalator routines and synchronized group trends.',
     verified: true,
     avatar: '/api/avatar?username=michael.le',
@@ -1107,12 +1185,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'mikaylanogueira',
     displayName: 'Mikayla Nogueira',
+    entityType: 'person',
     category: 'Beauty & Fashion',
     categorySlug: 'beauty-fashion',
     followers: '15.9M',
     followerCount: 15900000,
     likes: '1.4B',
     heartCount: 1400000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Makeup artist sharing detailed product reviews, glam transformations, and foundation tests.',
     verified: true,
     avatar: '/api/avatar?username=mikaylanogueira',
@@ -1130,12 +1210,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'jamescharles',
     displayName: 'James Charles',
+    entityType: 'person',
     category: 'Beauty & Fashion',
     categorySlug: 'beauty-fashion',
     followers: '38.7M',
     followerCount: 38700000,
     likes: '1.1B',
     heartCount: 1100000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Beauty creator known for editorial eyeshadow looks, transitions, and cosmetics tutorials.',
     verified: true,
     avatar: '/api/avatar?username=jamescharles',
@@ -1153,12 +1235,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'hyram',
     displayName: 'Hyram Yarbro',
+    entityType: 'person',
     category: 'Beauty & Fashion',
     categorySlug: 'beauty-fashion',
     followers: '6.1M',
     followerCount: 6100000,
     likes: '280M',
     heartCount: 280000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Skincare specialist breaking down ingredient lists and affordable daily routines.',
     verified: true,
     avatar: '/api/avatar?username=hyram',
@@ -1176,12 +1260,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'abbyroberts',
     displayName: 'Abby Roberts',
+    entityType: 'person',
     category: 'Beauty & Fashion',
     categorySlug: 'beauty-fashion',
     followers: '16.8M',
     followerCount: 16800000,
     likes: '1.3B',
     heartCount: 1300000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'UK makeup artist famous for optical illusion face paint and creative transformation videos.',
     verified: true,
     avatar: '/api/avatar?username=abbyroberts',
@@ -1199,12 +1285,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'wisdomkaye',
     displayName: 'Wisdom Kaye',
+    entityType: 'person',
     category: 'Beauty & Fashion',
     categorySlug: 'beauty-fashion',
     followers: '11.4M',
     followerCount: 11400000,
     likes: '420M',
     heartCount: 420000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Fashion model and stylist creating high-fashion outfit challenges and runway aesthetics.',
     verified: true,
     avatar: '/api/avatar?username=wisdomkaye',
@@ -1224,12 +1312,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'hankgreen',
     displayName: 'Hank Green',
+    entityType: 'person',
     category: 'Education & Science',
     categorySlug: 'education-science',
     followers: '8.2M',
     followerCount: 8200000,
     likes: '710M',
     heartCount: 710000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Science communicator answering everyday biology, astronomy, and curious internet questions.',
     verified: true,
     avatar: '/api/avatar?username=hankgreen',
@@ -1247,12 +1337,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'markrober',
     displayName: 'Mark Rober',
+    entityType: 'person',
     category: 'Education & Science',
     categorySlug: 'education-science',
     followers: '12.6M',
     followerCount: 12600000,
     likes: '190M',
     heartCount: 190000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Former NASA engineer building creative science experiments, obstacle courses, and gadgets.',
     verified: true,
     avatar: '/api/avatar?username=markrober',
@@ -1270,12 +1362,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'nilered',
     displayName: 'Nigel Braun (NileRed)',
+    entityType: 'person',
     category: 'Education & Science',
     categorySlug: 'education-science',
     followers: '4.6M',
     followerCount: 4600000,
     likes: '130M',
     heartCount: 130000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Chemistry creator turning everyday materials into surprising compounds in lab experiments.',
     verified: true,
     avatar: '/api/avatar?username=nilered',
@@ -1293,12 +1387,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'astro_alexandra',
     displayName: 'Alexandra Doten (Astro Alexandra)',
+    entityType: 'person',
     category: 'Education & Science',
     categorySlug: 'education-science',
     followers: '1.9M',
     followerCount: 1900000,
     likes: '62M',
     heartCount: 62000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Space communicator explaining telescope discoveries, planets, and aerospace news.',
     verified: true,
     avatar: '/api/avatar?username=astro_alexandra',
@@ -1316,12 +1412,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'billnye',
     displayName: 'Bill Nye',
+    entityType: 'person',
     category: 'Education & Science',
     categorySlug: 'education-science',
     followers: '9.5M',
     followerCount: 9500000,
     likes: '145M',
     heartCount: 145000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Science educator sharing quick physics demonstrations and climate explainers.',
     verified: true,
     avatar: '/api/avatar?username=billnye',
@@ -1341,12 +1439,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'nasdaily',
     displayName: 'Nuseir Yassin (Nas Daily)',
+    entityType: 'person',
     category: 'Travel & Lifestyle',
     categorySlug: 'travel-adventure',
     followers: '8.7M',
     followerCount: 8700000,
     likes: '185M',
     heartCount: 185000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'One-minute stories highlighting extraordinary people, cultures, and places around the globe.',
     verified: true,
     avatar: '/api/avatar?username=nasdaily',
@@ -1364,12 +1464,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'drewbinsky',
     displayName: 'Drew Binsky',
+    entityType: 'person',
     category: 'Travel & Lifestyle',
     categorySlug: 'travel-adventure',
     followers: '2.8M',
     followerCount: 2800000,
     likes: '68M',
     heartCount: 68000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'World traveler documenting every country with cultural stories and local street food guides.',
     verified: true,
     avatar: '/api/avatar?username=drewbinsky',
@@ -1387,12 +1489,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'samkolder',
     displayName: 'Sam Kolder',
+    entityType: 'person',
     category: 'Travel & Lifestyle',
     categorySlug: 'travel-adventure',
     followers: '1.6M',
     followerCount: 1600000,
     likes: '24M',
     heartCount: 24000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Travel filmmaker creating cinematic drone transitions and nature expedition reels.',
     verified: true,
     avatar: '/api/avatar?username=samkolder',
@@ -1410,12 +1514,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'yes_theory',
     displayName: 'Yes Theory',
+    entityType: 'organization',
     category: 'Travel & Lifestyle',
     categorySlug: 'travel-adventure',
     followers: '4.1M',
     followerCount: 4100000,
     likes: '98M',
     heartCount: 98000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Seek discomfort through spontaneous travel adventures and meeting strangers worldwide.',
     verified: true,
     avatar: '/api/avatar?username=yes_theory',
@@ -1433,12 +1539,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'lexie.limitless',
     displayName: 'Lexie Alford (Lexie Limitless)',
+    entityType: 'person',
     category: 'Travel & Lifestyle',
     categorySlug: 'travel-adventure',
     followers: '1.1M',
     followerCount: 1100000,
     likes: '19M',
     heartCount: 19000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Global explorer sharing solo travel safety tips, itineraries, and road trip adventures.',
     verified: true,
     avatar: '/api/avatar?username=lexie.limitless',
@@ -1458,12 +1566,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'thatlittlepuff',
     displayName: 'That Little Puff',
+    entityType: 'pet',
     category: 'Pets & Animals',
     categorySlug: 'pets-animals',
     followers: '33.6M',
     followerCount: 33600000,
     likes: '650M',
     heartCount: 650000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Adorable cooking and life-hack cat famous for miniature kitchen inventions.',
     verified: true,
     avatar: '/api/avatar?username=thatlittlepuff',
@@ -1481,12 +1591,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'tuckerbudzyn',
     displayName: 'Tucker Budzyn',
+    entityType: 'pet',
     category: 'Pets & Animals',
     categorySlug: 'pets-animals',
     followers: '11.4M',
     followerCount: 11400000,
     likes: '340M',
     heartCount: 340000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Expressive Golden Retriever tasting funny treats and reacting to hilarious challenges.',
     verified: true,
     avatar: '/api/avatar?username=tuckerbudzyn',
@@ -1504,12 +1616,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'jiffpom',
     displayName: 'Jiffpom',
+    entityType: 'pet',
     category: 'Pets & Animals',
     categorySlug: 'pets-animals',
     followers: '20.4M',
     followerCount: 20400000,
     likes: '515M',
     heartCount: 515000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'World famous Pomeranian performing cute tricks, outfits, and seasonal skits.',
     verified: true,
     avatar: '/api/avatar?username=jiffpom',
@@ -1527,12 +1641,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'itsdougthepug',
     displayName: 'Doug The Pug',
+    entityType: 'pet',
     category: 'Pets & Animals',
     categorySlug: 'pets-animals',
     followers: '6.1M',
     followerCount: 6100000,
     likes: '140M',
     heartCount: 140000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'King of Pop Culture pug starring in cozy lifestyle and snack videos.',
     verified: true,
     avatar: '/api/avatar?username=itsdougthepug',
@@ -1550,12 +1666,14 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'nala_cat',
     displayName: 'Nala Cat',
+    entityType: 'pet',
     category: 'Pets & Animals',
     categorySlug: 'pets-animals',
     followers: '2.3M',
     followerCount: 2300000,
     likes: '48M',
     heartCount: 48000000,
+    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Rescue Siamese-tabby mix sharing heartwarming daily moments and cat tips.',
     verified: true,
     avatar: '/api/avatar?username=nala_cat',
@@ -1572,8 +1690,26 @@ export const CREATORS: CreatorData[] = [
   },
 ];
 
+export function isValidCreatorHandleFormat(username: string): boolean {
+  const clean = username.toLowerCase().replace(/^@+/, '').trim();
+  if (!clean || !HANDLE_PATTERN.test(clean)) return false;
+  if (clean === '.' || clean === '..' || clean.includes('..')) {
+    return false;
+  }
+  return true;
+}
+
+export function getCreatorTikTokUrl(username: string): string {
+  const clean = username.toLowerCase().replace(/^@+/, '').trim();
+  if (!isValidCreatorHandleFormat(clean)) {
+    return '';
+  }
+  return `https://www.tiktok.com/@${clean}`;
+}
+
 export function getCreatorByUsername(username: string): CreatorData | undefined {
-  const clean = username.toLowerCase().replace(/^@/, '').trim();
+  const clean = username.toLowerCase().replace(/^@+/, '').trim();
+  if (!isValidCreatorHandleFormat(clean)) return undefined;
   return CREATORS.find((c) => c.username.toLowerCase() === clean);
 }
 
@@ -1590,23 +1726,166 @@ export function getRelatedCreators(
   categorySlug?: string,
   limit = 6
 ): CreatorData[] {
-  const clean = username.toLowerCase().replace(/^@/, '').trim();
-  const sameCategory = categorySlug
-    ? CREATORS.filter(
-        (c) =>
-          c.categorySlug === categorySlug &&
-          c.username.toLowerCase() !== clean
-      )
-    : [];
+  const clean = username.toLowerCase().replace(/^@+/, '').trim();
+  const safeLimit = Math.max(1, limit);
 
-  if (sameCategory.length >= limit) {
-    return sameCategory.slice(0, limit);
+  if (categorySlug) {
+    const inCategory = CREATORS.filter((c) => c.categorySlug === categorySlug);
+    const currentIndex = inCategory.findIndex(
+      (c) => c.username.toLowerCase() === clean
+    );
+    const peers = inCategory.filter((c) => c.username.toLowerCase() !== clean);
+
+    if (peers.length === 0) {
+      return [];
+    }
+
+    if (currentIndex > 0 && peers.length > 1) {
+      const offset = currentIndex % peers.length;
+      const rotated = [...peers.slice(offset), ...peers.slice(0, offset)];
+      return rotated.slice(0, safeLimit);
+    }
+
+    return peers.slice(0, safeLimit);
   }
 
-  const seen = new Set<string>([
-    clean,
-    ...sameCategory.map((c) => c.username.toLowerCase()),
-  ]);
-  const fallback = CREATORS.filter((c) => !seen.has(c.username.toLowerCase()));
-  return [...sameCategory, ...fallback].slice(0, limit);
+  // When no category context exists (e.g., unknown profile lookup), return a
+  // multi-category discovery sample instead of repeating one single category.
+  const seenCategories = new Set<string>();
+  const diverseSample: CreatorData[] = [];
+
+  for (const candidate of CREATORS) {
+    if (candidate.username.toLowerCase() === clean) continue;
+    if (seenCategories.has(candidate.categorySlug)) continue;
+    seenCategories.add(candidate.categorySlug);
+    diverseSample.push(candidate);
+    if (diverseSample.length >= safeLimit) {
+      return diverseSample;
+    }
+  }
+
+  return diverseSample;
+}
+
+export function validateCreatorsDataset(): DatasetValidationResult {
+  const errors: string[] = [];
+  const categoryMap = new Map<string, CategoryData>();
+  const categorySlugSet = new Set<string>();
+
+  for (const cat of CATEGORIES) {
+    if (!cat.slug || !/^[a-z0-9-]+$/.test(cat.slug)) {
+      errors.push(`Invalid category slug: "${cat.slug}".`);
+    }
+    if (categorySlugSet.has(cat.slug)) {
+      errors.push(`Duplicate category slug: "${cat.slug}".`);
+    }
+    categorySlugSet.add(cat.slug);
+    categoryMap.set(cat.slug, cat);
+
+    if (!cat.name.trim() || !cat.shortDescription.trim() || !cat.seoDescription.trim()) {
+      errors.push(`Category "${cat.slug}" has missing title or description fields.`);
+    }
+    if (!Array.isArray(cat.trendingTags) || cat.trendingTags.length < 2) {
+      errors.push(`Category "${cat.slug}" must include at least 2 trending tags.`);
+    }
+    if (!Array.isArray(cat.faqs) || cat.faqs.length < 2) {
+      errors.push(`Category "${cat.slug}" must include at least 2 FAQs.`);
+    }
+    if (new Set(cat.creatorUsernames).size !== cat.creatorUsernames.length) {
+      errors.push(`Category "${cat.slug}" has duplicate creatorUsernames entries.`);
+    }
+  }
+
+  const seenUsernames = new Set<string>();
+  const creatorMap = new Map<string, CreatorData>();
+
+  for (const creator of CREATORS) {
+    const normalized = creator.username.toLowerCase();
+    if (creator.username !== normalized || !isValidCreatorHandleFormat(creator.username)) {
+      errors.push(`Invalid creator username format: "${creator.username}".`);
+    }
+    if (seenUsernames.has(normalized)) {
+      errors.push(`Duplicate creator username: "${creator.username}".`);
+    }
+    seenUsernames.add(normalized);
+    creatorMap.set(normalized, creator);
+
+    if (
+      creator.entityType !== 'person' &&
+      creator.entityType !== 'organization' &&
+      creator.entityType !== 'pet'
+    ) {
+      errors.push(`Creator "@${creator.username}" has invalid entityType.`);
+    }
+
+    if (!SNAPSHOT_DATE_PATTERN.test(creator.snapshotDate)) {
+      errors.push(`Creator "@${creator.username}" has invalid snapshotDate.`);
+    }
+
+    if (
+      !creator.displayName.trim() ||
+      !creator.bio.trim() ||
+      !creator.knownFor.trim() ||
+      !creator.contentStyle.trim() ||
+      !creator.country.trim() ||
+      !creator.followers.trim() ||
+      !creator.likes.trim()
+    ) {
+      errors.push(`Creator "@${creator.username}" has empty required identity or bio fields.`);
+    }
+
+    if (
+      !Number.isFinite(creator.followerCount) ||
+      creator.followerCount <= 0 ||
+      !Number.isFinite(creator.heartCount) ||
+      creator.heartCount <= 0
+    ) {
+      errors.push(`Creator "@${creator.username}" has invalid numeric follower or heart counts.`);
+    }
+
+    if (!Array.isArray(creator.postingTopics) || creator.postingTopics.length < 2) {
+      errors.push(`Creator "@${creator.username}" must have at least 2 postingTopics.`);
+    }
+    if (!Array.isArray(creator.highlights) || creator.highlights.length < 2) {
+      errors.push(`Creator "@${creator.username}" must have at least 2 highlights.`);
+    }
+
+    const cat = categoryMap.get(creator.categorySlug);
+    if (!cat) {
+      errors.push(
+        `Creator "@${creator.username}" references unknown categorySlug "${creator.categorySlug}".`
+      );
+    } else {
+      if (creator.category !== cat.name) {
+        errors.push(
+          `Creator "@${creator.username}" category name "${creator.category}" does not match "${cat.name}".`
+        );
+      }
+      if (!cat.creatorUsernames.includes(creator.username)) {
+        errors.push(
+          `Creator "@${creator.username}" is missing from category "${cat.slug}" creatorUsernames.`
+        );
+      }
+    }
+  }
+
+  for (const cat of CATEGORIES) {
+    for (const handle of cat.creatorUsernames) {
+      const record = creatorMap.get(handle.toLowerCase());
+      if (!record) {
+        errors.push(
+          `Category "${cat.slug}" lists unknown creator "@${handle}" in creatorUsernames.`
+        );
+      } else if (record.categorySlug !== cat.slug) {
+        errors.push(
+          `Category "${cat.slug}" lists "@${handle}", whose categorySlug is "${record.categorySlug}".`
+        );
+      }
+    }
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+  };
 }

@@ -178,6 +178,54 @@ for (const langInfo of i18nTypes.SUPPORTED_LANGUAGES) {
   }
 }
 
+// 1b. Validate Creator Dataset Integrity (Milestone 3)
+const datasetValidation = creatorsModule.validateCreatorsDataset();
+if (!datasetValidation.valid) {
+  for (const err of datasetValidation.errors) {
+    addError('CreatorDataset', err);
+  }
+}
+
+for (const creator of creatorsModule.CREATORS) {
+  const tikTokUrl = creatorsModule.getCreatorTikTokUrl(creator.username);
+  if (!tikTokUrl.startsWith('https://www.tiktok.com/@')) {
+    addError(
+      'CreatorDataset',
+      `getCreatorTikTokUrl failed for "@${creator.username}".`
+    );
+  }
+
+  const related = creatorsModule.getRelatedCreators(
+    creator.username,
+    creator.categorySlug,
+    6
+  );
+  if (related.length < 4) {
+    addError(
+      'InternalLinking',
+      `Creator "@${creator.username}" has fewer than 4 related category peers (${related.length}).`
+    );
+  }
+  for (const peer of related) {
+    if (peer.username === creator.username) {
+      addError(
+        'InternalLinking',
+        `getRelatedCreators returned self-link for "@${creator.username}".`
+      );
+    }
+    if (peer.categorySlug !== creator.categorySlug) {
+      addError(
+        'InternalLinking',
+        `getRelatedCreators for "@${creator.username}" (${creator.categorySlug}) included cross-category filler "@${peer.username}" (${peer.categorySlug}).`
+      );
+    }
+  }
+}
+
+if (creatorsModule.getCreatorTikTokUrl('invalid handle!') !== '') {
+  addError('CreatorDataset', 'getCreatorTikTokUrl accepted an invalid handle.');
+}
+
 // 2. Audit 10-language UI_DICTIONARIES & PAGE_DICTIONARIES completeness
 function auditDictionarySet(dictName, dicts) {
   const master = dicts.en || {};
@@ -329,7 +377,7 @@ for (const def of registryModule.SEO_PAGE_REGISTRY) {
   }
 }
 
-// 5. Audit All Indexable Pages, Categories & Curated Creators for Unique Metadata & Quality Gates
+// 5. Audit All Indexable Pages, Categories & Curated Creators for Unique Metadata, Parity & Quality Gates
 let creatorLocaleParityGapCount = 0;
 
 for (const lang of SUPPORTED_LANGS) {
@@ -428,6 +476,46 @@ for (const lang of SUPPORTED_LANGS) {
       creatorLocaleParityGapCount += 1;
     }
 
+    const localized = categoryFaqModule.getLocalizedCreatorProfile(creator, lang);
+    if (lang !== 'en') {
+      if (
+        localized.bio === creator.bio ||
+        localized.knownFor === creator.knownFor ||
+        localized.contentStyle === creator.contentStyle
+      ) {
+        addError(
+          'InternationalSEO',
+          `Localized creator "${creator.username}" (${lang}) has untranslated English fields.`
+        );
+      }
+    }
+
+    for (const textVal of [
+      localized.bio,
+      localized.knownFor,
+      localized.contentStyle,
+      ...localized.postingTopics,
+      ...localized.highlights,
+    ]) {
+      checkCopyHygiene(`CreatorData.${lang}/${creator.username}`, textVal);
+    }
+
+    const faqs = categoryFaqModule.getLocalizedCreatorFaqs(creator, lang);
+    if (!Array.isArray(faqs) || faqs.length < 3) {
+      addError('SEO', `Creator "@${creator.username}" (${lang}) has fewer than 3 FAQs.`);
+    } else {
+      for (const faq of faqs) {
+        checkCopyHygiene(`CreatorFAQ.${lang}/${creator.username}`, faq.q);
+        checkCopyHygiene(`CreatorFAQ.${lang}/${creator.username}`, faq.a);
+        if (lang !== 'en' && faq.a.includes(creator.knownFor)) {
+          addError(
+            'InternationalSEO',
+            `Creator FAQ for "@${creator.username}" (${lang}) leaked English knownFor string.`
+          );
+        }
+      }
+    }
+
     const meta = qualityModule.buildCreatorSeoMeta(creator, lang);
     registerMeta(`profile/${creator.username}`, meta.title, meta.description);
     checkCopyHygiene(`CreatorMeta.${lang}/${creator.username}.title`, meta.title);
@@ -445,13 +533,19 @@ for (const lang of SUPPORTED_LANGS) {
         `Creator description for "@${creator.username}" (${lang}) exceeds 160 chars (${meta.description.length}).`
       );
     }
+    if (meta.description.endsWith('...')) {
+      addError(
+        'SEO',
+        `Creator description for "@${creator.username}" (${lang}) was truncated mid-sentence ("...").`
+      );
+    }
   }
 }
 
 if (creatorLocaleParityGapCount > 0) {
-  addWarning(
+  addError(
     'InternationalSEO',
-    `${creatorLocaleParityGapCount} localized creator profile views still rely on English bio/editorial attributes in lib/creators-data.ts (tracked for Milestone 3).`
+    `${creatorLocaleParityGapCount} localized creator profile views still lack full localized parity.`
   );
 }
 
@@ -483,12 +577,18 @@ if (invalidAssessment.indexable || invalidAssessment.follow) {
   );
 }
 
-const knownAssessment = qualityModule.assessCreatorProfileQuality('khaby.lame', 'en');
-if (!knownAssessment.indexable || !knownAssessment.sitemapEligible || !knownAssessment.includeHreflang) {
-  addError(
-    'IndexationGuard',
-    'Qualified creator @khaby.lame must pass indexation, sitemap, and hreflang checks.'
-  );
+for (const lang of SUPPORTED_LANGS) {
+  const knownAssessment = qualityModule.assessCreatorProfileQuality('khaby.lame', lang);
+  if (
+    !knownAssessment.indexable ||
+    !knownAssessment.sitemapEligible ||
+    !knownAssessment.includeHreflang
+  ) {
+    addError(
+      'IndexationGuard',
+      `Qualified creator @khaby.lame (${lang}) must pass indexation, sitemap, and hreflang checks.`
+    );
+  }
 }
 
 // 7. Audit app/**/page.tsx routes for Registry Registration, Metadata, Canonicals, and <h1>
@@ -564,7 +664,7 @@ for (const pageFile of pageFiles) {
   }
 }
 
-// Verify profile and category routes enforce decoding, notFound, and permanentRedirect
+// Verify profile and category routes enforce decoding, notFound, permanentRedirect, and entity schemas
 const profilePageSrc = fs.readFileSync(
   path.join(ROOT_DIR, 'app/profile/[username]/page.tsx'),
   'utf8'
@@ -575,10 +675,25 @@ for (const token of [
   'permanentRedirect(',
   'assessCreatorProfileQuality',
   'buildCreatorSeoMeta',
+  'getLocalizedCreatorProfile',
+  'getCreatorTikTokUrl',
+  "'Organization'",
+  "'Thing'",
 ]) {
   if (!profilePageSrc.includes(token)) {
     addError('DynamicRoutes', `app/profile/[username]/page.tsx missing safeguard "${token}".`);
   }
+}
+
+const profileSeoSrc = fs.readFileSync(
+  path.join(ROOT_DIR, 'components/ProfileSeoSection.tsx'),
+  'utf8'
+);
+if (profileSeoSrc.includes('Verified Public Value')) {
+  addError(
+    'DataAccuracy',
+    'components/ProfileSeoSection.tsx must not label curated snapshot figures as "Verified Public Value".'
+  );
 }
 
 const categoryPageSrc = fs.readFileSync(
