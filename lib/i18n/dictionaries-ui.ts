@@ -18,7 +18,7 @@ const EN_UI: TranslationMap = {
   'nav.tool.mp3.label': 'Audio MP3 Downloader',
   'nav.tool.mp3.desc': 'Save original audio sound',
   'nav.tool.viewer.label': 'Profile Viewer',
-  'nav.tool.viewer.desc': 'Check profiles and view count',
+  'nav.tool.viewer.desc': 'View public profiles without account',
   'nav.tool.story.label': 'Story Downloader',
   'nav.tool.story.desc': 'Save stories before they expire',
   'nav.tool.photo.label': 'Photo & Slideshow',
@@ -35,7 +35,7 @@ const EN_UI: TranslationMap = {
   'nav.tool.caption.desc': 'Generate video hooks and hashtags',
 
   'footer.tagline':
-    'Free web utility to inspect public TikTok profiles anonymously, stream videos smoothly, and download clean HD MP4 videos and MP3 audio tracks without watermark.',
+    'Free web utility to inspect public TikTok profiles anonymously without an account, watch videos smoothly, and save clean HD MP4 videos and MP3 audio tracks.',
   'footer.aboutUs': 'About us',
   'footer.howToUse': 'How to use',
   'footer.topCreators': 'Top Creators',
@@ -72,9 +72,9 @@ const EN_UI: TranslationMap = {
   'breadcrumb.categories': 'Categories',
 
   'hero.homeTitle':
-    'Free TikTok Profile Viewer, HD Video Downloader & MP3 Audio Extractor Without Watermark',
+    'Anonymous TikTok Profile Viewer Without Account & HD Video',
   'hero.homeSubtitle':
-    'Inspect public TikTok profiles anonymously with no login, watch videos smoothly, and download free HD MP4 videos and MP3 audio without watermark.',
+    'View public TikTok profiles anonymously without an account or login, watch videos smoothly, and save watermark-free HD MP4 videos and MP3 audio.',
   'hero.ctaCreators': 'Browse Top Creators',
   'hero.ctaTools': 'Explore Free Tools',
   'hero.ctaHowItWorks': 'See How It Works',
@@ -253,8 +253,8 @@ const EN_UI: TranslationMap = {
   'tools.t1Desc': 'Save original 1080p MP4 videos with no watermark.',
   'tools.t2Title': 'Audio MP3 Extractor',
   'tools.t2Desc': 'Extract background audio and sounds in clean MP3.',
-  'tools.t3Title': 'Anonymous Viewer',
-  'tools.t3Desc': 'View profile data and follower counts anonymously.',
+  'tools.t3Title': 'Anonymous Profile Viewer',
+  'tools.t3Desc': 'View public profile details and follower counts without login.',
   'tools.t4Title': 'Profile Analytics',
   'tools.t4Desc': 'Inspect engagement rate, average views, and post stats.',
   'tools.t5Title': 'Story Downloader',
@@ -312,7 +312,7 @@ const EN_UI: TranslationMap = {
     'Nobody knows you viewed their profile. No sign-up required, and your activity stays private.',
 
   'schema.webAppDesc':
-    'Free TikTok profile viewer, video player, and watermark-free HD MP4 video and MP3 audio downloader.',
+    'Free anonymous TikTok profile viewer without an account, browser video player, and watermark-free HD MP4 and MP3 downloader.',
   'schema.faq1Q': 'How do I download TikTok videos without watermark for free?',
   'schema.faq1A':
     'Type the creator username in the search box, click on the video you want, and click Download HD Video. The video will save directly to your device without any watermark.',
@@ -344,7 +344,7 @@ const AR_UI: TranslationMap = {
   'nav.tool.mp3.label': 'تنزيل صوت MP3',
   'nav.tool.mp3.desc': 'حفظ الصوت الأصلي بجودة عالية',
   'nav.tool.viewer.label': 'عارض الملفات',
-  'nav.tool.viewer.desc': 'فحص الحسابات وعدد المشاهدات',
+  'nav.tool.viewer.desc': 'تصفح الحسابات العامة بدون تسجيل',
   'nav.tool.story.label': 'تنزيل القصص',
   'nav.tool.story.desc': 'حفظ القصص قبل انتهائها',
   'nav.tool.photo.label': 'الصور والعروض',
@@ -361,7 +361,7 @@ const AR_UI: TranslationMap = {
   'nav.tool.caption.desc': 'إنشاء خطافات جذابة ووسوم',
 
   'footer.tagline':
-    'أداة ويب مجانية لتصفح ملفات تيك توك العامة بسرية بدون تسجيل دخول، ومشاهدة الفيديوهات بسلاسة، وتنزيل مقاطع MP4 بجودة HD وصوتيات MP3 بدون علامة مائية.',
+    'أداة ويب مجانية لتصفح ملفات تيك توك العامة بسرية بدون حساب أو تسجيل دخول، ومشاهدة الفيديوهات بسلاسة، وتنزيل MP4 HD و MP3 بدون علامة مائية.',
   'footer.aboutUs': 'من نحن',
   'footer.howToUse': 'طريقة الاستخدام',
   'footer.topCreators': 'أشهر المبدعين',
@@ -397,9 +397,9 @@ const AR_UI: TranslationMap = {
   'breadcrumb.topCreators': 'أشهر المبدعين',
   'breadcrumb.categories': 'التصنيفات',
 
-  'hero.homeTitle': 'عارض حسابات تيك توك مجاني، تنزيل فيديو HD وصوتيات MP3 بدون علامة مائية',
+  'hero.homeTitle': 'عارض حسابات تيك توك بدون حساب: تصفح سري وفيديو HD مجاناً',
   'hero.homeSubtitle':
-    'تصفح حسابات تيك توك العامة بسرية تامة بدون تسجيل دخول، وشاهد الفيديوهات بسلاسة، واحفظ فيديوهات MP4 عالية الدقة وملفات الصوت MP3 مجاناً.',
+    'تصفح حسابات تيك توك العامة بسرية تامة بدون حساب أو تسجيل دخول، وشاهد المقاطع بسلاسة مع حفظ فيديو MP4 HD وصوت MP3 بدون علامة مائية.',
   'hero.ctaCreators': 'تصفح أشهر المبدعين',
   'hero.ctaTools': 'استكشف الأدوات المجانية',
   'hero.ctaHowItWorks': 'تعرف على طريقة العمل',
@@ -577,7 +577,7 @@ const AR_UI: TranslationMap = {
   'tools.t2Title': 'استخراج صوت MP3',
   'tools.t2Desc': 'استخرج الموسيقى الخلفية والأصوات بصيغة MP3 نقية.',
   'tools.t3Title': 'عارض الحسابات السري',
-  'tools.t3Desc': 'شاهد بيانات الملف وعدد المتابعين بشكل مجهول تماماً.',
+  'tools.t3Desc': 'شاهد بيانات الملف وعدد المتابعين بشكل مجهول بدون تسجيل.',
   'tools.t4Title': 'إحصائيات الحساب',
   'tools.t4Desc': 'افحص معدل التفاعل ومتوسط المشاهدات وأداء المقاطع.',
   'tools.t5Title': 'تنزيل القصص',
@@ -632,7 +632,7 @@ const AR_UI: TranslationMap = {
   'home.privateDesc': 'لا أحد يعلم أنك شاهدت ملفه. بدون تسجيل دخول وبخصوصية كاملة.',
 
   'schema.webAppDesc':
-    'عارض حسابات تيك توك مجاني ومشغل فيديو وأداة تنزيل MP4 بجودة HD بدون علامة مائية واستخراج صوت MP3.',
+    'عارض حسابات تيك توك سري مجاني بدون حساب لتصفح الملفات العامة، ومشغل فيديو وتنزيل MP4 HD و MP3 بدون علامة مائية.',
   'schema.faq1Q': 'كيف أنزل فيديوهات تيك توك بدون علامة مائية مجاناً؟',
   'schema.faq1A':
     'اكتب اسم مستخدم المبدع في مربع البحث، واضغط على الفيديو المطلوب، ثم اضغط على تنزيل فيديو HD لحفظه مباشرة بدون علامة مائية.',
@@ -664,7 +664,7 @@ const FR_UI: TranslationMap = {
   'nav.tool.mp3.label': 'Téléchargeur Audio MP3',
   'nav.tool.mp3.desc': 'Enregistrer le son original',
   'nav.tool.viewer.label': 'Visionneuse de Profil',
-  'nav.tool.viewer.desc': 'Voir les profils et statistiques',
+  'nav.tool.viewer.desc': 'Voir les profils publics sans compte',
   'nav.tool.story.label': 'Téléchargeur de Stories',
   'nav.tool.story.desc': 'Sauvegarder avant expiration',
   'nav.tool.photo.label': 'Photos & Diaporamas',
@@ -681,7 +681,7 @@ const FR_UI: TranslationMap = {
   'nav.tool.caption.desc': 'Créer accroches et hashtags',
 
   'footer.tagline':
-    'Outil web gratuit pour consulter les profils TikTok publics anonymement sans connexion, lire les vidéos avec fluidité et télécharger des vidéos MP4 HD et MP3 sans filigrane.',
+    'Outil web gratuit pour consulter les profils TikTok publics anonymement sans compte, lire les vidéos avec fluidité et sauver des MP4 HD et MP3 sans filigrane.',
   'footer.aboutUs': 'À propos',
   'footer.howToUse': 'Mode d’emploi',
   'footer.topCreators': 'Top Créateurs',
@@ -718,9 +718,9 @@ const FR_UI: TranslationMap = {
   'breadcrumb.categories': 'Catégories',
 
   'hero.homeTitle':
-    'Visionneuse de Profils TikTok Gratuite, Téléchargeur Vidéo HD MP4 & Extracteur Audio MP3 Sans Filigrane',
+    'Visionneuse Profil TikTok Anonyme Sans Compte & Vidéo HD',
   'hero.homeSubtitle':
-    'Consultez les profils publics TikTok anonymement sans connexion, regardez les vidéos sans ralentissement et téléchargez gratuitement des MP4 HD sans filigrane et des pistes MP3.',
+    'Consultez des profils TikTok publics anonymement et sans compte, regardez les vidéos avec fluidité et sauvez des MP4 HD sans filigrane et MP3.',
   'hero.ctaCreators': 'Parcourir les Créateurs',
   'hero.ctaTools': 'Explorer les Outils',
   'hero.ctaHowItWorks': 'Comment ça marche',
@@ -899,8 +899,8 @@ const FR_UI: TranslationMap = {
   'tools.t1Desc': 'Enregistrez des MP4 1080p originaux sans filigrane.',
   'tools.t2Title': 'Extracteur Audio MP3',
   'tools.t2Desc': 'Extrayez la musique et les voix au format MP3.',
-  'tools.t3Title': 'Visionneuse Anonyme',
-  'tools.t3Desc': 'Consultez les profils et abonnés anonymement.',
+  'tools.t3Title': 'Visionneuse de Profil Anonyme',
+  'tools.t3Desc': 'Consultez les profils publics et abonnés sans connexion.',
   'tools.t4Title': 'Analytique de Profil',
   'tools.t4Desc': 'Analysez taux d’engagement et vues moyennes.',
   'tools.t5Title': 'Téléchargeur de Stories',
@@ -955,7 +955,7 @@ const FR_UI: TranslationMap = {
   'home.privateDesc': 'Personne ne sait que vous avez visité son profil. Sans inscription.',
 
   'schema.webAppDesc':
-    'Visionneuse de profils TikTok gratuite, lecteur vidéo et téléchargeur HD MP4 sans filigrane et audio MP3.',
+    'Visionneuse anonyme de profils TikTok sans compte, lecteur vidéo navigateur et téléchargeur HD MP4 sans filigrane et MP3.',
   'schema.faq1Q': 'Comment télécharger des vidéos TikTok sans filigrane gratuitement ?',
   'schema.faq1A':
     'Saisissez le pseudo du créateur dans la barre de recherche, cliquez sur la vidéo souhaitée puis sur Télécharger Vidéo HD.',
@@ -987,7 +987,7 @@ const ES_UI: TranslationMap = {
   'nav.tool.mp3.label': 'Descargador Audio MP3',
   'nav.tool.mp3.desc': 'Guarda el sonido original en MP3',
   'nav.tool.viewer.label': 'Visor de Perfiles',
-  'nav.tool.viewer.desc': 'Consulta perfiles y estadísticas',
+  'nav.tool.viewer.desc': 'Ver perfiles públicos sin cuenta',
   'nav.tool.story.label': 'Descargador de Historias',
   'nav.tool.story.desc': 'Guarda historias antes de expirar',
   'nav.tool.photo.label': 'Fotos y Carruseles',
@@ -1004,7 +1004,7 @@ const ES_UI: TranslationMap = {
   'nav.tool.caption.desc': 'Crea ganchos y hashtags virales',
 
   'footer.tagline':
-    'Herramienta web gratuita para ver perfiles públicos de TikTok de forma anónima sin registro, reproducir videos sin cortes y descargar MP4 HD y audio MP3 sin marca de agua.',
+    'Herramienta web gratuita para ver perfiles públicos de TikTok anónimamente sin cuenta, reproducir videos sin cortes y guardar MP4 HD y MP3 sin marca de agua.',
   'footer.aboutUs': 'Sobre nosotros',
   'footer.howToUse': 'Cómo usar',
   'footer.topCreators': 'Top Creadores',
@@ -1041,9 +1041,9 @@ const ES_UI: TranslationMap = {
   'breadcrumb.categories': 'Categorías',
 
   'hero.homeTitle':
-    'Visor de Perfiles de TikTok Gratis, Descargador de Videos HD MP4 y Audio MP3 Sin Marca de Agua',
+    'Visor de Perfiles TikTok Anónimo Sin Cuenta y Video HD',
   'hero.homeSubtitle':
-    'Inspecciona perfiles públicos de TikTok de forma anónima y sin iniciar sesión, mira videos sin cortes y descarga MP4 HD sin marca de agua y MP3 gratis.',
+    'Consulta perfiles públicos de TikTok de forma anónima y sin cuenta, mira videos sin cortes y guarda MP4 HD sin marca de agua y audio MP3 gratis.',
   'hero.ctaCreators': 'Ver Top Creadores',
   'hero.ctaTools': 'Explorar Herramientas',
   'hero.ctaHowItWorks': 'Cómo Funciona',
@@ -1222,8 +1222,8 @@ const ES_UI: TranslationMap = {
   'tools.t1Desc': 'Guarda videos MP4 1080p originales sin marca de agua.',
   'tools.t2Title': 'Extractor Audio MP3',
   'tools.t2Desc': 'Extrae la música de fondo y sonidos en MP3 limpio.',
-  'tools.t3Title': 'Visor Anónimo',
-  'tools.t3Desc': 'Consulta datos del perfil y seguidores de forma anónima.',
+  'tools.t3Title': 'Visor Anónimo de Perfiles',
+  'tools.t3Desc': 'Consulta datos del perfil y seguidores sin cuenta.',
   'tools.t4Title': 'Analítica de Perfiles',
   'tools.t4Desc': 'Revisa tasas de interacción y vistas promedio.',
   'tools.t5Title': 'Descargador de Historias',
@@ -1278,7 +1278,7 @@ const ES_UI: TranslationMap = {
   'home.privateDesc': 'Nadie sabrá que viste su perfil. Sin registro y con total privacidad.',
 
   'schema.webAppDesc':
-    'Visor gratuito de perfiles de TikTok, reproductor de video y descargador de MP4 HD sin marca de agua y audio MP3.',
+    'Visor anónimo de perfiles de TikTok sin cuenta, reproductor web y descargador gratuito de MP4 HD sin marca de agua y MP3.',
   'schema.faq1Q': '¿Cómo descargo videos de TikTok sin marca de agua gratis?',
   'schema.faq1A':
     'Escribe el usuario del creador en el buscador, haz clic en el video deseado y pulsa Descargar Video HD para guardarlo sin marca de agua.',
@@ -1310,7 +1310,7 @@ const DE_UI: TranslationMap = {
   'nav.tool.mp3.label': 'Audio MP3 Downloader',
   'nav.tool.mp3.desc': 'Originalton als MP3 speichern',
   'nav.tool.viewer.label': 'Profil-Viewer',
-  'nav.tool.viewer.desc': 'Profile und Aufrufe prüfen',
+  'nav.tool.viewer.desc': 'Öffentliche Profile ohne Konto ansehen',
   'nav.tool.story.label': 'Story Downloader',
   'nav.tool.story.desc': 'Stories vor Ablauf sichern',
   'nav.tool.photo.label': 'Fotos & Diashows',
@@ -1327,7 +1327,7 @@ const DE_UI: TranslationMap = {
   'nav.tool.caption.desc': 'Hooks und Hashtags erstellen',
 
   'footer.tagline':
-    'Kostenloses Web-Tool zum anonymen Ansehen öffentlicher TikTok-Profile ohne Login, flüssigen Abspielen und Herunterladen von HD-MP4-Videos und MP3-Audio ohne Wasserzeichen.',
+    'Kostenloses Web-Tool zum anonymen Ansehen öffentlicher TikTok-Profile ohne Konto, flüssigen Abspielen und Speichern von HD-MP4 und MP3 ohne Wasserzeichen.',
   'footer.aboutUs': 'Über uns',
   'footer.howToUse': 'Anleitung',
   'footer.topCreators': 'Top Creator',
@@ -1364,9 +1364,9 @@ const DE_UI: TranslationMap = {
   'breadcrumb.categories': 'Kategorien',
 
   'hero.homeTitle':
-    'Kostenloser TikTok Profil-Viewer, HD MP4 Video Downloader & MP3 Audio ohne Wasserzeichen',
+    'Anonymer TikTok Profil-Viewer Ohne Konto & HD-Video',
   'hero.homeSubtitle':
-    'Sieh dir öffentliche TikTok-Profile anonym ohne Anmeldung an, spiele Videos flüssig ab und speichere HD-MP4-Videos sowie MP3-Audio kostenlos ohne Wasserzeichen.',
+    'Öffentliche TikTok-Profile anonym und ohne Konto ansehen, Videos flüssig abspielen und HD-MP4-Videos sowie MP3-Audio kostenlos ohne Wasserzeichen laden.',
   'hero.ctaCreators': 'Top Creator entdecken',
   'hero.ctaTools': 'Kostenlose Tools',
   'hero.ctaHowItWorks': 'So funktioniert es',
@@ -1544,8 +1544,8 @@ const DE_UI: TranslationMap = {
   'tools.t1Desc': 'Originale 1080p-MP4-Videos ohne Wasserzeichen speichern.',
   'tools.t2Title': 'Audio MP3 Extractor',
   'tools.t2Desc': 'Musik und Sounds als saubere MP3-Datei laden.',
-  'tools.t3Title': 'Anonymer Viewer',
-  'tools.t3Desc': 'Profildaten und Follower-Zahlen anonym ansehen.',
+  'tools.t3Title': 'Anonymer Profil-Viewer',
+  'tools.t3Desc': 'Öffentliche Profildaten und Follower ohne Login ansehen.',
   'tools.t4Title': 'Profil-Analytik',
   'tools.t4Desc': 'Engagement-Rate und durchschnittliche Aufrufe prüfen.',
   'tools.t5Title': 'Story Downloader',
@@ -1598,7 +1598,7 @@ const DE_UI: TranslationMap = {
   'home.privateDesc': 'Niemand erfährt von deinem Besuch. Keine Registrierung nötig.',
 
   'schema.webAppDesc':
-    'Kostenloser TikTok Profil-Viewer, Videoplayer und Downloader für HD-MP4-Videos ohne Wasserzeichen und MP3-Audio.',
+    'Anonymer TikTok Profil-Viewer ohne Konto, Browser-Videoplayer und kostenloser HD-MP4- und MP3-Downloader.',
   'schema.faq1Q': 'Wie lade ich TikTok-Videos kostenlos ohne Wasserzeichen herunter?',
   'schema.faq1A':
     'Gib den Benutzernamen in die Suche ein, wähle ein Video und klicke auf HD-Video herunterladen.',
@@ -1629,7 +1629,7 @@ const RU_UI: TranslationMap = {
   'nav.tool.mp3.label': 'Загрузчик аудио MP3',
   'nav.tool.mp3.desc': 'Сохранить оригинальный звук',
   'nav.tool.viewer.label': 'Просмотр профиля',
-  'nav.tool.viewer.desc': 'Статистика профилей и просмотров',
+  'nav.tool.viewer.desc': 'Открытые профили без аккаунта',
   'nav.tool.story.label': 'Загрузчик сторис',
   'nav.tool.story.desc': 'Сохранить истории до удаления',
   'nav.tool.photo.label': 'Фото и слайд-шоу',
@@ -1646,7 +1646,7 @@ const RU_UI: TranslationMap = {
   'nav.tool.caption.desc': 'Хуки и хэштеги для видео',
 
   'footer.tagline':
-    'Бесплатный веб-сервис для анонимного просмотра публичных профилей TikTok без входа, плавного воспроизведения видео и скачивания HD MP4 и MP3 без водяного знака.',
+    'Бесплатный веб-сервис для анонимного просмотра публичных профилей TikTok без аккаунта, воспроизведения роликов и сохранения HD MP4 и MP3 без знаков.',
   'footer.aboutUs': 'О нас',
   'footer.howToUse': 'Инструкция',
   'footer.topCreators': 'Топ авторы',
@@ -1683,9 +1683,9 @@ const RU_UI: TranslationMap = {
   'breadcrumb.categories': 'Категории',
 
   'hero.homeTitle':
-    'Бесплатный просмотр профилей TikTok, скачивание HD MP4 видео и MP3 без водяного знака',
+    'Просмотр профилей TikTok анонимно без аккаунта и HD видео',
   'hero.homeSubtitle':
-    'Анонимно просматривайте публичные профили TikTok без регистрации, смотрите видео без задержек и бесплатно скачивайте HD MP4 и аудио MP3 без водяного знака.',
+    'Смотрите публичные профили TikTok анонимно и без аккаунта, воспроизводите ролики без задержек и сохраняйте чистые HD MP4 и MP3 без знаков.',
   'hero.ctaCreators': 'Топ авторы',
   'hero.ctaTools': 'Все инструменты',
   'hero.ctaHowItWorks': 'Как это работает',
@@ -1856,8 +1856,8 @@ const RU_UI: TranslationMap = {
   'tools.t1Desc': 'Сохраняйте оригинальные MP4 1080p без водяных знаков.',
   'tools.t2Title': 'Извлечение MP3',
   'tools.t2Desc': 'Скачивайте фоновую музыку и звук в формате MP3.',
-  'tools.t3Title': 'Анонимный просмотр',
-  'tools.t3Desc': 'Просматривайте статистику и подписчиков анонимно.',
+  'tools.t3Title': 'Анонимный просмотр профиля',
+  'tools.t3Desc': 'Смотрите открытые профили и подписчиков без входа.',
   'tools.t4Title': 'Аналитика профиля',
   'tools.t4Desc': 'Проверяйте вовлеченность и средние просмотры.',
   'tools.t5Title': 'Загрузчик сторис',
@@ -1904,7 +1904,7 @@ const RU_UI: TranslationMap = {
   'home.privateDesc': 'Никто не узнает о вашем визите. Регистрация не требуется.',
 
   'schema.webAppDesc':
-    'Бесплатный просмотр профилей TikTok, видеоплеер и загрузчик HD MP4 видео и MP3 аудио без водяного знака.',
+    'Бесплатный анонимный просмотр профилей TikTok без аккаунта, видеоплеер в браузере и загрузка HD MP4 и MP3 без знаков.',
   'schema.faq1Q': 'Как бесплатно скачать видео TikTok без водяного знака?',
   'schema.faq1A':
     'Введите ник автора в поиск, выберите видео и нажмите Скачать HD видео. Ролик сохранится без водяного знака.',
@@ -1934,7 +1934,7 @@ const ZH_UI: TranslationMap = {
   'nav.tool.mp3.label': 'MP3 音频下载器',
   'nav.tool.mp3.desc': '保存原声 MP3 音乐',
   'nav.tool.viewer.label': '主页查看器',
-  'nav.tool.viewer.desc': '查看资料和播放量',
+  'nav.tool.viewer.desc': '免账号查看公开个人主页',
   'nav.tool.story.label': '快拍下载器',
   'nav.tool.story.desc': '在过期前保存快拍',
   'nav.tool.photo.label': '图文与幻灯片',
@@ -1987,9 +1987,9 @@ const ZH_UI: TranslationMap = {
   'breadcrumb.topCreators': '热门创作者',
   'breadcrumb.categories': '分类',
 
-  'hero.homeTitle': '免费 TikTok 主页查看器、无水印高清 MP4 视频下载与 MP3 音频提取器',
+  'hero.homeTitle': 'TikTok 主页匿名查看器：免登录浏览公开账号与无水印高清视频',
   'hero.homeSubtitle':
-    '免登录匿名浏览公开 TikTok 主页，流畅播放视频不卡顿，免费保存无水印高清 MP4 视频和 MP3 音频。',
+    '免登录匿名浏览公开 TikTok 主页，无需注册账号即可流畅播放视频，并免费保存无水印高清 MP4 视频与 MP3 原声音频。',
   'hero.ctaCreators': '浏览热门创作者',
   'hero.ctaTools': '探索免费工具',
   'hero.ctaHowItWorks': '查看使用步骤',
@@ -2155,8 +2155,8 @@ const ZH_UI: TranslationMap = {
   'tools.t1Desc': '保存原始 1080p 无水印 MP4 视频。',
   'tools.t2Title': 'MP3 音频提取器',
   'tools.t2Desc': '提取背景音乐与原声为纯净 MP3。',
-  'tools.t3Title': '匿名查看器',
-  'tools.t3Desc': '匿名查看账号资料与粉丝数据。',
+  'tools.t3Title': '匿名主页查看器',
+  'tools.t3Desc': '免登录查看公开主页资料与粉丝数据。',
   'tools.t4Title': '主页数据分析',
   'tools.t4Desc': '分析创作者互动率、平均播放与内容表现。',
   'tools.t5Title': '快拍下载器',
@@ -2203,7 +2203,7 @@ const ZH_UI: TranslationMap = {
   'home.privateDesc': '无需注册登录，保护您的浏览隐私。',
 
   'schema.webAppDesc':
-    '免费 TikTok 主页查看器、视频播放器以及无水印高清 MP4 视频与 MP3 音频下载工具。',
+    '免账号匿名浏览公开 TikTok 主页的免费网页查看器，支持在线流畅播放及无水印高清 MP4 和 MP3 下载。',
   'schema.faq1Q': '如何免费下载无水印 TikTok 视频？',
   'schema.faq1A': '在搜索框输入创作者用户名，点击想看的视频后选择下载高清视频即可保存无水印版本。',
   'schema.faq2Q': '没有 TikTok 账号也能查看主页吗？',
@@ -2231,7 +2231,7 @@ const PT_UI: TranslationMap = {
   'nav.tool.mp3.label': 'Baixador Áudio MP3',
   'nav.tool.mp3.desc': 'Salve o som original em MP3',
   'nav.tool.viewer.label': 'Visualizador de Perfil',
-  'nav.tool.viewer.desc': 'Veja perfis e visualizações',
+  'nav.tool.viewer.desc': 'Ver perfis públicos sem conta',
   'nav.tool.story.label': 'Baixador de Stories',
   'nav.tool.story.desc': 'Salve stories antes de expirarem',
   'nav.tool.photo.label': 'Fotos e Slides',
@@ -2248,7 +2248,7 @@ const PT_UI: TranslationMap = {
   'nav.tool.caption.desc': 'Crie ganchos e hashtags',
 
   'footer.tagline':
-    'Ferramenta gratuita para ver perfis públicos do TikTok anonimamente sem login, assistir vídeos sem travamentos e baixar MP4 HD e MP3 sem marca d’água.',
+    'Ferramenta gratuita para ver perfis públicos do TikTok anonimamente sem conta, assistir vídeos sem travar e baixar MP4 HD e MP3 sem marca d’água.',
   'footer.aboutUs': 'Sobre nós',
   'footer.howToUse': 'Como usar',
   'footer.topCreators': 'Top Criadores',
@@ -2285,9 +2285,9 @@ const PT_UI: TranslationMap = {
   'breadcrumb.categories': 'Categorias',
 
   'hero.homeTitle':
-    'Visualizador de Perfis do TikTok Grátis, Baixador de Vídeos HD MP4 e Áudio MP3 Sem Marca d’Água',
+    'Visualizador de Perfis TikTok Anônimo Sem Conta e Vídeo HD',
   'hero.homeSubtitle':
-    'Inspecione perfis públicos do TikTok anonimamente sem login, assista aos vídeos com fluidez e baixe MP4 HD sem marca d’água e áudio MP3 de graça.',
+    'Veja perfis públicos do TikTok anonimamente e sem conta, assista aos vídeos com fluidez e baixe MP4 HD sem marca d’água e áudio MP3 grátis.',
   'hero.ctaCreators': 'Ver Top Criadores',
   'hero.ctaTools': 'Explorar Ferramentas',
   'hero.ctaHowItWorks': 'Como Funciona',
@@ -2456,8 +2456,8 @@ const PT_UI: TranslationMap = {
   'tools.t1Desc': 'Salve vídeos MP4 1080p originais sem marca d’água.',
   'tools.t2Title': 'Extrator Áudio MP3',
   'tools.t2Desc': 'Extraia músicas e sons em MP3 limpo.',
-  'tools.t3Title': 'Visualizador Anônimo',
-  'tools.t3Desc': 'Veja dados e seguidores anonimamente.',
+  'tools.t3Title': 'Visualizador Anônimo de Perfis',
+  'tools.t3Desc': 'Veja dados públicos e seguidores sem login.',
   'tools.t4Title': 'Analítica de Perfil',
   'tools.t4Desc': 'Avalie engajamento e média de visualizações.',
   'tools.t5Title': 'Baixador de Stories',
@@ -2504,7 +2504,7 @@ const PT_UI: TranslationMap = {
   'home.privateDesc': 'Ninguém sabe que você visitou. Sem cadastro.',
 
   'schema.webAppDesc':
-    'Visualizador gratuito de perfis do TikTok, player de vídeo e baixador de MP4 HD sem marca d’água e áudio MP3.',
+    'Visualizador anônimo de perfis do TikTok sem conta, player de vídeo web e baixador de MP4 HD e áudio MP3 sem marca d’água.',
   'schema.faq1Q': 'Como baixar vídeos do TikTok sem marca d’água de graça?',
   'schema.faq1A':
     'Digite o usuário na busca, clique no vídeo desejado e clique em Baixar Vídeo HD para salvar sem marca d’água.',
@@ -2534,7 +2534,7 @@ const HE_UI: TranslationMap = {
   'nav.tool.mp3.label': 'מוריד אודיו MP3',
   'nav.tool.mp3.desc': 'שמירת צליל מקורי ב-MP3',
   'nav.tool.viewer.label': 'מציג פרופילים',
-  'nav.tool.viewer.desc': 'צפייה בנתוני פרופיל וצפיות',
+  'nav.tool.viewer.desc': 'צפייה בפרופילים ציבוריים ללא חשבון',
   'nav.tool.story.label': 'מוריד סטוריז',
   'nav.tool.story.desc': 'שמירת סטוריז לפני מחיקה',
   'nav.tool.photo.label': 'תמונות ומצגות',
@@ -2551,7 +2551,7 @@ const HE_UI: TranslationMap = {
   'nav.tool.caption.desc': 'יצירת פתיחים ותגיות ממוקדות',
 
   'footer.tagline':
-    'שירות אינטרנט חינמי לצפייה אנונימית בפרופילים ציבוריים ללא התחברות, ניגון סרטונים והורדת MP4 באיכות HD ואודיו MP3 ללא סימן מים.',
+    'שירות חינמי לצפייה אנונימית בפרופילים ציבוריים ללא חשבון וללא התחברות, ניגון סרטונים ושמירת MP4 HD ו-MP3 ללא סימן מים.',
   'footer.aboutUs': 'אודות',
   'footer.howToUse': 'איך להשתמש',
   'footer.topCreators': 'יוצרים מובילים',
@@ -2588,9 +2588,9 @@ const HE_UI: TranslationMap = {
   'breadcrumb.categories': 'קטגוריות',
 
   'hero.homeTitle':
-    'צפייה בפרופילי טיקטוק בחינם, הורדת סרטוני HD MP4 ושמירת אודיו MP3 ללא סימן מים',
+    'צפייה בפרופילי טיקטוק באופן אנונימי וללא חשבון ב-HD',
   'hero.homeSubtitle':
-    'בדוק פרופילים ציבוריים בטיקטוק באופן אנונימי ללא התחברות, צפה בסרטונים בצורה חלקה והורד קבצי MP4 HD ו-MP3 בחינם ללא סימן מים.',
+    'צפו בפרופילי טיקטוק ציבוריים באופן אנונימי וללא חשבון, נגנו סרטונים בצורה חלקה ושמרו MP4 באיכות HD ו-MP3 בחינם ללא סימן מים.',
   'hero.ctaCreators': 'יוצרים מובילים',
   'hero.ctaTools': 'כלים חינמיים',
   'hero.ctaHowItWorks': 'איך זה עובד',
@@ -2757,8 +2757,8 @@ const HE_UI: TranslationMap = {
   'tools.t1Desc': 'שמור סרטוני 1080p MP4 מקוריים ללא סימן מים.',
   'tools.t2Title': 'מחלץ אודיו MP3',
   'tools.t2Desc': 'חלץ מוזיקת רקע וצלילים ל-MP3 נקי.',
-  'tools.t3Title': 'מציג אנונימי',
-  'tools.t3Desc': 'צפה בנתוני פרופיל ומספר עוקבים בסודיות.',
+  'tools.t3Title': 'מציג פרופילים אנונימי',
+  'tools.t3Desc': 'צפה בפרופילים ציבוריים ועוקבים ללא חשבון.',
   'tools.t4Title': 'אנליטיקת פרופיל',
   'tools.t4Desc': 'בדוק שיעורי מעורבות וממוצע צפיות.',
   'tools.t5Title': 'מוריד סטוריז',
@@ -2805,7 +2805,7 @@ const HE_UI: TranslationMap = {
   'home.privateDesc': 'אף אחד לא יודע שצפית בפרופיל. ללא הרשמה.',
 
   'schema.webAppDesc':
-    'כלי חינמי לצפייה בפרופילי טיקטוק, נגן וידאו ומוריד סרטוני MP4 HD ללא סימן מים ואודיו MP3.',
+    'כלי חינמי לצפייה בפרופילי טיקטוק באופן אנונימי ללא חשבון, נגן וידאו בדפדפן ומוריד MP4 HD ו-MP3 ללא סימן מים.',
   'schema.faq1Q': 'איך מורידים סרטוני טיקטוק ללא סימן מים בחינם?',
   'schema.faq1A':
     'הזן את שם המשתמש בתיבת החיפוש, לחץ על הסרטון ובחר הורד וידאו HD לשמירה ללא סימן מים.',
@@ -2834,7 +2834,7 @@ const HI_UI: TranslationMap = {
   'nav.tool.mp3.label': 'ऑडियो MP3 डाउनलोडर',
   'nav.tool.mp3.desc': 'असली ऑडियो MP3 में सेव करें',
   'nav.tool.viewer.label': 'प्रोफाइल व्यूअर',
-  'nav.tool.viewer.desc': 'प्रोफाइल और व्यूज देखें',
+  'nav.tool.viewer.desc': 'बिना अकाउंट पब्लिक प्रोफाइल देखें',
   'nav.tool.story.label': 'स्टोरी डाउनलोडर',
   'nav.tool.story.desc': '24 घंटे से पहले स्टोरी सेव करें',
   'nav.tool.photo.label': 'फोटो और स्लाइडशो',
@@ -2851,7 +2851,7 @@ const HI_UI: TranslationMap = {
   'nav.tool.caption.desc': 'वीडियो हुक और हैशटैग बनाएं',
 
   'footer.tagline':
-    'बिना लॉगिन पब्लिक TikTok प्रोफाइल गुमनाम रूप से देखने, बिना रुकावट वीडियो चलाने और बिना वॉटरमार्क HD MP4 वीडियो व MP3 ऑडियो डाउनलोड करने की मुफ्त सेवा।',
+    'बिना अकाउंट पब्लिक TikTok प्रोफाइल गुमनाम रूप से देखने, वीडियो चलाने और बिना वॉटरमार्क HD MP4 व MP3 ऑडियो सेव करने की मुफ्त वेब सेवा।',
   'footer.aboutUs': 'हमारे बारे में',
   'footer.howToUse': 'उपयोग कैसे करें',
   'footer.topCreators': 'टॉप क्रिएटर्स',
@@ -2888,9 +2888,9 @@ const HI_UI: TranslationMap = {
   'breadcrumb.categories': 'श्रेणियां',
 
   'hero.homeTitle':
-    'मुफ्त TikTok प्रोफाइल व्यूअर, बिना वॉटरमार्क HD MP4 वीडियो डाउनलोडर और MP3 ऑडियो एक्सट्रैक्टर',
+    'TikTok प्रोफाइल व्यूअर: बिना अकाउंट गुमनाम व्यू और HD वीडियो',
   'hero.homeSubtitle':
-    'बिना लॉगिन किसी भी पब्लिक TikTok प्रोफाइल को गुमनाम रूप से देखें, बिना रुकावट वीडियो चलाएं और बिना वॉटरमार्क HD MP4 व MP3 ऑडियो मुफ्त में सेव करें।',
+    'बिना अकाउंट और लॉगिन के पब्लिक TikTok प्रोफाइल गुमनाम रूप से देखें, वीडियो चलाएं और बिना वॉटरमार्क HD MP4 व MP3 ऑडियो मुफ्त सेव करें।',
   'hero.ctaCreators': 'टॉप क्रिएटर्स देखें',
   'hero.ctaTools': 'मुफ्त टूल्स देखें',
   'hero.ctaHowItWorks': 'यह कैसे काम करता है',
@@ -3060,8 +3060,8 @@ const HI_UI: TranslationMap = {
   'tools.t1Desc': 'बिना वॉटरमार्क असली 1080p MP4 वीडियो सेव करें।',
   'tools.t2Title': 'ऑडियो MP3 एक्सट्रैक्टर',
   'tools.t2Desc': 'बैकग्राउंड म्यूजिक और आवाज को MP3 में निकालें।',
-  'tools.t3Title': 'गुमनाम व्यूअर',
-  'tools.t3Desc': 'प्रोफाइल डेटा और फॉलोअर्स गुमनाम रूप से देखें।',
+  'tools.t3Title': 'गुमनाम प्रोफाइल व्यूअर',
+  'tools.t3Desc': 'बिना अकाउंट पब्लिक प्रोफाइल और फॉलोअर्स देखें।',
   'tools.t4Title': 'प्रोफाइल एनालिटिक्स',
   'tools.t4Desc': 'एंगेजमेंट दर, औसत व्यूज और पोस्ट आंकड़े देखें।',
   'tools.t5Title': 'स्टोरी डाउनलोडर',
@@ -3109,7 +3109,7 @@ const HI_UI: TranslationMap = {
   'home.privateDesc': 'किसी को पता नहीं चलेगा कि आपने प्रोफाइल देखा। बिना साइन-अप के।',
 
   'schema.webAppDesc':
-    'मुफ्त TikTok प्रोफाइल व्यूअर, वीडियो प्लेयर और बिना वॉटरमार्क HD MP4 वीडियो व MP3 ऑडियो डाउनलोडर।',
+    'बिना अकाउंट पब्लिक TikTok प्रोफाइल देखने के लिए मुफ्त गुमनाम व्यूअर, ब्राउज़र वीडियो प्लेयर और बिना वॉटरमार्क HD MP4 व MP3 डाउनलोडर।',
   'schema.faq1Q': 'मैं बिना वॉटरमार्क TikTok वीडियो मुफ्त में कैसे डाउनलोड करूँ?',
   'schema.faq1A':
     'सर्च बॉक्स में क्रिएटर का यूज़रनेम लिखें, वीडियो चुनें और बिना वॉटरमार्क सेव करने के लिए HD वीडियो डाउनलोड करें पर क्लिक करें।',
