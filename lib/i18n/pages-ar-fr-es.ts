@@ -28,7 +28,7 @@ export const AR_PAGES: TranslationMap = {
   'legal.nav.availability': 'توافر الخدمة',
 
   'page.about.crumb': 'حول عارض حسابات تيك توك',
-  'page.about.title': 'حول عارض حسابات تيك توك - تصفح سري مجاني وتنزيل HD',
+  'page.about.title': 'حول عارض حسابات تيك توك: تصفح سري بدون حساب وتنزيل HD',
   'page.about.subtitle':
     'عارض حسابات تيك توك (TikProfilesViewer.com) هو خدمة ويب مجانية تتيح لأي شخص فحص حسابات تيك توك العامة بسرية بدون تسجيل دخول وتنزيل فيديوهات MP4 عالية الدقة بدون علامة مائية.',
   'page.about.p1Title': 'تشغيل فيديو سريع',
@@ -103,9 +103,9 @@ export const AR_PAGES: TranslationMap = {
     'ابحث عن أي حساب تيك توك عام وشاهد الفيديوهات فوراً واحفظ المقاطع عالية الدقة بدون علامة مائية.',
   'page.howto.ctaPrimary': 'ابدأ تصفح الملفات',
 
-  'page.creators.title': 'دليل أشهر مبدعي تيك توك - عارض مجاني وتنزيل فيديو HD',
+  'page.creators.title': 'دليل أشهر مبدعي تيك توك: حسابات عامة موثقة ومتابعون',
   'page.creators.subtitle':
-    'تصفح أكثر صناع المحتوى متابعة في كل المجالات. استعرض الحسابات العامة بسرية بدون تسجيل دخول ونزّل فيديوهات MP4 بجودة HD بدون علامة مائية.',
+    'تصفح أكثر صناع المحتوى متابعة في كل المجالات، واستعرض الحسابات العامة الموثقة ومقاطعهم بدون تسجيل دخول.',
   'page.creators.searchPlaceholder': 'ابحث باسم المبدع أو @username...',
   'page.creators.allCategories': 'كل التصنيفات',
   'page.creators.followers': 'المتابعون',
@@ -114,7 +114,7 @@ export const AR_PAGES: TranslationMap = {
   'page.creators.emptyTitle': 'لم يتم العثور على مبدعين مطابقين لـ "{query}"',
   'page.creators.emptySubtitle': 'جرب البحث باسم آخر أو تصفح جميع التصنيفات.',
 
-  'page.categories.title': 'استكشف مبدعي تيك توك حسب التصنيف - تصفح سري مجاني',
+  'page.categories.title': 'تصنيفات مبدعي تيك توك: استكشف الحسابات العامة حسب المجال',
   'page.categories.subtitle':
     'تصفح المبدعين العامين وفيديوهات HD حسب الموضوع مثل الكوميديا والطبخ والتقنية والألعاب واللياقة والرقص والجمال والعلوم والسفر والحيوانات الأليفة.',
   'page.categories.browse': 'تصفح {name}',
@@ -250,9 +250,9 @@ export const AR_PAGES: TranslationMap = {
   'page.mp3Dl.a3': 'نعم، مجاني 100% وبدون قيود.',
 
   'page.viewer.crumb': 'عارض ملفات تيك توك',
-  'page.viewer.title': 'عارض حسابات تيك توك السري - بدون تسجيل وبجودة HD',
+  'page.viewer.title': 'عارض حسابات تيك توك السري: تصفح الملفات بدون حساب',
   'page.viewer.subtitle':
-    'ابحث عن أي مبدع عام على تيك توك بسرية بدون تسجيل دخول، واطلع على إحصائيات المتابعين، وشاهد ونزّل فيديوهات MP4 مجانية بدون علامة مائية.',
+    'ابحث عن أي مبدع عام على تيك توك بسرية بدون حساب أو تسجيل دخول، واطلع على المتابعين وشاهد مقاطع HD بدون علامة مائية.',
   'page.viewer.bandTitle': 'فحص سريع وخاص للملفات',
   'page.viewer.bandSubtitle': 'تصفح أي حساب مبدع عام على تيك توك مباشرة من متصفحك.',
   'page.viewer.f1Title': 'مجهول 100%',
@@ -270,7 +270,7 @@ export const AR_PAGES: TranslationMap = {
   'page.viewer.a3': 'لا. يمكن عرض الحسابات العامة والفيديوهات المنشورة للعامة فقط.',
 
   'page.storyDl.crumb': 'أداة تنزيل قصص تيك توك',
-  'page.storyDl.title': 'تنزيل قصص تيك توك بدون علامة مائية - سري ومجاني HD',
+  'page.storyDl.title': 'تنزيل قصص تيك توك بدون علامة مائية (سري ومجاني HD)',
   'page.storyDl.subtitle':
     'نزّل قصص تيك توك العامة بسرية وبجودة MP4 HD بدون علامة مائية قبل انتهاء صلاحيتها وبدون تسجيل دخول.',
   'page.storyDl.bandTitle': 'احفظ قصص الـ 24 ساعة للأبد',
@@ -311,7 +311,7 @@ export const AR_PAGES: TranslationMap = {
   'page.photoDl.a2': 'يتم جلب جميع الصور بدقتها الأصلية المرفوعة (عادة 1080p HD أو أعلى) بدون ضغط.',
 
   'page.watermark.crumb': 'مزيل العلامة المائية من تيك توك',
-  'page.watermark.title': 'مزيل العلامة المائية من تيك توك مجاناً - حفظ فيديو HD MP4',
+  'page.watermark.title': 'مزيل العلامة المائية من تيك توك مجاناً (فيديو HD MP4)',
   'page.watermark.subtitle':
     'أزل شعار تيك توك المتحرك والعلامة المائية لاسم المستخدم بنظافة تامة لحفظ فيديوهات MP4 HD مجانية دون قص أو تشويش أو تسجيل دخول.',
   'page.watermark.bandTitle': 'فيديوهات نقية بدون أي شعار',
@@ -332,7 +332,7 @@ export const AR_PAGES: TranslationMap = {
   'page.watermark.a3': 'نعم. يعمل كل شيء بأمان داخل متصفحك دون تثبيت أي برامج أو إضافات أو تسجيل دخول.',
 
   'page.analytics.crumb': 'إحصائيات تيك توك',
-  'page.analytics.title': 'إحصائيات حسابات تيك توك مجاناً - التفاعل ومتوسط المشاهدات',
+  'page.analytics.title': 'إحصائيات حسابات تيك توك مجاناً: التفاعل والمشاهدات',
   'page.analytics.subtitle':
     'افحص أي حساب مبدع عام على تيك توك بسرية بدون تسجيل دخول، واطلع على معدلات التفاعل المباشرة ومتوسط المشاهدات والقيمة التقديرية للرعاية.',
   'page.analytics.engagementRate': 'معدل التفاعل',
@@ -393,7 +393,7 @@ export const AR_PAGES: TranslationMap = {
     'يحقق الجمهور في الأسواق الكبرى عوائد إعلانية وميزانيات رعاية أعلى بشكل ملحوظ.',
 
   'page.engageCalc.crumb': 'حاسبة تفاعل تيك توك',
-  'page.engageCalc.title': 'حاسبة معدل التفاعل على تيك توك مجاناً (بالمشاهدات والمتابعين)',
+  'page.engageCalc.title': 'حاسبة معدل التفاعل على تيك توك (بالمشاهدات والمتابعين)',
   'page.engageCalc.subtitle':
     'احسب معدل تفاعلك بدقة بناءً على المشاهدات أو المتابعين وقارن أداء حسابك بمعايير الصناعة الموثوقة.',
   'page.engageCalc.inputHeading': 'أدخل أرقام المنشور أو الحساب',
@@ -485,9 +485,9 @@ export const FR_PAGES: TranslationMap = {
   'legal.nav.availability': 'Disponibilité du Service',
 
   'page.about.crumb': 'À propos de Tik Profiles Viewer',
-  'page.about.title': 'À propos de Tik Profiles Viewer - Visionneuse Anonyme & HD Gratuite',
+  'page.about.title': 'À propos de Tik Profiles Viewer : Visionneuse Anonyme Sans Compte',
   'page.about.subtitle':
-    'Tik Profiles Viewer (TikProfilesViewer.com) est un service web gratuit pour consulter les profils TikTok publics anonymement sans connexion et télécharger des vidéos MP4 HD sans filigrane.',
+    'Tik Profiles Viewer (TikProfilesViewer.com) est un service web gratuit pour consulter les profils TikTok publics anonymement sans compte et télécharger en HD MP4.',
   'page.about.p1Title': 'Lecture Vidéo Rapide',
   'page.about.p1Desc':
     'Notre lecteur charge les vidéos instantanément afin que vous puissiez regarder sans saccades, écrans de chargement ni fenêtres intrusives.',
@@ -528,9 +528,9 @@ export const FR_PAGES: TranslationMap = {
   'page.about.ctaPrimary': 'Ouvrir la Visionneuse',
 
   'page.howto.crumb': 'Comment utiliser Tik Profiles Viewer',
-  'page.howto.title': 'Comment Utiliser Tik Profiles Viewer & Télécharger en HD Sans Filigrane',
+  'page.howto.title': 'Comment Utiliser Tik Profiles Viewer Sans Compte & en HD',
   'page.howto.subtitle':
-    'Suivez ce guide simple pour consulter tout profil TikTok public anonymement sans connexion, lire les vidéos sans saccade et télécharger gratuitement en MP4 HD et MP3.',
+    'Suivez ce guide simple pour consulter tout profil TikTok public anonymement sans connexion, lire les vidéos sans saccade et télécharger en MP4 HD et MP3.',
   'page.howto.s1Title': 'Recherchez n’importe quel pseudo TikTok',
   'page.howto.s1Desc':
     'Allez sur la page d’accueil et repérez la barre de recherche. Saisissez un pseudo TikTok public (par ex. khaby.lame ou @charlidamelio), puis cliquez sur Voir le Profil.',
@@ -560,9 +560,9 @@ export const FR_PAGES: TranslationMap = {
     'Recherchez n’importe quel compte TikTok public, lisez les vidéos instantanément et enregistrez en HD sans filigrane.',
   'page.howto.ctaPrimary': 'Explorer les Profils',
 
-  'page.creators.title': 'Annuaire Top Créateurs TikTok - Visionneuse & Vidéos HD Gratuites',
+  'page.creators.title': 'Annuaire Top Créateurs TikTok : Profils Publics par Thème',
   'page.creators.subtitle':
-    'Parcourez les créateurs TikTok les plus suivis par catégorie. Consultez les profils anonymement sans connexion et téléchargez des vidéos MP4 HD sans filigrane.',
+    'Parcourez les créateurs TikTok les plus suivis par catégorie. Consultez leurs fiches publiques anonymement sans compte et accédez à leurs vidéos récentes.',
   'page.creators.searchPlaceholder': 'Rechercher un créateur ou @pseudo...',
   'page.creators.allCategories': 'Toutes les Catégories',
   'page.creators.followers': 'Abonnés',
@@ -571,9 +571,9 @@ export const FR_PAGES: TranslationMap = {
   'page.creators.emptyTitle': 'Aucun créateur trouvé pour "{query}"',
   'page.creators.emptySubtitle': 'Essayez un autre nom ou parcourez toutes les catégories.',
 
-  'page.categories.title': 'Explorer les Créateurs TikTok par Catégorie - Visionneuse Gratuite',
+  'page.categories.title': 'Catégories TikTok : Explorer les Créateurs Publics par Niche',
   'page.categories.subtitle':
-    'Parcourez les créateurs publics et vidéos HD par thème : comédie, cuisine, tech, gaming, fitness, danse, beauté, science, voyage et animaux.',
+    'Parcourez les créateurs publics par thème : comédie, cuisine, tech, gaming, fitness, danse, beauté, science, voyage et animaux.',
   'page.categories.browse': 'Parcourir {name}',
   'page.categories.creatorsBadge': '{count} Créateurs',
 
@@ -707,9 +707,9 @@ export const FR_PAGES: TranslationMap = {
   'page.mp3Dl.a3': 'Oui, 100% gratuit et sans limite.',
 
   'page.viewer.crumb': 'Visionneuse de Profil TikTok',
-  'page.viewer.title': 'Visionneuse Anonyme de Profil TikTok - Sans Connexion & HD',
+  'page.viewer.title': 'Visionneuse Profil TikTok Anonyme : Voir Sans Compte (HD)',
   'page.viewer.subtitle':
-    'Recherchez n’importe quel créateur public TikTok anonymement sans connexion, consultez les abonnés et regardez ou enregistrez des vidéos MP4 HD sans filigrane.',
+    'Consultez tout profil public TikTok anonymement sans compte, vérifiez ses abonnés et regardez des vidéos HD sans filigrane.',
   'page.viewer.bandTitle': 'Inspection Privée et Rapide de Profil',
   'page.viewer.bandSubtitle': 'Parcourez tout profil public TikTok directement dans votre navigateur.',
   'page.viewer.f1Title': '100% Anonyme',
@@ -727,7 +727,7 @@ export const FR_PAGES: TranslationMap = {
   'page.viewer.a3': 'Non. Seuls les comptes et vidéos publics peuvent être consultés.',
 
   'page.storyDl.crumb': 'Téléchargeur de Stories TikTok',
-  'page.storyDl.title': 'Téléchargeur de Stories TikTok Sans Filigrane - Anonyme & HD',
+  'page.storyDl.title': 'Téléchargeur de Stories TikTok Sans Filigrane (Anonyme & HD)',
   'page.storyDl.subtitle':
     'Téléchargez anonymement les stories TikTok publiques en qualité MP4 HD sans filigrane avant leur expiration et sans connexion.',
   'page.storyDl.bandTitle': 'Sauvegardez les Stories 24h pour Toujours',
@@ -768,7 +768,7 @@ export const FR_PAGES: TranslationMap = {
   'page.photoDl.a2': 'Les images sont téléchargées dans leur résolution native d’origine (généralement 1080p HD ou plus) sans compression.',
 
   'page.watermark.crumb': 'Suppresseur de Filigrane TikTok',
-  'page.watermark.title': 'Suppresseur de Filigrane TikTok Gratuit - Vidéos MP4 HD Nettes',
+  'page.watermark.title': 'Suppresseur de Filigrane TikTok Gratuit (Vidéos MP4 HD)',
   'page.watermark.subtitle':
     'Supprimez proprement le logo rebondissant et le filigrane TikTok pour enregistrer des vidéos MP4 HD gratuites sans recadrage, flou ni connexion.',
   'page.watermark.bandTitle': 'Vidéos Propres Sans Logo Incrusté',
@@ -789,7 +789,7 @@ export const FR_PAGES: TranslationMap = {
   'page.watermark.a3': 'Oui. Tout s’exécute dans votre navigateur sans logiciel, extension ni connexion.',
 
   'page.analytics.crumb': 'Analytique TikTok',
-  'page.analytics.title': 'Analytique de Profil TikTok Gratuite - Engagement & Vues Moyennes',
+  'page.analytics.title': 'Analytique de Profil TikTok Gratuite : Engagement & Vues',
   'page.analytics.subtitle':
     'Analysez tout compte TikTok public anonymement sans connexion. Consultez le taux d’engagement en direct, les vues moyennes et la valeur sponsorisée.',
   'page.analytics.engagementRate': 'Taux d’engagement',
@@ -825,7 +825,7 @@ export const FR_PAGES: TranslationMap = {
   'page.moneyCalc.monthlyUploads': 'Publications mensuelles',
   'page.moneyCalc.videosUnit': '{count} vidéos',
   'page.moneyCalc.nicheLabel': 'Thématique / Catégorie',
-  'page.moneyCalc.niche1': 'Finance, Investissement & Immobilier (RPM élevé)',
+  'page.moneyCalc.niche1': 'Finances, Investissement & Immobilier (RPM élevé)',
   'page.moneyCalc.niche2': 'Tech, Gadgets & Logiciels (RPM moyen-haut)',
   'page.moneyCalc.niche3': 'Fitness, Santé & Bien-être',
   'page.moneyCalc.niche4': 'Beauté, Mode & Lifestyle',
@@ -850,7 +850,7 @@ export const FR_PAGES: TranslationMap = {
     'Les audiences dans les marchés majeurs génèrent des budgets publicitaires nettement supérieurs.',
 
   'page.engageCalc.crumb': 'Calculateur d’Engagement TikTok',
-  'page.engageCalc.title': 'Calculateur Gratuit de Taux d’Engagement TikTok (Vues & Abonnés)',
+  'page.engageCalc.title': 'Calculateur Taux d’Engagement TikTok (Vues & Abonnés)',
   'page.engageCalc.subtitle':
     'Calculez votre taux d’engagement TikTok exact par vues ou abonnés et comparez vos résultats aux benchmarks du secteur.',
   'page.engageCalc.inputHeading': 'Entrez les chiffres du post ou du compte',
@@ -942,7 +942,7 @@ export const ES_PAGES: TranslationMap = {
   'legal.nav.availability': 'Disponibilidad del Servicio',
 
   'page.about.crumb': 'Sobre Tik Profiles Viewer',
-  'page.about.title': 'Sobre Tik Profiles Viewer - Visor Anónimo y Descargador HD Gratis',
+  'page.about.title': 'Sobre Tik Profiles Viewer: Visor Anónimo de TikTok Sin Cuenta',
   'page.about.subtitle':
     'Tik Profiles Viewer (TikProfilesViewer.com) es un servicio web gratuito para ver perfiles públicos de TikTok de forma anónima sin registro y descargar videos MP4 HD sin marca de agua.',
   'page.about.p1Title': 'Reproducción Rápida',
@@ -985,7 +985,7 @@ export const ES_PAGES: TranslationMap = {
   'page.about.ctaPrimary': 'Abrir Visor de Perfiles',
 
   'page.howto.crumb': 'Cómo Usar Tik Profiles Viewer',
-  'page.howto.title': 'Cómo Usar Tik Profiles Viewer y Descargar Videos HD Sin Marca de Agua',
+  'page.howto.title': 'Cómo Usar Tik Profiles Viewer Sin Cuenta y en Calidad HD',
   'page.howto.subtitle':
     'Sigue esta guía sencilla para buscar perfiles públicos de TikTok de forma anónima sin registro, ver videos sin cortes y descargar MP4 HD y MP3 gratis.',
   'page.howto.s1Title': 'Busca Cualquier Usuario de TikTok',
@@ -1017,9 +1017,9 @@ export const ES_PAGES: TranslationMap = {
     'Busca cualquier cuenta pública de TikTok, reproduce videos al instante y guarda videos HD sin marca de agua.',
   'page.howto.ctaPrimary': 'Empezar a Ver Perfiles',
 
-  'page.creators.title': 'Directorio Top Creadores de TikTok - Visor y Videos HD Gratis',
+  'page.creators.title': 'Directorio Top Creadores TikTok: Perfiles Públicos Verificados',
   'page.creators.subtitle':
-    'Explora los creadores más seguidos de TikTok en cada categoría. Mira perfiles anónimamente sin registro y descarga videos MP4 HD sin marca de agua.',
+    'Explora los creadores públicos más seguidos de TikTok en cada categoría. Consulta estadísticas, biografías y publicaciones sin cuenta.',
   'page.creators.searchPlaceholder': 'Buscar nombre o @usuario...',
   'page.creators.allCategories': 'Todas las Categorías',
   'page.creators.followers': 'Seguidores',
@@ -1028,9 +1028,9 @@ export const ES_PAGES: TranslationMap = {
   'page.creators.emptyTitle': 'No se encontraron creadores que coincidan con "{query}"',
   'page.creators.emptySubtitle': 'Prueba otro nombre o explora todas las categorías.',
 
-  'page.categories.title': 'Explorar Creadores de TikTok por Categoría - Visor Gratis',
+  'page.categories.title': 'Categorías de TikTok: Explora Creadores Públicos por Tema',
   'page.categories.subtitle':
-    'Navega por creadores públicos y videos HD según el tema: comedia, cocina, tecnología, gaming, fitness, baile, belleza, ciencia, viajes y mascotas.',
+    'Navega por creadores públicos según su temática: comedia, cocina, tecnología, gaming, fitness, baile, belleza, ciencia, viajes y mascotas.',
   'page.categories.browse': 'Explorar {name}',
   'page.categories.creatorsBadge': '{count} Creadores',
 
@@ -1164,9 +1164,9 @@ export const ES_PAGES: TranslationMap = {
   'page.mp3Dl.a3': 'Sí, 100% gratuita y sin límites.',
 
   'page.viewer.crumb': 'Visor de Perfiles de TikTok',
-  'page.viewer.title': 'Visor Anónimo de Perfiles TikTok - Sin Registro y HD Gratis',
+  'page.viewer.title': 'Visor Anónimo de Perfiles TikTok: Ver Sin Cuenta (HD)',
   'page.viewer.subtitle':
-    'Busca cualquier creador público de TikTok de forma anónima sin iniciar sesión, revisa seguidores y mira o descarga videos MP4 HD sin marca de agua.',
+    'Busca cualquier perfil público de TikTok de forma anónima sin cuenta ni inicio de sesión, revisa seguidores y mira videos HD sin marca de agua.',
   'page.viewer.bandTitle': 'Inspección Privada y Rápida de Perfiles',
   'page.viewer.bandSubtitle': 'Explora cualquier perfil público de TikTok directamente en tu navegador.',
   'page.viewer.f1Title': '100% Anónimo',
@@ -1184,7 +1184,7 @@ export const ES_PAGES: TranslationMap = {
   'page.viewer.a3': 'No. Solo es posible ver cuentas públicas y videos públicos.',
 
   'page.storyDl.crumb': 'Descargador de Historias TikTok',
-  'page.storyDl.title': 'Descargador de Historias TikTok Sin Marca de Agua - Anónimo y HD',
+  'page.storyDl.title': 'Descargador de Historias TikTok Sin Marca de Agua (Anónimo)',
   'page.storyDl.subtitle':
     'Descarga historias públicas de TikTok de forma anónima en HD MP4 sin marca de agua antes de que expiren y sin iniciar sesión.',
   'page.storyDl.bandTitle': 'Guarda Historias de 24h Para Siempre',
@@ -1225,7 +1225,7 @@ export const ES_PAGES: TranslationMap = {
   'page.photoDl.a2': 'Todas las imágenes se descargan en su resolución nativa original (1080p HD o superior) sin compresión.',
 
   'page.watermark.crumb': 'Quitar Marca de Agua TikTok',
-  'page.watermark.title': 'Eliminador de Marca de Agua TikTok Gratis - Videos HD MP4 Limpios',
+  'page.watermark.title': 'Eliminador de Marca de Agua TikTok Gratis (Videos HD MP4)',
   'page.watermark.subtitle':
     'Elimina limpiamente el logotipo rebotante y el usuario de TikTok para guardar videos MP4 HD gratis sin recortar, difuminar ni iniciar sesión.',
   'page.watermark.bandTitle': 'Videos Limpios Sin Logotipo',
@@ -1246,7 +1246,7 @@ export const ES_PAGES: TranslationMap = {
   'page.watermark.a3': 'Sí. Todo funciona en tu navegador sin instalar programas ni extensiones.',
 
   'page.analytics.crumb': 'Analítica de TikTok',
-  'page.analytics.title': 'Analítica Gratis de Perfiles TikTok - Engagement y Vistas Medias',
+  'page.analytics.title': 'Analítica Gratis de Perfiles TikTok: Engagement y Vistas',
   'page.analytics.subtitle':
     'Analiza cualquier cuenta pública de TikTok anónimamente sin registro. Consulta tasas de interacción en vivo, vistas promedio y valor de patrocinio.',
   'page.analytics.engagementRate': 'Tasa de interacción',
@@ -1307,7 +1307,7 @@ export const ES_PAGES: TranslationMap = {
     'Las audiencias en mercados principales generan pagos publicitarios y presupuestos de marca más altos.',
 
   'page.engageCalc.crumb': 'Calculadora de Engagement',
-  'page.engageCalc.title': 'Calculadora Gratis de Tasa de Engagement TikTok (Vistas y Seguidores)',
+  'page.engageCalc.title': 'Calculadora de Engagement TikTok (Vistas y Seguidores)',
   'page.engageCalc.subtitle':
     'Calcula tu tasa exacta de interacción en TikTok por vistas o seguidores y compárala con referencias del sector.',
   'page.engageCalc.inputHeading': 'Ingresa métricas de publicación o cuenta',
@@ -1318,7 +1318,7 @@ export const ES_PAGES: TranslationMap = {
   'page.engageCalc.sharesLabel': 'Total compartidos y guardados',
   'page.engageCalc.viewsLabel': 'Total de vistas del video',
   'page.engageCalc.followersLabel': 'Total de seguidores',
-  'page.engageCalc.formulaViews': 'Fórmula: ((Me gusta + Comentarios + Compartidos) / Vues) x 100',
+  'page.engageCalc.formulaViews': 'Fórmula: ((Me gusta + Comentarios + Compartidos) / Vistas) x 100',
   'page.engageCalc.formulaFollowers': 'Fórmula: ((Me gusta + Comentarios + Compartidos) / Seguidores) x 100',
   'page.engageCalc.resultHeading': 'Tasa de interacción calculada',
   'page.engageCalc.totalInteractions': 'Interacciones totales',
