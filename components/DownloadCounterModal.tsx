@@ -1,4 +1,3 @@
-// File: components/DownloadCounterModal.tsx
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
@@ -8,6 +7,7 @@ import { useSiteSettings, SiteSettings, DEFAULT_SETTINGS } from '@/lib/settings-
 import { executeDirectCdnDownload } from '@/lib/tiktok-client';
 import { useI18n } from '@/lib/i18n/context';
 import { MotionModalBackdrop, MotionModalPanel, MotionFadeIn } from './MotionPrimitives';
+import AdSlot from './AdSlot';
 
 interface DownloadCounterModalProps {
   isOpen: boolean;
@@ -108,10 +108,10 @@ function ModalContent({
     <MotionModalPanel
       ariaLabel={headerTitle}
       onClick={(e) => e.stopPropagation()}
-      className="relative w-full max-w-[440px] min-h-[420px] max-h-[90vh] bg-[var(--surface-elevated)] rounded-2xl border border-[var(--border-subtle)] shadow-[var(--shadow-workbench)] flex flex-col justify-between overflow-hidden select-none"
+      className="relative w-full max-w-[440px] h-[580px] sm:h-[620px] max-h-[90vh] bg-[var(--surface-elevated)] rounded-2xl border border-[var(--border-subtle)] shadow-[var(--shadow-workbench)] flex flex-col justify-between overflow-hidden select-none"
     >
       {/* Modal Header */}
-      <div className="w-full bg-[var(--surface-elevated)] ps-5 pe-3 py-2.5 border-b border-[var(--border-subtle)] flex items-center justify-between gap-3 shrink-0">
+      <div className="w-full bg-[var(--surface-elevated)] px-5 py-3.5 border-b border-[var(--border-subtle)] flex items-center justify-between gap-3 shrink-0">
         <span className="text-xs sm:text-sm font-bold text-[var(--ink-primary)] truncate">
           {headerTitle}
         </span>
@@ -119,7 +119,7 @@ function ModalContent({
         <button
           type="button"
           onClick={onClose}
-          className="w-11 h-11 rounded-xl bg-[var(--surface-canvas)] border border-[var(--border-subtle)] hover:bg-[var(--pastel-pink)] hover:border-[var(--pastel-pink-border)] text-[var(--ink-secondary)] hover:text-[var(--accent-primary-text)] flex items-center justify-center transition-colors duration-150 cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+          className="w-8 h-8 rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-subtle)] hover:bg-[var(--pastel-pink)] hover:border-[var(--pastel-pink-border)] text-[var(--ink-secondary)] hover:text-[var(--accent-primary-text)] flex items-center justify-center transition-colors duration-150 cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
           aria-label={t('modal.close')}
           title={t('modal.close')}
         >
@@ -128,11 +128,11 @@ function ModalContent({
       </div>
 
       {/* Center Body */}
-      <div className="w-full flex-1 min-h-0 flex flex-col items-center justify-center p-6 sm:p-7 text-center overflow-y-auto bg-[var(--surface-canvas)]">
+      <div className="w-full flex-1 min-h-0 flex flex-col items-center justify-center p-6 text-center overflow-y-auto bg-[var(--surface-canvas)]">
         {!isReady ? (
           <div className="flex flex-col items-center justify-center w-full max-w-xs">
             <div className="relative w-28 h-28 mb-5 flex items-center justify-center rounded-full bg-[var(--surface-elevated)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)]">
-              <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
+              <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
                 <circle
                   cx="50"
                   cy="50"
@@ -196,12 +196,12 @@ function ModalContent({
                 : t('dl.clickMsg')}
             </p>
 
-            <div className="mt-5 w-full flex flex-col gap-2.5">
+            <div className="mt-5 w-full flex flex-col gap-2">
               <button
                 type="button"
                 disabled={isDownloading || !downloadUrl}
                 onClick={handleManualDownloadClick}
-                className="w-full h-11 px-4 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] disabled:bg-[var(--state-disabled-bg)] disabled:text-[var(--state-disabled-ink)] disabled:cursor-not-allowed text-[var(--accent-contrast)] font-bold text-xs flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                className="w-full h-10 px-4 rounded-lg bg-[var(--accent-primary)] hover:bg-[#F43F5E] disabled:bg-[var(--state-disabled-bg)] disabled:text-[var(--state-disabled-ink)] disabled:cursor-not-allowed text-[var(--accent-contrast)] font-bold text-xs flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer"
               >
                 {isDownloading ? (
                   <>
@@ -219,7 +219,7 @@ function ModalContent({
                         : mediaType === 'avatar'
                         ? t('dl.btnAvatar')
                         : mediaType === 'photo'
-                        ? t('dl.btnPhoto')
+                        ? 'Download HD Photo'
                         : t('dl.btnVideo')}
                     </span>
                   </>
@@ -229,17 +229,19 @@ function ModalContent({
               <button
                 type="button"
                 onClick={onClose}
-                className="w-full h-11 px-4 rounded-xl bg-[var(--surface-elevated)] hover:bg-[var(--pastel-blue)] border border-[var(--border-strong)] hover:border-[var(--accent-cyan)] text-[var(--ink-primary)] hover:text-[var(--accent-cyan-text)] font-semibold text-xs transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                className="w-full h-10 px-4 rounded-lg bg-[var(--surface-elevated)] hover:bg-[var(--pastel-blue)] border border-[var(--border-strong)] hover:border-[var(--accent-cyan)] text-[var(--ink-primary)] hover:text-[var(--accent-cyan-text)] font-semibold text-xs transition-colors duration-150 cursor-pointer"
               >
                 {t('dl.backToVideos')}
               </button>
             </div>
           </MotionFadeIn>
         )}
+
+        <AdSlot placement="modal" className="w-full mt-4 mb-0 shrink-0" />
       </div>
 
       {/* Bottom File Metadata Bar */}
-      <div className="w-full px-4 py-3 bg-[var(--surface-elevated)] border-t border-[var(--border-subtle)] text-[11px] text-[var(--ink-secondary)] flex items-center justify-between gap-2 shrink-0">
+      <div className="w-full px-4 py-2.5 bg-[var(--surface-elevated)] border-t border-[var(--border-subtle)] text-[11px] text-[var(--ink-secondary)] flex items-center justify-between gap-2 shrink-0">
         <span
           data-no-translate="true"
           className="truncate font-mono text-[var(--ink-primary)] font-medium max-w-[230px] text-start"

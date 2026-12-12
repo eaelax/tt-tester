@@ -1,21 +1,6 @@
-// File: app/api/settings/route.ts
-import { revalidatePath } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
 import { isRequestAuthenticated } from '@/lib/admin-auth';
-import {
-  InvalidSettingsError,
-  getServerSettings,
-  saveServerSettings,
-} from '@/lib/server-settings';
-import {
-  API_SECURITY_HEADERS,
-  checkRateLimit,
-  getClientIp,
-  isValidSameOrigin,
-} from '@/lib/security';
-
-const MAX_SETTINGS_UPDATES_PER_MINUTE = 30;
-const SETTINGS_WINDOW_MS = 60 * 1000;
+import { getServerSettings, saveServerSettings } from '@/lib/server-settings';
 
 export async function GET() {
   const { settings, backend } = await getServerSettings();
@@ -27,7 +12,6 @@ export async function GET() {
     {
       status: 200,
       headers: {
-        ...API_SECURITY_HEADERS,
         'Cache-Control': 'no-store',
       },
     }
@@ -35,46 +19,13 @@ export async function GET() {
 }
 
 export async function PUT(req: NextRequest) {
-  const baseHeaders = {
-    ...API_SECURITY_HEADERS,
-    'Cache-Control': 'no-store',
-  };
-
-  if (!isValidSameOrigin(req)) {
-    return NextResponse.json(
-      { error: 'Cross-origin request rejected.' },
-      {
-        status: 403,
-        headers: baseHeaders,
-      }
-    );
-  }
-
   if (!isRequestAuthenticated(req)) {
     return NextResponse.json(
       { error: 'Unauthorized. Please sign in to save settings.' },
       {
         status: 401,
-        headers: baseHeaders,
-      }
-    );
-  }
-
-  const clientIp = getClientIp(req.headers);
-  const limit = checkRateLimit(
-    `admin_settings:${clientIp}`,
-    MAX_SETTINGS_UPDATES_PER_MINUTE,
-    SETTINGS_WINDOW_MS
-  );
-
-  if (!limit.allowed) {
-    return NextResponse.json(
-      { error: 'Too many settings updates. Please wait a moment.' },
-      {
-        status: 429,
         headers: {
-          ...baseHeaders,
-          'Retry-After': String(limit.retryAfterSeconds),
+          'Cache-Control': 'no-store',
         },
       }
     );
@@ -88,41 +39,31 @@ export async function PUT(req: NextRequest) {
       { error: 'Invalid JSON settings payload.' },
       {
         status: 400,
-        headers: baseHeaders,
+        headers: {
+          'Cache-Control': 'no-store',
+        },
       }
     );
   }
 
   try {
     const result = await saveServerSettings(body);
-
-    try {
-      revalidatePath('/ads.txt');
-      revalidatePath('/', 'layout');
-    } catch {
-      // Ignore revalidation errors outside standard request lifecycle
-    }
-
     return NextResponse.json(result, {
       status: 200,
-      headers: baseHeaders,
+      headers: {
+        'Cache-Control': 'no-store',
+      },
     });
   } catch (err: unknown) {
-    if (err instanceof InvalidSettingsError) {
-      return NextResponse.json(
-        { error: err.message },
-        {
-          status: 400,
-          headers: baseHeaders,
-        }
-      );
-    }
-
+    const message =
+      err instanceof Error ? err.message : 'Failed to save global settings.';
     return NextResponse.json(
-      { error: 'Failed to save global settings.' },
+      { error: message },
       {
         status: 500,
-        headers: baseHeaders,
+        headers: {
+          'Cache-Control': 'no-store',
+        },
       }
     );
   }

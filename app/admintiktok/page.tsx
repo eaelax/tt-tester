@@ -1,4 +1,3 @@
-// File: app/admintiktok/page.tsx
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -19,7 +18,6 @@ import {
   Unlock,
   LogOut,
   ShieldAlert,
-  ShieldCheck,
   Search,
   PanelLeftClose,
   PanelLeftOpen,
@@ -40,7 +38,8 @@ import {
 import DownloadCounterModal from '@/components/DownloadCounterModal';
 import { MotionModalBackdrop, MotionModalPanel } from '@/components/MotionPrimitives';
 
-const PLACEMENT_OPTIONS: { value: AdPlacement['placement']; label: string }[] = [
+const PLACEMENT_OPTIONS = [
+  { value: 'modal', label: 'Download Modal (Inside)' },
   { value: 'header', label: 'Header Top Banner' },
   { value: 'above_grid', label: 'Above Videos Grid' },
   { value: 'in_grid', label: 'In Video Grid (Card)' },
@@ -48,7 +47,7 @@ const PLACEMENT_OPTIONS: { value: AdPlacement['placement']; label: string }[] = 
   { value: 'sidebar', label: 'Sidebar / Utility' },
 ];
 
-const DIMENSION_OPTIONS: { value: AdPlacement['dimension']; label: string }[] = [
+const DIMENSION_OPTIONS = [
   { value: 'responsive', label: 'Responsive (Auto fluid)' },
   { value: '728x90', label: '728 x 90 (Leaderboard)' },
   { value: '300x250', label: '300 x 250 (Medium Rectangle)' },
@@ -92,8 +91,8 @@ const NAV_GROUPS: {
   {
     group: 'Configuration',
     items: [
-      { id: 'ads', label: 'AdSense & Consent', icon: LayoutGrid },
-      { id: 'general', label: 'Brand, SEO & Scripts', icon: SlidersHorizontal },
+      { id: 'ads', label: 'Ad Placements', icon: LayoutGrid },
+      { id: 'general', label: 'Brand & Scripts', icon: SlidersHorizontal },
     ],
   },
 ];
@@ -106,10 +105,7 @@ export default function AdminTikTokPage() {
 
   const [activeSection, setActiveSection] = useState<AdminSection>('overview');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [toast, setToast] = useState<{
-    type: 'success' | 'warning' | 'error';
-    message: string;
-  } | null>(null);
+  const [toast, setToast] = useState<{ type: 'success' | 'warning' | 'error'; message: string } | null>(null);
   const [testModalOpen, setTestModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -274,10 +270,10 @@ export default function AdminTikTokPage() {
     const newAd: AdPlacement = {
       id: newId,
       name: `Ad Slot ${localSettings.ads.length + 1}`,
-      placement: 'header',
-      dimension: 'responsive',
-      code: '',
-      enabled: false,
+      placement: 'modal',
+      dimension: '300x250',
+      code: SAMPLE_TEMPLATES.banner,
+      enabled: true,
       notes: 'New ad placement',
     };
     updateLocal((prev) => ({
@@ -329,19 +325,19 @@ export default function AdminTikTokPage() {
   const sectionMeta: Record<AdminSection, { title: string; subtitle: string }> = {
     overview: {
       title: 'Dashboard Overview',
-      subtitle: 'Monitor your live viewer configuration, countdown timer, verification, and ad slots.',
+      subtitle: 'Monitor your live viewer configuration, countdown timer, and active ad slots.',
     },
     counter: {
       title: 'Download Timer & Modal',
       subtitle: 'Configure the countdown duration and user-facing messages before file saving.',
     },
     ads: {
-      title: 'AdSense, Consent Mode & ads.txt',
-      subtitle: 'Manage allowed ad placements, EEA/UK Consent Mode v2, and /ads.txt entries.',
+      title: 'Ad Placements & Codes',
+      subtitle: 'Manage advertising slots, dimensions, active states, and HTML/AdSense scripts.',
     },
     general: {
-      title: 'Brand, Verification & Scripts',
-      subtitle: 'Configure site identity, Google/Bing search verification meta tags, and head scripts.',
+      title: 'Brand & Head Scripts',
+      subtitle: 'Update brand metadata and inject analytics or verification scripts into the page head.',
     },
   };
 
@@ -361,7 +357,7 @@ export default function AdminTikTokPage() {
       <div className="min-h-screen flex flex-col bg-[var(--surface-canvas)] text-[var(--ink-primary)]">
         <Navbar />
 
-        <main id="main-content" className="flex-1 max-w-sm w-full mx-auto px-4 py-14 flex flex-col items-center justify-center">
+        <main className="flex-1 max-w-sm w-full mx-auto px-4 py-14 flex flex-col items-center justify-center">
           <div className="w-full bg-[var(--surface-elevated)] rounded-xl border border-[var(--border-subtle)] shadow-[var(--shadow-workbench)] p-6 sm:p-7">
             <div className="w-10 h-10 rounded-lg bg-[var(--accent-soft)] border border-[var(--pastel-pink-border)] text-[var(--accent-primary-text)] flex items-center justify-center mb-4 mx-auto">
               <Lock className="w-4 h-4" />
@@ -403,7 +399,7 @@ export default function AdminTikTokPage() {
                   required
                   disabled={!adminConfigured || authSubmitting}
                   autoFocus
-                  className="w-full h-11 px-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] text-[var(--ink-primary)] text-xs focus:bg-[var(--surface-elevated)] focus:outline-none focus:border-[var(--accent-primary)] focus:ring-2 focus:ring-[var(--accent-primary)]/15 transition-colors disabled:opacity-60"
+                  className="w-full h-10 px-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] text-[var(--ink-primary)] text-xs focus:bg-[var(--surface-elevated)] focus:outline-none focus:border-[var(--accent-primary)] focus:ring-2 focus:ring-[var(--accent-primary)]/15 transition-colors disabled:opacity-60"
                 />
               </div>
 
@@ -420,7 +416,7 @@ export default function AdminTikTokPage() {
               <button
                 type="submit"
                 disabled={!adminConfigured || authSubmitting}
-                className="w-full h-11 px-4 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] disabled:bg-[var(--state-disabled-bg)] disabled:text-[var(--state-disabled-ink)] text-[var(--accent-contrast)] font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:cursor-not-allowed"
+                className="w-full h-10 px-4 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] disabled:bg-[var(--state-disabled-bg)] disabled:text-[var(--state-disabled-ink)] text-[var(--accent-contrast)] font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:cursor-not-allowed"
               >
                 {authSubmitting ? (
                   <>
@@ -458,9 +454,7 @@ export default function AdminTikTokPage() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/assets/aistudio/tik-profiles-viewer-logo_c4487561.png"
-                  alt="Tik Profiles Viewer Logo"
-                  width={28}
-                  height={28}
+                  alt="Logo"
                   className="w-full h-full object-contain"
                 />
               </div>
@@ -479,7 +473,7 @@ export default function AdminTikTokPage() {
             type="button"
             onClick={() => setSidebarCollapsed((c) => !c)}
             aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="w-9 h-9 rounded-lg hover:bg-[var(--surface-sunken)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] flex items-center justify-center transition-colors cursor-pointer mx-auto md:mx-0"
+            className="w-8 h-8 rounded-lg hover:bg-[var(--surface-sunken)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] flex items-center justify-center transition-colors cursor-pointer mx-auto md:mx-0"
           >
             {sidebarCollapsed ? (
               <PanelLeftOpen className="w-4 h-4" />
@@ -507,7 +501,7 @@ export default function AdminTikTokPage() {
                       type="button"
                       onClick={() => setActiveSection(item.id)}
                       title={sidebarCollapsed ? item.label : undefined}
-                      className={`w-full h-10 px-2.5 rounded-lg text-xs font-medium flex items-center gap-2.5 transition-colors cursor-pointer ${
+                      className={`w-full h-9 px-2.5 rounded-lg text-xs font-medium flex items-center gap-2.5 transition-colors cursor-pointer ${
                         isActive
                           ? 'bg-[var(--accent-soft)] text-[var(--accent-primary-text)] font-semibold'
                           : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-sunken)] hover:text-[var(--ink-primary)]'
@@ -533,7 +527,7 @@ export default function AdminTikTokPage() {
         <div className="p-3 border-t border-[var(--border-subtle)] space-y-1">
           <Link
             href="/"
-            className={`w-full h-10 px-2.5 rounded-lg text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-sunken)] hover:text-[var(--ink-primary)] flex items-center gap-2.5 transition-colors ${
+            className={`w-full h-9 px-2.5 rounded-lg text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-sunken)] hover:text-[var(--ink-primary)] flex items-center gap-2.5 transition-colors ${
               sidebarCollapsed ? 'justify-center' : ''
             }`}
             title={sidebarCollapsed ? 'View Live Site' : undefined}
@@ -545,7 +539,7 @@ export default function AdminTikTokPage() {
           <button
             type="button"
             onClick={() => void handleLogout()}
-            className={`w-full h-10 px-2.5 rounded-lg text-xs font-medium text-[var(--accent-primary-text)] hover:bg-[var(--accent-soft)] flex items-center gap-2.5 transition-colors cursor-pointer ${
+            className={`w-full h-9 px-2.5 rounded-lg text-xs font-medium text-[var(--accent-primary-text)] hover:bg-[var(--accent-soft)] flex items-center gap-2.5 transition-colors cursor-pointer ${
               sidebarCollapsed ? 'justify-center' : ''
             }`}
             title={sidebarCollapsed ? 'Log out' : undefined}
@@ -564,9 +558,7 @@ export default function AdminTikTokPage() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/assets/aistudio/tik-profiles-viewer-logo_c4487561.png"
-                alt="Tik Profiles Viewer Logo"
-                width={24}
-                height={24}
+                alt="Logo"
                 className="w-6 h-6 object-contain"
               />
             </div>
@@ -601,7 +593,7 @@ export default function AdminTikTokPage() {
               type="button"
               disabled={saving}
               onClick={() => setConfirmDialog({ type: 'reset' })}
-              className="h-10 sm:h-9 px-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] hover:bg-[var(--surface-sunken)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60"
+              className="h-9 px-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] hover:bg-[var(--surface-sunken)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Reset</span>
@@ -611,7 +603,7 @@ export default function AdminTikTokPage() {
               type="button"
               disabled={saving}
               onClick={() => void handleSave()}
-              className="h-10 sm:h-9 px-3.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] disabled:opacity-60 text-[var(--accent-contrast)] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="h-9 px-3.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] disabled:opacity-60 text-[var(--accent-contrast)] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               {saving ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -624,7 +616,7 @@ export default function AdminTikTokPage() {
             <button
               type="button"
               onClick={() => void handleLogout()}
-              className="md:hidden h-10 w-10 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--accent-primary-text)] flex items-center justify-center cursor-pointer"
+              className="md:hidden h-9 w-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--accent-primary-text)] flex items-center justify-center cursor-pointer"
               aria-label="Log out"
             >
               <LogOut className="w-4 h-4" />
@@ -640,7 +632,7 @@ export default function AdminTikTokPage() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveSection(item.id)}
-                className={`h-9 px-3 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                className={`h-8 px-3 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                   isActive
                     ? 'bg-[var(--accent-soft)] text-[var(--accent-primary-text)] font-semibold'
                     : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-sunken)]'
@@ -652,7 +644,7 @@ export default function AdminTikTokPage() {
           })}
         </div>
 
-        <main id="main-content" className="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto space-y-6">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto space-y-6">
           {storageBackend === 'none' && (
             <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-xs flex items-start gap-2.5">
               <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
@@ -716,28 +708,7 @@ export default function AdminTikTokPage() {
                     </span>
                   </div>
                   <p className="text-[11px] text-[var(--ink-muted)] mt-1">
-                    Consent Mode v2:{' '}
-                    {localSettings.consentModeEnabled ? 'Enabled' : 'Disabled'}
-                  </p>
-                </div>
-
-                <div className="p-5 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)]">
-                  <div className="flex items-center justify-between text-xs font-medium text-[var(--ink-muted)] mb-2">
-                    <span>Search Verification</span>
-                    <ShieldCheck className="w-4 h-4 text-[var(--accent-cyan-text)]" />
-                  </div>
-                  <div className="text-base font-bold text-[var(--ink-primary)]">
-                    {localSettings.googleSiteVerification || localSettings.bingSiteVerification
-                      ? [
-                          localSettings.googleSiteVerification ? 'Google' : '',
-                          localSettings.bingSiteVerification ? 'Bing' : '',
-                        ]
-                          .filter(Boolean)
-                          .join(' + ')
-                      : 'Not configured'}
-                  </div>
-                  <p className="text-[11px] text-[var(--ink-muted)] mt-1 truncate">
-                    /ads.txt: {localSettings.adsTxtContent.trim() ? 'Configured' : 'Empty'}
+                    Configured monetization placements
                   </p>
                 </div>
 
@@ -753,6 +724,19 @@ export default function AdminTikTokPage() {
                     {localSettings.siteName}
                   </p>
                 </div>
+
+                <div className="p-5 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)]">
+                  <div className="flex items-center justify-between text-xs font-medium text-[var(--ink-muted)] mb-2">
+                    <span>Custom Head Code</span>
+                    <SlidersHorizontal className="w-4 h-4 text-[var(--ink-muted)]" />
+                  </div>
+                  <div className="text-lg font-bold text-[var(--ink-primary)]">
+                    {localSettings.customHeadCode?.trim() ? 'Configured' : 'None'}
+                  </div>
+                  <p className="text-[11px] text-[var(--ink-muted)] mt-1">
+                    Analytics or verification meta tags
+                  </p>
+                </div>
               </div>
 
               <div className="rounded-xl bg-[var(--surface-elevated)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] overflow-hidden">
@@ -762,13 +746,13 @@ export default function AdminTikTokPage() {
                       Ad Placements Summary
                     </h2>
                     <p className="text-xs text-[var(--ink-muted)] mt-0.5">
-                      Quick overview of configured placements across the site. Empty slots stay hidden at 0px.
+                      Quick overview of configured placements across the site.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setActiveSection('ads')}
-                    className="h-9 px-3 rounded-lg border border-[var(--border-subtle)] hover:bg-[var(--surface-sunken)] text-xs font-semibold text-[var(--ink-primary)] cursor-pointer transition-colors"
+                    className="h-8 px-3 rounded-lg border border-[var(--border-subtle)] hover:bg-[var(--surface-sunken)] text-xs font-semibold text-[var(--ink-primary)] cursor-pointer transition-colors"
                   >
                     Manage Ads
                   </button>
@@ -879,7 +863,7 @@ export default function AdminTikTokPage() {
                           downloadCounterSeconds: sec,
                         }))
                       }
-                      className={`h-9 px-3 rounded-lg text-xs font-semibold transition-colors cursor-pointer border tabular-nums ${
+                      className={`h-8 px-3 rounded-lg text-xs font-semibold transition-colors cursor-pointer border tabular-nums ${
                         localSettings.downloadCounterSeconds === sec
                           ? 'bg-[var(--accent-dark)] border-[var(--accent-dark)] text-[var(--accent-contrast)]'
                           : 'bg-[var(--surface-canvas)] border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[var(--ink-secondary)]'
@@ -944,7 +928,7 @@ export default function AdminTikTokPage() {
                   <button
                     type="button"
                     onClick={() => setTestModalOpen(true)}
-                    className="h-10 px-4 rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[var(--ink-primary)] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                    className="h-9 px-4 rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[var(--ink-primary)] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                   >
                     <Eye className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
                     <span>Preview Download Modal</span>
@@ -956,76 +940,6 @@ export default function AdminTikTokPage() {
 
           {activeSection === 'ads' && (
             <div className="space-y-5">
-              {/* AdSense Policy Note + EEA/UK Consent Mode v2 Card */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                <div className="lg:col-span-6 p-5 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] flex flex-col justify-between gap-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h2 className="text-sm font-bold text-[var(--ink-primary)]">
-                        EEA/UK Consent Mode v2
-                      </h2>
-                      <p className="text-xs text-[var(--ink-secondary)] mt-1 leading-relaxed">
-                        Shows a lightweight 10-language privacy banner to EEA and UK visitors only when at least one ad slot is enabled with valid ad code.
-                      </p>
-                    </div>
-
-                    <label className="inline-flex items-center gap-2 cursor-pointer shrink-0 pt-0.5">
-                      <input
-                        type="checkbox"
-                        checked={localSettings.consentModeEnabled}
-                        onChange={(e) =>
-                          updateLocal((prev) => ({
-                            ...prev,
-                            consentModeEnabled: e.target.checked,
-                          }))
-                        }
-                        className="w-5 h-5 rounded accent-[var(--accent-primary)] cursor-pointer"
-                      />
-                      <span className="text-xs font-semibold text-[var(--ink-primary)]">
-                        {localSettings.consentModeEnabled ? 'On' : 'Off'}
-                      </span>
-                    </label>
-                  </div>
-
-                  <p className="text-[11px] text-[var(--ink-muted)] pt-2 border-t border-[var(--border-subtle)]">
-                    Download countdown popups remain strictly ad-free to meet Google AdSense policy requirements.
-                  </p>
-                </div>
-
-                <div className="lg:col-span-6 p-5 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <label
-                      htmlFor="ads-txt-input"
-                      className="text-sm font-bold text-[var(--ink-primary)]"
-                    >
-                      Dynamic /ads.txt Records
-                    </label>
-                    <a
-                      href="/ads.txt"
-                      target="_blank"
-                      rel="noreferrer noopener"
-                      className="text-[11px] font-semibold text-[var(--accent-cyan-text)] hover:underline inline-flex items-center gap-1"
-                    >
-                      <span>Open /ads.txt</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
-                  </div>
-                  <textarea
-                    id="ads-txt-input"
-                    rows={3}
-                    value={localSettings.adsTxtContent}
-                    onChange={(e) =>
-                      updateLocal((prev) => ({
-                        ...prev,
-                        adsTxtContent: e.target.value,
-                      }))
-                    }
-                    placeholder="google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0"
-                    className="w-full p-2.5 rounded-lg border border-[var(--border-subtle)] font-mono text-xs text-[var(--ink-primary)] focus:bg-[var(--surface-elevated)] focus:outline-none focus:border-[var(--accent-primary)] bg-[var(--surface-canvas)]"
-                  />
-                </div>
-              </div>
-
               <div className="p-4 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
                   <div className="relative flex-1 max-w-xs">
@@ -1036,7 +950,7 @@ export default function AdminTikTokPage() {
                       onChange={(e) => setAdSearchQuery(e.target.value)}
                       placeholder="Filter ad slots..."
                       aria-label="Filter ad slots"
-                      className="w-full h-10 ps-8 pe-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:bg-[var(--surface-elevated)] focus:outline-none focus:border-[var(--accent-primary)]"
+                      className="w-full h-9 ps-8 pe-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:bg-[var(--surface-elevated)] focus:outline-none focus:border-[var(--accent-primary)]"
                     />
                   </div>
 
@@ -1044,7 +958,7 @@ export default function AdminTikTokPage() {
                     aria-label="Filter by placement"
                     value={adPlacementFilter}
                     onChange={(e) => setAdPlacementFilter(e.target.value)}
-                    className="h-10 px-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] text-xs font-medium text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-primary)]"
+                    className="h-9 px-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] text-xs font-medium text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-primary)]"
                   >
                     <option value="all">All Placements</option>
                     {PLACEMENT_OPTIONS.map((opt) => (
@@ -1060,7 +974,7 @@ export default function AdminTikTokPage() {
                     onChange={(e) =>
                       setAdStatusFilter(e.target.value as 'all' | 'enabled' | 'disabled')
                     }
-                    className="h-10 px-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] text-xs font-medium text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-primary)]"
+                    className="h-9 px-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] text-xs font-medium text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-primary)]"
                   >
                     <option value="all">All Statuses</option>
                     <option value="enabled">Enabled Only</option>
@@ -1071,7 +985,7 @@ export default function AdminTikTokPage() {
                 <button
                   type="button"
                   onClick={handleAddAd}
-                  className="h-10 px-4 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-[var(--accent-contrast)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors shrink-0"
+                  className="h-9 px-4 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-[var(--accent-contrast)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors shrink-0"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add Ad Placement</span>
@@ -1145,7 +1059,7 @@ export default function AdminTikTokPage() {
                                   onClick={() =>
                                     setEditingAdId(isEditing ? null : ad.id)
                                   }
-                                  className="h-9 px-3 rounded-md border border-[var(--border-subtle)] bg-[var(--surface-elevated)] hover:bg-[var(--surface-sunken)] text-[var(--ink-primary)] text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                                  className="h-8 px-2.5 rounded-md border border-[var(--border-subtle)] bg-[var(--surface-elevated)] hover:bg-[var(--surface-sunken)] text-[var(--ink-primary)] text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
                                 >
                                   <Pencil className="w-3 h-3" />
                                   <span>{isEditing ? 'Close' : 'Edit'}</span>
@@ -1160,7 +1074,7 @@ export default function AdminTikTokPage() {
                                     })
                                   }
                                   aria-label={`Delete ${ad.name}`}
-                                  className="h-9 w-9 rounded-md border border-[var(--border-subtle)] bg-[var(--surface-elevated)] hover:bg-[var(--status-danger-bg)] hover:border-[var(--status-danger-border)] text-[var(--ink-muted)] hover:text-[var(--status-danger)] inline-flex items-center justify-center cursor-pointer transition-colors"
+                                  className="h-8 w-8 rounded-md border border-[var(--border-subtle)] bg-[var(--surface-elevated)] hover:bg-[var(--status-danger-bg)] hover:border-[var(--status-danger-border)] text-[var(--ink-muted)] hover:text-[var(--status-danger)] inline-flex items-center justify-center cursor-pointer transition-colors"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>
@@ -1195,7 +1109,7 @@ export default function AdminTikTokPage() {
                     <button
                       type="button"
                       onClick={() => setEditingAdId(null)}
-                      className="w-9 h-9 rounded-lg hover:bg-[var(--surface-sunken)] text-[var(--ink-muted)] flex items-center justify-center cursor-pointer transition-colors"
+                      className="w-8 h-8 rounded-lg hover:bg-[var(--surface-sunken)] text-[var(--ink-muted)] flex items-center justify-center cursor-pointer transition-colors"
                       aria-label="Close editor"
                     >
                       <X className="w-4 h-4" />
@@ -1218,7 +1132,7 @@ export default function AdminTikTokPage() {
                             placement: e.target.value as AdPlacement['placement'],
                           })
                         }
-                        className="w-full h-10 px-2.5 rounded-lg border border-[var(--border-subtle)] text-xs font-medium text-[var(--ink-primary)] bg-[var(--surface-canvas)] focus:bg-[var(--surface-elevated)] focus:outline-none focus:border-[var(--accent-primary)]"
+                        className="w-full h-9 px-2.5 rounded-lg border border-[var(--border-subtle)] text-xs font-medium text-[var(--ink-primary)] bg-[var(--surface-canvas)] focus:bg-[var(--surface-elevated)] focus:outline-none focus:border-[var(--accent-primary)]"
                       >
                         {PLACEMENT_OPTIONS.map((opt) => (
                           <option key={opt.value} value={opt.value}>
@@ -1243,7 +1157,7 @@ export default function AdminTikTokPage() {
                             dimension: e.target.value as AdPlacement['dimension'],
                           })
                         }
-                        className="w-full h-10 px-2.5 rounded-lg border border-[var(--border-subtle)] text-xs font-medium text-[var(--ink-primary)] bg-[var(--surface-canvas)] focus:bg-[var(--surface-elevated)] focus:outline-none focus:border-[var(--accent-primary)]"
+                        className="w-full h-9 px-2.5 rounded-lg border border-[var(--border-subtle)] text-xs font-medium text-[var(--ink-primary)] bg-[var(--surface-canvas)] focus:bg-[var(--surface-elevated)] focus:outline-none focus:border-[var(--accent-primary)]"
                       >
                         {DIMENSION_OPTIONS.map((opt) => (
                           <option key={opt.value} value={opt.value}>
@@ -1267,7 +1181,7 @@ export default function AdminTikTokPage() {
                         onChange={(e) =>
                           handleUpdateAd(activeEditingAd.id, { name: e.target.value })
                         }
-                        className="w-full h-10 px-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] text-xs font-medium text-[var(--ink-primary)] focus:bg-[var(--surface-elevated)] focus:outline-none focus:border-[var(--accent-primary)]"
+                        className="w-full h-9 px-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] text-xs font-medium text-[var(--ink-primary)] focus:bg-[var(--surface-elevated)] focus:outline-none focus:border-[var(--accent-primary)]"
                       />
                     </div>
                   </div>
@@ -1374,70 +1288,13 @@ export default function AdminTikTokPage() {
                 </div>
               </div>
 
-              <div className="p-6 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] space-y-4">
-                <div>
-                  <h2 className="text-sm font-bold text-[var(--ink-primary)]">
-                    Search Engine Verification Tags
-                  </h2>
-                  <p className="text-xs text-[var(--ink-secondary)] mt-1 leading-relaxed">
-                    Paste your verification token or full meta tag for Google Search Console and Bing Webmaster Tools. Tags are injected server-side into &lt;head&gt;.
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label
-                      htmlFor="google-verification-input"
-                      className="block text-xs font-semibold text-[var(--ink-primary)] mb-1.5"
-                    >
-                      Google Site Verification
-                    </label>
-                    <input
-                      id="google-verification-input"
-                      type="text"
-                      value={localSettings.googleSiteVerification}
-                      onChange={(e) =>
-                        updateLocal((prev) => ({
-                          ...prev,
-                          googleSiteVerification: e.target.value,
-                        }))
-                      }
-                      placeholder="google-site-verification token or <meta> tag"
-                      className="w-full h-10 px-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] text-[var(--ink-primary)] font-mono text-xs focus:bg-[var(--surface-elevated)] focus:outline-none focus:border-[var(--accent-primary)]"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="bing-verification-input"
-                      className="block text-xs font-semibold text-[var(--ink-primary)] mb-1.5"
-                    >
-                      Bing Webmaster Verification (msvalidate.01)
-                    </label>
-                    <input
-                      id="bing-verification-input"
-                      type="text"
-                      value={localSettings.bingSiteVerification}
-                      onChange={(e) =>
-                        updateLocal((prev) => ({
-                          ...prev,
-                          bingSiteVerification: e.target.value,
-                        }))
-                      }
-                      placeholder="msvalidate.01 token or <meta> tag"
-                      className="w-full h-10 px-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] text-[var(--ink-primary)] font-mono text-xs focus:bg-[var(--surface-elevated)] focus:outline-none focus:border-[var(--accent-primary)]"
-                    />
-                  </div>
-                </div>
-              </div>
-
               <div className="p-6 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] space-y-3">
                 <div>
                   <h2 className="text-sm font-bold text-[var(--ink-primary)]">
                     Custom Head Scripts &amp; Analytics
                   </h2>
                   <p className="text-xs text-[var(--ink-secondary)] mt-1 leading-relaxed">
-                    Add Google Tag Manager, privacy-friendly analytics, or additional verification tags (`&lt;meta&gt;`, `&lt;link&gt;`, `&lt;script&gt;`).
+                    Add Google Tag Manager, Google Analytics, or site verification meta tags (`&lt;meta&gt;`, `&lt;link&gt;`, `&lt;script&gt;`).
                   </p>
                 </div>
                 <textarea
@@ -1450,7 +1307,7 @@ export default function AdminTikTokPage() {
                       customHeadCode: e.target.value,
                     }))
                   }
-                  placeholder="<!-- Paste analytics or verification tags here -->"
+                  placeholder="<!-- Paste Google Tag Manager or Google Analytics code here -->"
                   className="w-full p-3 rounded-lg border border-[var(--border-subtle)] font-mono text-xs text-[var(--ink-primary)] focus:bg-[var(--surface-elevated)] focus:outline-none focus:border-[var(--accent-primary)] bg-[var(--surface-canvas)]"
                 />
               </div>
@@ -1482,7 +1339,7 @@ export default function AdminTikTokPage() {
                   </h3>
                   <p className="text-xs text-[var(--ink-secondary)] mt-1 leading-relaxed">
                     {confirmDialog.type === 'reset'
-                      ? 'This will restore the default countdown duration, messages, verification fields, and ad slot configuration.'
+                      ? 'This will restore the default countdown duration, messages, and ad slot configuration.'
                       : 'This ad slot and its embedded HTML/script code will be removed from your configuration.'}
                   </p>
                 </div>
@@ -1492,7 +1349,7 @@ export default function AdminTikTokPage() {
                 <button
                   type="button"
                   onClick={() => setConfirmDialog(null)}
-                  className="h-10 px-3.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] hover:bg-[var(--surface-sunken)] text-xs font-medium text-[var(--ink-secondary)] cursor-pointer transition-colors"
+                  className="h-9 px-3.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] hover:bg-[var(--surface-sunken)] text-xs font-medium text-[var(--ink-secondary)] cursor-pointer transition-colors"
                 >
                   Cancel
                 </button>
@@ -1504,7 +1361,7 @@ export default function AdminTikTokPage() {
                       ? void handleConfirmReset()
                       : confirmDialog.adId && handleConfirmDeleteAd(confirmDialog.adId)
                   }
-                  className="h-10 px-3.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-[var(--accent-contrast)] text-xs font-semibold cursor-pointer transition-colors disabled:opacity-60"
+                  className="h-9 px-3.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-[var(--accent-contrast)] text-xs font-semibold cursor-pointer transition-colors disabled:opacity-60"
                 >
                   {confirmDialog.type === 'reset' ? 'Reset Defaults' : 'Delete Slot'}
                 </button>

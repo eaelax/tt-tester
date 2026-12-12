@@ -15,17 +15,11 @@ export default function robots(): MetadataRoute.Robots {
         allow: '/',
       },
       {
-        userAgent: ['Googlebot', 'Bingbot', 'Applebot', 'DuckDuckBot'],
-        allow: ['/', '/_next/static/', '/_next/image/', '/assets/', '/sitemaps/', '/api/og'],
-        disallow: ['/api/', '/admintiktok', '/*/admintiktok', '/*?*'],
-      },
-      {
         userAgent: '*',
-        allow: ['/', '/_next/static/', '/_next/image/', '/assets/', '/sitemaps/', '/api/og'],
-        disallow: ['/api/', '/admintiktok', '/*/admintiktok', '/*?*'],
+        allow: ['/', '/sitemaps/'],
+        disallow: ['/api/', '/admintiktok/'],
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,
-    host: baseUrl,
   };
 }

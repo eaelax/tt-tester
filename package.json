@@ -7,7 +7,6 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "audit:seo": "node scripts/audit-seo.mjs",
     "clean": "next clean"
   },
   "dependencies": {

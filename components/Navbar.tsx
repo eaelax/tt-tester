@@ -1,4 +1,3 @@
-// File: components/Navbar.tsx
 'use client';
 
 import { useState, useRef, useEffect, useSyncExternalStore } from 'react';
@@ -124,7 +123,7 @@ export default function Navbar() {
   }, []);
 
   const navLinkClass = (active: boolean) =>
-    `h-9 px-3.5 rounded-xl inline-flex items-center justify-center text-[13px] font-semibold transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+    `h-9 px-3.5 rounded-xl inline-flex items-center justify-center text-[13px] font-semibold transition-colors duration-150 cursor-pointer outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/15 ${
       active
         ? 'bg-slate-900/[0.08] text-[var(--ink-primary)]'
         : 'text-[var(--ink-primary)]/80 hover:bg-[var(--accent-primary)]/12 hover:text-[var(--accent-primary-text)]'
@@ -152,14 +151,12 @@ export default function Navbar() {
         <Link
           href={localizeHref('/')}
           onClick={handleGoHome}
-          className="min-h-[44px] flex items-center gap-2.5 text-[var(--ink-primary)] select-none shrink-0 rounded-xl px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] group"
+          className="flex items-center gap-2.5 text-[var(--ink-primary)] select-none shrink-0 rounded-xl outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/15 group"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/assets/aistudio/tik-profiles-viewer-logo_c4487561.png"
             alt={t('brand.name')}
-            width={32}
-            height={32}
             className="w-8 h-8 object-contain shrink-0"
           />
           <div className="flex flex-col">
@@ -210,7 +207,7 @@ export default function Navbar() {
                   pathname: activePathname,
                 })
               }
-              className={`h-9 px-3.5 rounded-xl inline-flex items-center justify-center gap-1.5 text-[13px] font-semibold transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+              className={`h-9 px-3.5 rounded-xl inline-flex items-center justify-center gap-1.5 text-[13px] font-semibold transition-colors duration-150 cursor-pointer outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/15 ${
                 toolsDropdownOpen
                   ? 'bg-[var(--accent-primary)]/12 text-[var(--accent-primary-text)]'
                   : 'text-[var(--ink-primary)]/80 hover:bg-[var(--accent-primary)]/12 hover:text-[var(--accent-primary-text)]'
@@ -235,7 +232,7 @@ export default function Navbar() {
                   key={tool.href}
                   href={localizeHref(tool.href)}
                   onClick={closeAllDrawers}
-                  className="px-3 py-2 rounded-lg hover:bg-[var(--pastel-blue)]/40 text-[var(--ink-primary)] transition-colors group focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--focus-ring)]"
+                  className="px-3 py-2 rounded-lg hover:bg-[var(--pastel-blue)]/40 text-[var(--ink-primary)] transition-colors group"
                 >
                   <div className="font-semibold text-xs group-hover:text-[var(--accent-primary-text)] transition-colors">
                     {t(`nav.tool.${tool.key}.label`)}
@@ -248,7 +245,7 @@ export default function Navbar() {
             </MotionDropdownPanel>
           </div>
 
-          <div className="w-px h-5 bg-[var(--border-strong)]/40 mx-1" aria-hidden="true" />
+          <div className="w-px h-5 bg-[var(--border-strong)]/40 mx-1" />
 
           {/* Languages Button */}
           <div className="relative" ref={langRef}>
@@ -262,7 +259,7 @@ export default function Navbar() {
                   pathname: activePathname,
                 })
               }
-              className={`h-9 px-3.5 rounded-xl text-[13px] font-semibold border transition-colors duration-150 cursor-pointer inline-flex items-center justify-center gap-1.5 shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+              className={`h-9 px-3.5 rounded-xl text-[13px] font-semibold border transition-colors duration-150 cursor-pointer inline-flex items-center justify-center gap-1.5 shadow-xs outline-none focus:outline-none focus-visible:outline-none ${
                 langDropdownOpen
                   ? 'bg-slate-50 border-[var(--border-strong)] text-[var(--ink-primary)]'
                   : 'bg-white hover:bg-slate-50 border-[var(--border-subtle)] text-[var(--ink-primary)]'
@@ -293,7 +290,7 @@ export default function Navbar() {
                       setLanguage(item.code);
                       closeAllDrawers();
                     }}
-                    className={`w-full px-3 py-2 rounded-lg text-xs flex items-center justify-between text-start transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--focus-ring)] ${
+                    className={`w-full px-3 py-2 rounded-lg text-xs flex items-center justify-between text-start transition-colors cursor-pointer ${
                       isSelected
                         ? 'bg-[var(--pastel-blue)] text-[var(--accent-cyan-text)] font-semibold'
                         : 'text-[var(--ink-secondary)] hover:bg-[var(--pastel-blue)]/35 hover:text-[var(--ink-primary)]'
@@ -313,7 +310,7 @@ export default function Navbar() {
           </div>
         </nav>
 
-        {/* Mobile Actions (44px+ Tap Targets) */}
+        {/* Mobile Actions */}
         <div className="flex lg:hidden items-center gap-2">
           <button
             type="button"
@@ -325,7 +322,7 @@ export default function Navbar() {
                 pathname: activePathname,
               })
             }
-            className={`min-h-[44px] h-11 px-3.5 rounded-xl border text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+            className={`h-9 px-3 rounded-xl border text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors shadow-xs outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${
               langDropdownOpen
                 ? 'bg-[var(--pastel-blue)] border-[var(--pastel-blue-border)] text-[var(--accent-cyan-text)]'
                 : 'bg-white hover:bg-slate-50 border-[var(--border-subtle)] text-[var(--ink-primary)]'
@@ -348,7 +345,7 @@ export default function Navbar() {
                 pathname: activePathname,
               })
             }
-            className={`w-11 h-11 rounded-xl border transition-colors cursor-pointer flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+            className={`w-10 h-10 rounded-xl border transition-colors cursor-pointer flex items-center justify-center outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${
               mobileMenuOpen
                 ? 'bg-[var(--accent-soft)] border-[var(--pastel-pink-border)] text-[var(--accent-primary-text)]'
                 : 'bg-white/80 hover:bg-white border-[var(--border-subtle)] text-[var(--ink-primary)]'
@@ -390,7 +387,7 @@ export default function Navbar() {
                     setLanguage(item.code);
                     closeAllDrawers();
                   }}
-                  className={`min-h-[44px] px-3 py-2 rounded-xl text-xs text-start flex items-center justify-between gap-2 border cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--focus-ring)] ${
+                  className={`min-h-[40px] px-3 py-2 rounded-xl text-xs text-start flex items-center justify-between gap-2 border cursor-pointer transition-colors ${
                     isSelected
                       ? 'bg-[var(--pastel-blue)] border-[var(--pastel-blue-border)] text-[var(--accent-cyan-text)] font-semibold'
                       : 'bg-[var(--surface-canvas)] border-[var(--border-subtle)] text-[var(--ink-primary)] hover:bg-[var(--pastel-blue)]/30'
@@ -421,7 +418,7 @@ export default function Navbar() {
           <Link
             href={localizeHref('/')}
             onClick={handleGoHome}
-            className={`min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between transition-colors ${
+            className={`min-h-[42px] px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between transition-colors ${
               cleanPathname === '/'
                 ? 'bg-[var(--accent-soft)] text-[var(--accent-primary-text)]'
                 : 'text-[var(--ink-primary)] hover:bg-[var(--surface-canvas)]'
@@ -433,7 +430,7 @@ export default function Navbar() {
           <Link
             href={localizeHref('/about-us')}
             onClick={closeAllDrawers}
-            className={`min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between transition-colors ${
+            className={`min-h-[42px] px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between transition-colors ${
               isAboutActive
                 ? 'bg-[var(--accent-soft)] text-[var(--accent-primary-text)]'
                 : 'text-[var(--ink-primary)] hover:bg-[var(--surface-canvas)]'
@@ -445,7 +442,7 @@ export default function Navbar() {
           <Link
             href={localizeHref('/how-to-use-tiktok-profile-viewer')}
             onClick={closeAllDrawers}
-            className={`min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between transition-colors ${
+            className={`min-h-[42px] px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between transition-colors ${
               cleanPathname === '/how-to-use-tiktok-profile-viewer'
                 ? 'bg-[var(--accent-soft)] text-[var(--accent-primary-text)]'
                 : 'text-[var(--ink-primary)] hover:bg-[var(--surface-canvas)]'
@@ -466,7 +463,7 @@ export default function Navbar() {
                     key={tool.href}
                     href={localizeHref(tool.href)}
                     onClick={closeAllDrawers}
-                    className={`min-h-[48px] px-3.5 py-2.5 rounded-xl transition-colors flex flex-col justify-center gap-0.5 ${
+                    className={`px-3.5 py-2.5 rounded-xl transition-colors flex flex-col gap-0.5 ${
                       isToolActive
                         ? 'bg-[var(--pastel-blue)] text-[var(--accent-cyan-text)]'
                         : 'text-[var(--ink-primary)] hover:bg-[var(--surface-canvas)]'
