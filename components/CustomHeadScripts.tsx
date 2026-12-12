@@ -1,4 +1,3 @@
-// File: components/CustomHeadScripts.tsx
 'use client';
 
 import { useEffect } from 'react';
@@ -23,7 +22,7 @@ export default function CustomHeadScripts({
   initialCode = '',
 }: CustomHeadScriptsProps) {
   const [settings] = useSiteSettings();
-  const activeCode = (settings.customHeadCode ?? initialCode ?? '').trim();
+  const activeCode = (settings.customHeadCode || initialCode || '').trim();
 
   useEffect(() => {
     if (typeof document === 'undefined') return;

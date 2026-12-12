@@ -1,0 +1,2 @@
+`NEXT BATCH` - deliver the next planned file.
+`REDO BATCH` - redo the file just delivered.

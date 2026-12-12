@@ -824,7 +824,7 @@ export const HI_PAGES: TranslationMap = {
   'page.profile.heroSubtitleFallback': '@{username} के पब्लिक TikTok वीडियो गुमनाम रूप से बिना वॉटरमार्क HD MP4 और MP3 में देखें व डाउनलोड करें।',
   'page.profile.faqHeading': 'अक्सर पूछे जाने वाले प्रश्न',
   'page.profile.q1': '@{username} के वीडियो बिना वॉटरमार्क कैसे डाउनलोड करें?',
-  'page.profile.a1': 'ऊपर @{username} के किसी भी वीडियो पर क्लिक करें और बिना वॉटरमार्क सेव करने के लिए HD वीडियो डाउनलोड करें चुनें।',
+  'page.profile.a1': 'ऊपर किसी भी वीडियो पर क्लिक करें और HD वीडियो डाउनलोड करें चुनें।',
   'page.profile.q2': 'क्या @{username} के ऑडियो MP3 में मिल सकते हैं?',
   'page.profile.a2': 'हाँ, वीडियो खोलकर ऑडियो डाउनलोड करें (MP3) पर क्लिक करें।',
   'page.profile.q3': 'क्या @{username} प्रोफाइल देखना गुमनाम है?',

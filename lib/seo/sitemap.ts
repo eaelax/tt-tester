@@ -1,4 +1,3 @@
-// File: lib/seo/sitemap.ts
 import { CATEGORIES, CREATORS } from '@/lib/creators-data';
 import {
   DEFAULT_LANGUAGE,
@@ -70,7 +69,6 @@ export const CORE_AND_TOOL_ROUTES: SitemapRouteConfig[] = [
   { path: '/categories', changefreq: 'weekly', priority: 0.85 },
   { path: '/about-us', changefreq: 'monthly', priority: 0.8 },
   { path: '/how-to-use-tiktok-profile-viewer', changefreq: 'monthly', priority: 0.8 },
-  { path: '/sitemap', changefreq: 'weekly', priority: 0.7 },
 ];
 
 export const LEGAL_ROUTES: SitemapRouteConfig[] = [

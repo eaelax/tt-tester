@@ -9,7 +9,6 @@ import ProfileFaqBand from '@/components/ProfileFaqBand';
 import { getCreatorByUsername, getRelatedCreators } from '@/lib/creators-data';
 import { UI_DICTIONARIES } from '@/lib/i18n/dictionaries-ui';
 import { PAGE_DICTIONARIES } from '@/lib/i18n/dictionaries-pages';
-import { getLocalizedCreatorFaqs } from '@/lib/i18n/category-faqs';
 import { SUPPORTED_LANGUAGES, localizeHref } from '@/lib/i18n/types';
 import {
   SITE_LAST_UPDATED_ISO,
@@ -30,10 +29,7 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { username } = await params;
-  const decodedUsername = decodeURIComponent(username)
-    .replace(/^@/, '')
-    .trim()
-    .toLowerCase();
+  const decodedUsername = decodeURIComponent(username).replace(/^@/, '').trim();
   const creator = getCreatorByUsername(decodedUsername);
 
   const lang = await getRequestLanguage();
@@ -126,10 +122,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CreatorProfilePage({ params }: Props) {
   const { username } = await params;
-  const decodedUsername = decodeURIComponent(username)
-    .replace(/^@/, '')
-    .trim()
-    .toLowerCase();
+  const decodedUsername = decodeURIComponent(username).replace(/^@/, '').trim();
   const creator = getCreatorByUsername(decodedUsername);
   const relatedCreators = getRelatedCreators(decodedUsername, creator?.categorySlug, 6);
 
@@ -203,34 +196,23 @@ export default async function CreatorProfilePage({ params }: Props) {
     mainEntity: personEntity,
   };
 
-  const creatorFaqs = creator ? getLocalizedCreatorFaqs(creator, lang) : null;
-
   const faqSchema = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
     inLanguage: lang,
     dateModified: SITE_LAST_UPDATED_ISO,
-    mainEntity: creatorFaqs
-      ? creatorFaqs.map((item) => ({
-          '@type': 'Question',
-          name: item.q,
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: item.a,
-          },
-        }))
-      : [1, 2, 3].map((num) => ({
-          '@type': 'Question',
-          name: interpolateTemplate(pageDict[`page.profile.q${num}`] || '', {
-            username: decodedUsername,
-          }),
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: interpolateTemplate(pageDict[`page.profile.a${num}`] || '', {
-              username: decodedUsername,
-            }),
-          },
-        })),
+    mainEntity: [1, 2, 3].map((num) => ({
+      '@type': 'Question',
+      name: interpolateTemplate(pageDict[`page.profile.q${num}`] || '', {
+        username: decodedUsername,
+      }),
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: interpolateTemplate(pageDict[`page.profile.a${num}`] || '', {
+          username: decodedUsername,
+        }),
+      },
+    })),
   };
 
   const heroTitle = creator
@@ -277,10 +259,9 @@ export default async function CreatorProfilePage({ params }: Props) {
           username={decodedUsername}
           creator={creator}
           relatedCreators={relatedCreators}
-          lang={lang}
         />
 
-        <ProfileFaqBand username={decodedUsername} creator={creator} />
+        <ProfileFaqBand username={decodedUsername} />
       </main>
 
       <Footer />

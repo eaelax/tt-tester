@@ -1,8 +1,7 @@
-// File: app/api/resolve/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import {
   API_SECURITY_HEADERS,
-  checkDistributedRateLimit,
+  checkRateLimit,
   getClientIp,
   isAllowedTikTokUrl,
   safeFetchTikTokWithRedirects,
@@ -16,7 +15,6 @@ export interface ResolvedPostPayload {
   cover: string;
   origin_cover: string;
   play: string;
-  hdplay: string;
   wmplay: string;
   music: string;
   images: string[];
@@ -35,14 +33,7 @@ export interface ResolvedPostPayload {
 const BROWSER_UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
-const MOBILE_WEB_UA =
-  'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36';
-
-const MOBILE_APP_UA =
-  'com.zhiliaoapp.musically/2023501030 (Linux; U; Android 13; en_US; Pixel 7; Build/TQ3A.230901.001; Cronet/58.0.2991.0)';
-
-const UPSTREAM_TIMEOUT_MS = 5500;
-const TIKWM_RETRY_DELAY_MS = 1150;
+const UPSTREAM_TIMEOUT_MS = 3800;
 const EDGE_CACHE_HEADER = 'public, s-maxage=300, stale-while-revalidate=900';
 const MAX_REQUESTS_PER_MINUTE = 40;
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
@@ -66,21 +57,9 @@ function asNum(val: unknown, fallback = 0): number {
   return fallback;
 }
 
-function decodeHtmlEntities(input: string): string {
-  return input
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'");
-}
-
 function normalizeUrl(url?: string, base = 'https://www.tikwm.com'): string {
   if (!url) return '';
-  let cleaned = decodeHtmlEntities(url)
-    .replace(/\\u0026/g, '&')
-    .replace(/\\u002F/g, '/')
-    .trim();
+  let cleaned = url.replace(/\\u0026/g, '&').replace(/\\u002F/g, '/').trim();
   if (!cleaned) return '';
   if (cleaned.startsWith('//')) cleaned = `https:${cleaned}`;
   else if (cleaned.startsWith('/')) cleaned = `${base}${cleaned}`;
@@ -90,74 +69,21 @@ function normalizeUrl(url?: string, base = 'https://www.tikwm.com'): string {
   return cleaned;
 }
 
-function isSessionLockedTikTokUrl(rawUrl: string): boolean {
-  if (!rawUrl) return false;
-  try {
-    const parsed = new URL(rawUrl);
-    const host = parsed.hostname.toLowerCase();
-    if (
-      host.includes('webapp-prime') ||
-      /^v\d+-web\.tiktok\.com$/i.test(host) ||
-      /^v\d+-webapp[^.]*\.tiktok\.com$/i.test(host)
-    ) {
-      return true;
-    }
-    if (parsed.searchParams.get('tk') === 'tt_chain_token') {
-      return true;
-    }
-    return false;
-  } catch {
-    return /webapp-prime/i.test(rawUrl) || /tk=tt_chain_token/i.test(rawUrl);
-  }
-}
-
-function sanitizeStreamUrl(
-  url?: string,
-  base = 'https://www.tikwm.com'
-): string {
-  const normalized = normalizeUrl(url, base);
-  if (!normalized) return '';
-  if (!/^https:\/\//i.test(normalized)) return '';
-  if (isSessionLockedTikTokUrl(normalized)) return '';
-  return normalized;
-}
-
 function extractUrlField(val: unknown): string {
   if (typeof val === 'string') return val;
   if (val && typeof val === 'object') {
     const obj = val as JsonRecord;
-    const list =
-      (Array.isArray(obj.UrlList) && obj.UrlList) ||
-      (Array.isArray(obj.urlList) && obj.urlList) ||
-      (Array.isArray(obj.url_list) && obj.url_list) ||
-      null;
-    if (list && typeof list[0] === 'string') {
-      return list[0];
+    if (Array.isArray(obj.UrlList) && typeof obj.UrlList[0] === 'string') {
+      return obj.UrlList[0];
+    }
+    if (Array.isArray(obj.urlList) && typeof obj.urlList[0] === 'string') {
+      return obj.urlList[0];
+    }
+    if (Array.isArray(obj.url_list) && typeof obj.url_list[0] === 'string') {
+      return obj.url_list[0];
     }
     if (typeof obj.src === 'string') {
       return obj.src;
-    }
-  }
-  return '';
-}
-
-function extractNonLockedStreamFromField(val: unknown): string {
-  if (typeof val === 'string') {
-    return sanitizeStreamUrl(val);
-  }
-  if (val && typeof val === 'object') {
-    const obj = val as JsonRecord;
-    const candidates: unknown[] = [
-      ...(Array.isArray(obj.UrlList) ? obj.UrlList : []),
-      ...(Array.isArray(obj.urlList) ? obj.urlList : []),
-      ...(Array.isArray(obj.url_list) ? obj.url_list : []),
-      obj.src,
-    ];
-    for (const candidate of candidates) {
-      if (typeof candidate === 'string') {
-        const clean = sanitizeStreamUrl(candidate);
-        if (clean) return clean;
-      }
     }
   }
   return '';
@@ -174,7 +100,6 @@ function extractImagesArray(raw: unknown): string[] {
       const obj = entry as JsonRecord;
       const candidate =
         extractUrlField(obj.displayImage) ||
-        extractUrlField(obj.display_image) ||
         extractUrlField(obj.imageURL) ||
         extractUrlField(obj.thumbnail) ||
         asStr(obj.url);
@@ -183,11 +108,6 @@ function extractImagesArray(raw: unknown): string[] {
     }
   }
   return urls;
-}
-
-function extractVideoIdFromUrl(rawUrl: string): string {
-  const match = rawUrl.match(/\/(?:video|photo)\/(\d{10,25})/i);
-  return match?.[1] || '';
 }
 
 function sleep(ms: number): Promise<void> {
@@ -203,40 +123,6 @@ function isRateLimitPayload(status: number, msg: string): boolean {
     lower.includes('frequent') ||
     lower.includes('1 req')
   );
-}
-
-function hasResolvedMedia(payload: ResolvedPostPayload | null): boolean {
-  if (!payload) return false;
-  return Boolean(
-    payload.play ||
-      payload.hdplay ||
-      payload.music ||
-      (payload.images && payload.images.length > 0)
-  );
-}
-
-function createEmptyPayload(id = ''): ResolvedPostPayload {
-  return {
-    id,
-    title: '',
-    cover: '',
-    origin_cover: '',
-    play: '',
-    hdplay: '',
-    wmplay: '',
-    music: '',
-    images: [],
-    duration: 0,
-    play_count: 0,
-    digg_count: 0,
-    comment_count: 0,
-    share_count: 0,
-    author: {
-      unique_id: '',
-      nickname: '',
-      avatar: '',
-    },
-  };
 }
 
 function parseTikwmPayload(
@@ -263,44 +149,38 @@ function parseTikwmPayload(
     const author = asObj(d.author);
 
     const images = extractImagesArray(d.images);
-    const hdplay = sanitizeStreamUrl(asStr(d.hdplay));
-    const play = sanitizeStreamUrl(asStr(d.play) || hdplay || asStr(d.wmplay));
-    const wmplay = sanitizeStreamUrl(asStr(d.wmplay) || play || hdplay);
-    const music = sanitizeStreamUrl(asStr(d.music) || asStr(musicInfo.play));
-    const cover = normalizeUrl(
-      asStr(d.cover) || asStr(d.origin_cover) || images[0]
-    );
+    const play = normalizeUrl(asStr(d.hdplay) || asStr(d.play) || asStr(d.wmplay));
+    const wmplay = normalizeUrl(asStr(d.wmplay) || play);
+    const music = normalizeUrl(asStr(musicInfo.play) || asStr(d.music));
+    const cover = normalizeUrl(asStr(d.cover) || asStr(d.origin_cover) || images[0]);
     const originCover = normalizeUrl(asStr(d.origin_cover) || cover);
 
-    const candidate: ResolvedPostPayload = {
-      id: asStr(d.id) || asStr(d.video_id),
-      title: asStr(d.title),
-      cover,
-      origin_cover: originCover,
-      play,
-      hdplay,
-      wmplay,
-      music,
-      images,
-      duration: asNum(d.duration),
-      play_count: asNum(d.play_count),
-      digg_count: asNum(d.digg_count),
-      comment_count: asNum(d.comment_count),
-      share_count: asNum(d.share_count),
-      author: {
-        unique_id: asStr(author.unique_id),
-        nickname: asStr(author.nickname),
-        avatar: normalizeUrl(asStr(author.avatar)),
-      },
-    };
-
-    if (!hasResolvedMedia(candidate)) {
+    if (!play && images.length === 0 && !music) {
       return { data: null, rateLimited: false };
     }
 
     return {
       rateLimited: false,
-      data: candidate,
+      data: {
+        id: asStr(d.id) || asStr(d.video_id),
+        title: asStr(d.title),
+        cover,
+        origin_cover: originCover,
+        play,
+        wmplay,
+        music,
+        images,
+        duration: asNum(d.duration),
+        play_count: asNum(d.play_count),
+        digg_count: asNum(d.digg_count),
+        comment_count: asNum(d.comment_count),
+        share_count: asNum(d.share_count),
+        author: {
+          unique_id: asStr(author.unique_id),
+          nickname: asStr(author.nickname),
+          avatar: normalizeUrl(asStr(author.avatar)),
+        },
+      },
     };
   } catch {
     return { data: null, rateLimited: false };
@@ -338,7 +218,7 @@ async function resolveFromTikwm(
       if (res.status === 429 || parsed.rateLimited) {
         sawRateLimit = true;
         if (attempt === 0) {
-          await sleep(TIKWM_RETRY_DELAY_MS);
+          await sleep(650);
           continue;
         }
       }
@@ -350,7 +230,7 @@ async function resolveFromTikwm(
 
   try {
     const res = await fetch(
-      `https://www.tikwm.com/api/?url=${encodeURIComponent(tiktokUrl)}&hd=1`,
+      `https://www.tikwm.com/api/?url=${encodeURIComponent(tiktokUrl)}`,
       {
         method: 'GET',
         headers: {
@@ -373,429 +253,15 @@ async function resolveFromTikwm(
       sawRateLimit = true;
     }
   } catch {
-    // Fall through to secondary resolvers
+    // Fall through to secondary public JSON fallback
   }
 
   return { data: null, rateLimited: sawRateLimit };
 }
 
-async function resolveFromSaveTik(
-  tiktokUrl: string,
-  knownVideoId: string
+async function resolveFromPublicJsonFallback(
+  tiktokUrl: string
 ): Promise<ResolvedPostPayload | null> {
-  try {
-    const res = await fetch('https://savetik.co/api/ajaxSearch', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-        Origin: 'https://savetik.co',
-        Referer: 'https://savetik.co/en/tiktok-photo-downloader',
-        'User-Agent': MOBILE_WEB_UA,
-        'X-Requested-With': 'XMLHttpRequest',
-      },
-      body: new URLSearchParams({ q: tiktokUrl, lang: 'en' }).toString(),
-      cache: 'no-store',
-      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
-    });
-
-    if (!res.ok) return null;
-    const text = await res.text();
-    if (!text || !text.trim().startsWith('{')) return null;
-
-    const json = JSON.parse(text) as JsonRecord;
-    const html = asStr(json.data);
-    if (asStr(json.status) !== 'ok' || !html) return null;
-
-    const sdVideos: string[] = [];
-    const hdVideos: string[] = [];
-    const audios: string[] = [];
-    const photos: string[] = [];
-
-    const anchorRegex =
-      /<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
-    let match: RegExpExecArray | null;
-    while ((match = anchorRegex.exec(html)) !== null) {
-      const rawHref = match[1];
-      if (!rawHref || rawHref === '#' || /^javascript:/i.test(rawHref)) {
-        continue;
-      }
-      const cleanUrl = sanitizeStreamUrl(rawHref, 'https://savetik.co');
-      if (!cleanUrl) continue;
-
-      const label = decodeHtmlEntities(match[2].replace(/<[^>]+>/g, ' '))
-        .replace(/\s+/g, ' ')
-        .trim()
-        .toLowerCase();
-
-      if (label.includes('avatar') || label.includes('profile')) {
-        continue;
-      }
-
-      if (
-        label.includes('mp3') ||
-        label.includes('audio') ||
-        label.includes('music')
-      ) {
-        audios.push(cleanUrl);
-      } else if (
-        label.includes('photo') ||
-        label.includes('image') ||
-        /\/image/i.test(cleanUrl)
-      ) {
-        photos.push(cleanUrl);
-      } else if (
-        label.includes('hd') &&
-        (label.includes('mp4') ||
-          cleanUrl.includes('/dl/') ||
-          cleanUrl.includes('tik-cdn') ||
-          cleanUrl.includes('snapcdn'))
-      ) {
-        hdVideos.push(cleanUrl);
-      } else if (
-        label.includes('mp4') ||
-        cleanUrl.includes('/dl/') ||
-        cleanUrl.includes('tik-cdn') ||
-        cleanUrl.includes('snapcdn')
-      ) {
-        sdVideos.push(cleanUrl);
-      }
-    }
-
-    const imgRegex = /<img\b[^>]*src=["']([^"']+)["'][^>]*>/gi;
-    let cover = '';
-    let imgMatch: RegExpExecArray | null;
-    while ((imgMatch = imgRegex.exec(html)) !== null) {
-      const src = normalizeUrl(imgMatch[1], 'https://savetik.co');
-      if (!src || src.endsWith('.svg')) continue;
-      if (!cover) cover = src;
-      if (/\/image/i.test(src) && !photos.includes(src)) {
-        photos.push(src);
-      }
-    }
-
-    const titleMatch = html.match(/<h3[^>]*>([\s\S]*?)<\/h3>/i);
-    const title = titleMatch?.[1]
-      ? decodeHtmlEntities(titleMatch[1].replace(/<[^>]+>/g, ' '))
-          .replace(/\s+/g, ' ')
-          .trim()
-      : '';
-
-    const hdplay = hdVideos[0] || sdVideos[0] || '';
-    const play = sdVideos[0] || hdVideos[0] || '';
-    const wmplay = sdVideos[1] || play || hdplay;
-    const music = audios[0] || '';
-
-    const candidate: ResolvedPostPayload = {
-      ...createEmptyPayload(knownVideoId),
-      title,
-      cover: cover || photos[0] || '',
-      origin_cover: cover || photos[0] || '',
-      play,
-      hdplay,
-      wmplay,
-      music,
-      images: photos,
-    };
-
-    return hasResolvedMedia(candidate) ? candidate : null;
-  } catch {
-    return null;
-  }
-}
-
-async function resolveFromTdownWorker(
-  tiktokUrl: string,
-  knownVideoId: string
-): Promise<ResolvedPostPayload | null> {
-  try {
-    const res = await fetch(
-      `https://tdownv4.sl-bjs.workers.dev/?down=${encodeURIComponent(tiktokUrl)}`,
-      {
-        method: 'GET',
-        headers: {
-          'User-Agent': BROWSER_UA,
-          Accept: 'application/json',
-        },
-        cache: 'no-store',
-        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
-      }
-    );
-
-    if (!res.ok) return null;
-    const text = await res.text();
-    if (!text || !text.trim().startsWith('{')) return null;
-
-    const json = JSON.parse(text) as JsonRecord;
-    const author = asObj(json.author);
-    const images = extractImagesArray(json.images);
-
-    const play = sanitizeStreamUrl(
-      asStr(json.download_url || json.play || json.video_url)
-    );
-    const hdplay = sanitizeStreamUrl(
-      asStr(json.hd_url || json.hdplay || play)
-    );
-    const wmplay = sanitizeStreamUrl(asStr(json.wm_url || play || hdplay));
-    const music = sanitizeStreamUrl(
-      asStr(author.audio_url || json.audio_url || json.music)
-    );
-    const cover = normalizeUrl(
-      asStr(json.cover || author.cover || images[0])
-    );
-
-    const candidate: ResolvedPostPayload = {
-      ...createEmptyPayload(asStr(json.video_id || json.id || knownVideoId)),
-      title: asStr(json.title),
-      cover,
-      origin_cover: cover,
-      play,
-      hdplay,
-      wmplay,
-      music,
-      images,
-      duration: asNum(author.duration || json.duration),
-      play_count: asNum(author.view_count || json.play_count),
-      digg_count: asNum(author.like_count || json.digg_count),
-      author: {
-        unique_id: asStr(author.username || author.unique_id),
-        nickname: asStr(author.nickname),
-        avatar: normalizeUrl(asStr(author.avatar)),
-      },
-    };
-
-    return hasResolvedMedia(candidate) ? candidate : null;
-  } catch {
-    return null;
-  }
-}
-
-async function probeTikwmMediaRedirect(candidateUrl: string): Promise<string> {
-  try {
-    const headRes = await fetch(candidateUrl, {
-      method: 'HEAD',
-      headers: {
-        'User-Agent': BROWSER_UA,
-        Referer: 'https://www.tikwm.com/',
-      },
-      redirect: 'manual',
-      cache: 'no-store',
-      signal: AbortSignal.timeout(3500),
-    });
-
-    if (headRes.status >= 300 && headRes.status < 400) {
-      const location = headRes.headers.get('location');
-      return location
-        ? sanitizeStreamUrl(new URL(location, candidateUrl).toString())
-        : '';
-    }
-
-    if (headRes.ok) {
-      const ct = (headRes.headers.get('content-type') || '').toLowerCase();
-      if (
-        ct.startsWith('video/') ||
-        ct.startsWith('audio/') ||
-        ct.includes('octet-stream')
-      ) {
-        return candidateUrl;
-      }
-    }
-
-    if (headRes.status === 405) {
-      const getRes = await fetch(candidateUrl, {
-        method: 'GET',
-        headers: {
-          'User-Agent': BROWSER_UA,
-          Referer: 'https://www.tikwm.com/',
-        },
-        redirect: 'manual',
-        cache: 'no-store',
-        signal: AbortSignal.timeout(3500),
-      });
-      void getRes.body?.cancel();
-
-      if (getRes.status >= 300 && getRes.status < 400) {
-        const location = getRes.headers.get('location');
-        return location
-          ? sanitizeStreamUrl(new URL(location, candidateUrl).toString())
-          : '';
-      }
-
-      if (getRes.ok) {
-        const ct = (getRes.headers.get('content-type') || '').toLowerCase();
-        if (
-          ct.startsWith('video/') ||
-          ct.startsWith('audio/') ||
-          ct.includes('octet-stream')
-        ) {
-          return candidateUrl;
-        }
-      }
-    }
-  } catch {
-    // Probe failed or timed out
-  }
-
-  return '';
-}
-
-async function resolveFromTikwmMediaProbe(
-  videoId: string
-): Promise<ResolvedPostPayload | null> {
-  if (!/^\d{10,25}$/.test(videoId)) return null;
-
-  const [playUrl, hdplayUrl, musicUrl] = await Promise.all([
-    probeTikwmMediaRedirect(
-      `https://www.tikwm.com/video/media/play/${videoId}.mp4`
-    ),
-    probeTikwmMediaRedirect(
-      `https://www.tikwm.com/video/media/hdplay/${videoId}.mp4`
-    ),
-    probeTikwmMediaRedirect(`https://www.tikwm.com/video/music/${videoId}.mp3`),
-  ]);
-
-  const effectivePlay = playUrl || hdplayUrl;
-  const effectiveHd = hdplayUrl || playUrl;
-
-  if (!effectivePlay && !effectiveHd && !musicUrl) {
-    return null;
-  }
-
-  return {
-    ...createEmptyPayload(videoId),
-    play: effectivePlay,
-    hdplay: effectiveHd,
-    wmplay: effectivePlay,
-    music: musicUrl,
-  };
-}
-
-function parseAwemeItem(
-  aweme: JsonRecord,
-  expectedId: string
-): ResolvedPostPayload | null {
-  const itemId = asStr(aweme.aweme_id);
-  if (!itemId || (expectedId && itemId !== expectedId)) {
-    return null;
-  }
-
-  const v = asObj(aweme.video);
-  const m = asObj(aweme.music);
-  const s = asObj(aweme.statistics);
-  const a = asObj(aweme.author);
-  const imagePost = asObj(aweme.image_post_info);
-  const images = extractImagesArray(imagePost.images);
-
-  const bitRates = Array.isArray(v.bit_rate) ? v.bit_rate : [];
-  let bitRateUrl = '';
-  for (const br of bitRates) {
-    const brObj = asObj(br);
-    const candidate = extractNonLockedStreamFromField(brObj.play_addr);
-    if (candidate) {
-      bitRateUrl = candidate;
-      break;
-    }
-  }
-
-  const play =
-    extractNonLockedStreamFromField(v.play_addr) ||
-    bitRateUrl ||
-    extractNonLockedStreamFromField(v.play_addr_h264) ||
-    extractNonLockedStreamFromField(v.download_addr);
-
-  const hdplay =
-    bitRateUrl || extractNonLockedStreamFromField(v.play_addr) || play;
-
-  const wmplay =
-    extractNonLockedStreamFromField(v.download_addr) || play || hdplay;
-
-  const music = extractNonLockedStreamFromField(m.play_url);
-  const cover = normalizeUrl(
-    extractUrlField(v.cover) ||
-      extractUrlField(v.origin_cover) ||
-      images[0]
-  );
-  const originCover = normalizeUrl(extractUrlField(v.origin_cover) || cover);
-
-  const candidate: ResolvedPostPayload = {
-    id: itemId,
-    title: asStr(aweme.desc),
-    cover,
-    origin_cover: originCover,
-    play,
-    hdplay,
-    wmplay,
-    music,
-    images,
-    duration: Math.round(asNum(v.duration) / 1000) || asNum(v.duration),
-    play_count: asNum(s.play_count),
-    digg_count: asNum(s.digg_count),
-    comment_count: asNum(s.comment_count),
-    share_count: asNum(s.share_count),
-    author: {
-      unique_id: asStr(a.unique_id),
-      nickname: asStr(a.nickname),
-      avatar: normalizeUrl(extractUrlField(a.avatar_medium || a.avatar_thumb)),
-    },
-  };
-
-  return hasResolvedMedia(candidate) ? candidate : null;
-}
-
-async function resolveFromMobileFeedApi(
-  awemeId: string
-): Promise<ResolvedPostPayload | null> {
-  if (!/^\d{10,25}$/.test(awemeId)) return null;
-
-  const endpoints = [
-    `https://api16-normal-c-useast1a.tiktokv.com/aweme/v1/feed/?aweme_id=${encodeURIComponent(awemeId)}`,
-    `https://api22-normal-c-useast2a.tiktokv.com/aweme/v1/multi/aweme/detail/?aweme_ids=${encodeURIComponent(`[${awemeId}]`)}`,
-  ];
-
-  for (const endpoint of endpoints) {
-    try {
-      const res = await fetch(endpoint, {
-        method: 'GET',
-        headers: {
-          'User-Agent': MOBILE_APP_UA,
-          Accept: 'application/json',
-        },
-        cache: 'no-store',
-        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
-      });
-
-      if (!res.ok) continue;
-      const text = await res.text();
-      if (!text || !text.trim().startsWith('{')) continue;
-
-      const json = JSON.parse(text) as JsonRecord;
-      const list =
-        (Array.isArray(json.aweme_list) && json.aweme_list) ||
-        (Array.isArray(json.aweme_details) && json.aweme_details) ||
-        [];
-
-      for (const entry of list) {
-        const parsed = parseAwemeItem(asObj(entry), awemeId);
-        if (parsed) return parsed;
-      }
-    } catch {
-      // Try next mobile endpoint
-    }
-  }
-
-  return null;
-}
-
-async function resolveFromPublicHtmlFallback(
-  tiktokUrl: string,
-  knownVideoId: string
-): Promise<{
-  payload: ResolvedPostPayload | null;
-  discoveredId: string;
-  canonicalUrl: string;
-}> {
-  let discoveredId = knownVideoId;
-  let canonicalUrl = tiktokUrl;
-
   try {
     const res = await safeFetchTikTokWithRedirects(
       tiktokUrl,
@@ -806,12 +272,6 @@ async function resolveFromPublicHtmlFallback(
       },
       UPSTREAM_TIMEOUT_MS
     );
-
-    if (res?.url) {
-      canonicalUrl = res.url;
-      const fromRedirect = extractVideoIdFromUrl(res.url);
-      if (fromRedirect) discoveredId = fromRedirect;
-    }
 
     if (res && res.ok) {
       const html = await res.text();
@@ -825,10 +285,6 @@ async function resolveFromPublicHtmlFallback(
         const itemInfo = asObj(videoDetail.itemInfo);
         const itemStruct = asObj(itemInfo.itemStruct);
 
-        if (itemStruct.id) {
-          discoveredId = asStr(itemStruct.id);
-        }
-
         if (itemStruct.id || itemStruct.video || itemStruct.imagePost) {
           const v = asObj(itemStruct.video);
           const m = asObj(itemStruct.music);
@@ -838,105 +294,54 @@ async function resolveFromPublicHtmlFallback(
           const images = extractImagesArray(imagePost.images);
 
           const bitrateArr = Array.isArray(v.bitrateInfo) ? v.bitrateInfo : [];
-          let bitrateUrl = '';
-          for (const entry of bitrateArr) {
-            const br = asObj(entry);
-            const candidate = extractNonLockedStreamFromField(br.PlayAddr);
-            if (candidate) {
-              bitrateUrl = candidate;
-              break;
-            }
-          }
+          const firstBitrate = asObj(bitrateArr[0]);
+          const bitrateUrl = extractUrlField(firstBitrate.PlayAddr);
 
-          const play =
-            extractNonLockedStreamFromField(v.playAddr) ||
-            bitrateUrl ||
-            extractNonLockedStreamFromField(v.downloadAddr);
-          const hdplay = bitrateUrl || play;
-          const wmplay =
-            extractNonLockedStreamFromField(v.downloadAddr) || play || hdplay;
-          const music = sanitizeStreamUrl(
-            asStr(m.playUrl) || asStr(m.play)
+          const play = normalizeUrl(
+            extractUrlField(v.playAddr) || bitrateUrl || extractUrlField(v.downloadAddr)
           );
+          const wmplay = normalizeUrl(extractUrlField(v.downloadAddr) || play);
+          const music = normalizeUrl(asStr(m.playUrl) || asStr(m.play));
           const cover = normalizeUrl(
-            extractUrlField(v.cover) ||
-              extractUrlField(v.originCover) ||
-              images[0]
+            extractUrlField(v.cover) || extractUrlField(v.originCover) || images[0]
           );
-          const originCover = normalizeUrl(
-            extractUrlField(v.originCover) || cover
-          );
+          const originCover = normalizeUrl(extractUrlField(v.originCover) || cover);
 
-          const payload: ResolvedPostPayload = {
-            id: discoveredId || asStr(itemStruct.id),
-            title: asStr(itemStruct.desc),
-            cover,
-            origin_cover: originCover,
-            play,
-            hdplay,
-            wmplay,
-            music,
-            images,
-            duration: asNum(v.duration),
-            play_count: asNum(s.playCount),
-            digg_count: asNum(s.diggCount),
-            comment_count: asNum(s.commentCount),
-            share_count: asNum(s.shareCount),
-            author: {
-              unique_id: asStr(a.uniqueId),
-              nickname: asStr(a.nickname),
-              avatar: normalizeUrl(asStr(a.avatarMedium || a.avatarThumb)),
-            },
-          };
-
-          return { payload, discoveredId, canonicalUrl };
+          if (play || images.length > 0 || music) {
+            return {
+              id: asStr(itemStruct.id),
+              title: asStr(itemStruct.desc),
+              cover,
+              origin_cover: originCover,
+              play,
+              wmplay,
+              music,
+              images,
+              duration: asNum(v.duration),
+              play_count: asNum(s.playCount),
+              digg_count: asNum(s.diggCount),
+              comment_count: asNum(s.commentCount),
+              share_count: asNum(s.shareCount),
+              author: {
+                unique_id: asStr(a.uniqueId),
+                nickname: asStr(a.nickname),
+                avatar: normalizeUrl(asStr(a.avatarMedium || a.avatarThumb)),
+              },
+            };
+          }
         }
       }
     }
   } catch {
-    // Ignore HTML parse failure
+    // Ignore and return null
   }
 
-  return { payload: null, discoveredId, canonicalUrl };
-}
-
-function mergeResolvedPayloads(
-  primary: ResolvedPostPayload | null,
-  secondary: ResolvedPostPayload | null
-): ResolvedPostPayload | null {
-  if (!primary && !secondary) return null;
-  if (!primary) return secondary;
-  if (!secondary) return primary;
-
-  return {
-    id: primary.id || secondary.id,
-    title: primary.title || secondary.title,
-    cover: primary.cover || secondary.cover,
-    origin_cover: primary.origin_cover || secondary.origin_cover,
-    play: primary.play || secondary.play,
-    hdplay: primary.hdplay || secondary.hdplay,
-    wmplay: primary.wmplay || secondary.wmplay,
-    music: primary.music || secondary.music,
-    images:
-      primary.images && primary.images.length > 0
-        ? primary.images
-        : secondary.images || [],
-    duration: primary.duration || secondary.duration,
-    play_count: primary.play_count || secondary.play_count,
-    digg_count: primary.digg_count || secondary.digg_count,
-    comment_count: primary.comment_count || secondary.comment_count,
-    share_count: primary.share_count || secondary.share_count,
-    author: {
-      unique_id: primary.author.unique_id || secondary.author.unique_id,
-      nickname: primary.author.nickname || secondary.author.nickname,
-      avatar: primary.author.avatar || secondary.author.avatar,
-    },
-  };
+  return null;
 }
 
 export async function GET(req: NextRequest) {
   const clientIp = getClientIp(req.headers);
-  const limit = await checkDistributedRateLimit(
+  const limit = checkRateLimit(
     `api_resolve:${clientIp}`,
     MAX_REQUESTS_PER_MINUTE,
     RATE_LIMIT_WINDOW_MS
@@ -962,12 +367,10 @@ export async function GET(req: NextRequest) {
 
   const { searchParams } = new URL(req.url);
   const rawUrlParam = searchParams.get('url');
-  const videoIdParam = searchParams.get('id');
+  const videoId = searchParams.get('id');
   const username = searchParams.get('username') || 'tiktok';
 
   let targetUrl = '';
-  let knownVideoId = '';
-
   if (rawUrlParam) {
     const trimmed = rawUrlParam.trim();
     if (trimmed.length > 512 || !isAllowedTikTokUrl(trimmed)) {
@@ -980,9 +383,8 @@ export async function GET(req: NextRequest) {
       );
     }
     targetUrl = trimmed;
-    knownVideoId = extractVideoIdFromUrl(trimmed);
-  } else if (videoIdParam) {
-    const cleanId = videoIdParam.replace(/[^0-9a-zA-Z_-]/g, '').slice(0, 64);
+  } else if (videoId) {
+    const cleanId = videoId.replace(/[^0-9a-zA-Z_-]/g, '').slice(0, 64);
     const cleanUser =
       username
         .replace(/^@+/, '')
@@ -997,7 +399,6 @@ export async function GET(req: NextRequest) {
         }
       );
     }
-    knownVideoId = cleanId;
     targetUrl = `https://www.tiktok.com/@${encodeURIComponent(cleanUser)}/video/${encodeURIComponent(cleanId)}`;
   } else {
     return NextResponse.json(
@@ -1010,64 +411,10 @@ export async function GET(req: NextRequest) {
   }
 
   const tikwmResult = await resolveFromTikwm(targetUrl);
-  if (tikwmResult.data) {
-    return NextResponse.json(
-      {
-        success: true,
-        ...tikwmResult.data,
-      },
-      {
-        status: 200,
-        headers: {
-          ...API_SECURITY_HEADERS,
-          'Cache-Control': EDGE_CACHE_HEADER,
-        },
-      }
-    );
-  }
+  const resolved =
+    tikwmResult.data || (await resolveFromPublicJsonFallback(targetUrl));
 
-  // Parallel multi-provider $0-bandwidth fallback chain
-  const [saveTikRes, tdownRes, mobileRes, probeRes, htmlRes] =
-    await Promise.all([
-      resolveFromSaveTik(targetUrl, knownVideoId),
-      resolveFromTdownWorker(targetUrl, knownVideoId),
-      knownVideoId
-        ? resolveFromMobileFeedApi(knownVideoId)
-        : Promise.resolve(null),
-      knownVideoId
-        ? resolveFromTikwmMediaProbe(knownVideoId)
-        : Promise.resolve(null),
-      resolveFromPublicHtmlFallback(targetUrl, knownVideoId),
-    ]);
-
-  let resolved = mergeResolvedPayloads(
-    mergeResolvedPayloads(saveTikRes, tdownRes),
-    mergeResolvedPayloads(mobileRes, mergeResolvedPayloads(probeRes, htmlRes.payload))
-  );
-
-  // If short vm.tiktok.com URL yielded an awemeId via HTML redirect, probe ID-based fallbacks once
-  if (
-    !hasResolvedMedia(resolved) &&
-    htmlRes.discoveredId &&
-    htmlRes.discoveredId !== knownVideoId
-  ) {
-    const [extraSaveTik, extraMobile, extraProbe] = await Promise.all([
-      htmlRes.canonicalUrl !== targetUrl
-        ? resolveFromSaveTik(htmlRes.canonicalUrl, htmlRes.discoveredId)
-        : Promise.resolve(null),
-      resolveFromMobileFeedApi(htmlRes.discoveredId),
-      resolveFromTikwmMediaProbe(htmlRes.discoveredId),
-    ]);
-    resolved = mergeResolvedPayloads(
-      resolved,
-      mergeResolvedPayloads(
-        extraSaveTik,
-        mergeResolvedPayloads(extraMobile, extraProbe)
-      )
-    );
-  }
-
-  if (hasResolvedMedia(resolved) && resolved) {
+  if (resolved) {
     return NextResponse.json(
       {
         success: true,

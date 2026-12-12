@@ -129,7 +129,7 @@ export default function NotFound() {
       <meta name="robots" content="noindex, follow" />
       <Navbar />
 
-      <main id="main-content" className="flex-1 w-full flex items-center justify-center px-4 sm:px-6 py-16">
+      <main className="flex-1 w-full flex items-center justify-center px-4 sm:px-6 py-16">
         <div className="max-w-xl w-full bg-[var(--surface-elevated)] border border-[var(--border-subtle)] rounded-2xl shadow-[var(--shadow-workbench)] p-6 sm:p-8 text-center">
           <p className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--accent-primary-text)] mb-2">
             {copy.codeLabel}

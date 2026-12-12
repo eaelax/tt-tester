@@ -5,7 +5,6 @@ import { ChevronRight } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import Breadcrumbs from '@/components/Breadcrumbs';
-import AdSlot from '@/components/AdSlot';
 import { getLocaleDictionaries } from '@/lib/i18n/server';
 import {
   interpolateTemplate,
@@ -173,8 +172,6 @@ export default async function LegalLayout({
               </span>
               {tPage('legal.independentBody')}
             </div>
-
-            <AdSlot placement="sidebar" className="my-0" />
           </aside>
         </div>
       </main>

@@ -1,32 +1,18 @@
 // File: components/DownloadCounterModal.tsx
 'use client';
 
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { X, CheckCircle2, Download, Loader2 } from 'lucide-react';
-import {
-  useSiteSettings,
-  SiteSettings,
-  DEFAULT_SETTINGS,
-} from '@/lib/settings-store';
-import {
-  dedupeStreamCandidates,
-  executeDirectCdnDownload,
-  prefetchMediaBlobFromCandidates,
-  triggerObjectUrlSave,
-} from '@/lib/tiktok-client';
+import { useSiteSettings, SiteSettings, DEFAULT_SETTINGS } from '@/lib/settings-store';
+import { executeDirectCdnDownload } from '@/lib/tiktok-client';
 import { useI18n } from '@/lib/i18n/context';
-import {
-  MotionModalBackdrop,
-  MotionModalPanel,
-  MotionFadeIn,
-} from './MotionPrimitives';
+import { MotionModalBackdrop, MotionModalPanel, MotionFadeIn } from './MotionPrimitives';
 
 interface DownloadCounterModalProps {
   isOpen: boolean;
   onClose: () => void;
   downloadUrl: string;
-  downloadCandidates?: string[];
   fileName: string;
   mediaType: 'video' | 'audio' | 'avatar' | 'photo';
   title?: string;
@@ -35,7 +21,6 @@ interface DownloadCounterModalProps {
 function ModalContent({
   initialSeconds,
   downloadUrl,
-  downloadCandidates,
   fileName,
   mediaType,
   title,
@@ -44,7 +29,6 @@ function ModalContent({
 }: {
   initialSeconds: number;
   downloadUrl: string;
-  downloadCandidates?: string[];
   fileName: string;
   mediaType: 'video' | 'audio' | 'avatar' | 'photo';
   title?: string;
@@ -57,65 +41,13 @@ function ModalContent({
   const [isDownloading, setIsDownloading] = useState(false);
   const [hasTriggeredDownload, setHasTriggeredDownload] = useState(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
-  const [prefetchedBlobUrl, setPrefetchedBlobUrl] = useState<string | null>(null);
-
-  const usableCandidates = useMemo(
-    () => dedupeStreamCandidates([downloadUrl, ...(downloadCandidates || [])]),
-    [downloadUrl, downloadCandidates]
-  );
-  const candidatesKey = usableCandidates.join('|');
-  const directFallbackHref = usableCandidates[0] || '';
-
-  const prefetchedBlobUrlRef = useRef<string | null>(null);
-  const abortControllerRef = useRef<AbortController | null>(null);
-
-  useEffect(() => {
-    prefetchedBlobUrlRef.current = prefetchedBlobUrl;
-  }, [prefetchedBlobUrl]);
-
-  // Pre-fetch the first CORS-compatible media candidate as a local Blob during countdown
-  useEffect(() => {
-    if (!candidatesKey) return;
-
-    const list = candidatesKey.split('|').filter(Boolean);
-    const controller = new AbortController();
-    abortControllerRef.current = controller;
-
-    void prefetchMediaBlobFromCandidates(list, controller.signal).then((res) => {
-      if (controller.signal.aborted) return;
-      if (res.ok && res.objectUrl) {
-        setPrefetchedBlobUrl(res.objectUrl);
-      }
-    });
-
-    return () => {
-      controller.abort();
-      if (prefetchedBlobUrlRef.current) {
-        window.URL.revokeObjectURL(prefetchedBlobUrlRef.current);
-        prefetchedBlobUrlRef.current = null;
-      }
-    };
-  }, [candidatesKey]);
 
   const runDownload = useCallback(async () => {
-    if (usableCandidates.length === 0) return;
+    if (!downloadUrl) return;
     setIsDownloading(true);
     setDownloadError(null);
-
-    const existingBlob = prefetchedBlobUrlRef.current;
-    if (existingBlob) {
-      try {
-        triggerObjectUrlSave(existingBlob, fileName);
-        setHasTriggeredDownload(true);
-        setIsDownloading(false);
-        return;
-      } catch {
-        // Fall back to direct candidate download
-      }
-    }
-
     try {
-      await executeDirectCdnDownload(usableCandidates, fileName);
+      await executeDirectCdnDownload(downloadUrl, fileName);
       setHasTriggeredDownload(true);
     } catch (err: unknown) {
       setDownloadError(
@@ -124,7 +56,7 @@ function ModalContent({
     } finally {
       setIsDownloading(false);
     }
-  }, [usableCandidates, fileName, t]);
+  }, [downloadUrl, fileName, t]);
 
   const handleManualDownloadClick = async () => {
     await runDownload();
@@ -149,24 +81,14 @@ function ModalContent({
       if (current <= 0) {
         clearInterval(timer);
         setIsReady(true);
-
-        // If a local blob URL was prefetched successfully, trigger direct file save.
-        // If CDN blocked CORS, wait for the user click on the ready anchor link
-        // to avoid browser popup-blocker interference inside setInterval.
-        const cachedBlob = prefetchedBlobUrlRef.current;
-        if (cachedBlob && directFallbackHref) {
-          try {
-            triggerObjectUrlSave(cachedBlob, fileName);
-            setHasTriggeredDownload(true);
-          } catch {
-            // Wait for user click
-          }
+        if (downloadUrl) {
+          void runDownload();
         }
       }
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [initialSeconds, directFallbackHref, fileName]);
+  }, [initialSeconds, downloadUrl, runDownload]);
 
   const progressPercent = Math.min(
     100,
@@ -181,16 +103,6 @@ function ModalContent({
     settings.downloadPreparingText !== DEFAULT_SETTINGS.downloadPreparingText
       ? settings.downloadPreparingText
       : t('dl.preparingDefault');
-
-  const buttonLabel = hasTriggeredDownload
-    ? t('dl.downloadAgain')
-    : mediaType === 'audio'
-    ? t('dl.btnAudio')
-    : mediaType === 'avatar'
-    ? t('dl.btnAvatar')
-    : mediaType === 'photo'
-    ? t('dl.btnPhoto')
-    : t('dl.btnVideo');
 
   return (
     <MotionModalPanel
@@ -220,11 +132,7 @@ function ModalContent({
         {!isReady ? (
           <div className="flex flex-col items-center justify-center w-full max-w-xs">
             <div className="relative w-28 h-28 mb-5 flex items-center justify-center rounded-full bg-[var(--surface-elevated)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)]">
-              <svg
-                className="w-full h-full -rotate-90"
-                viewBox="0 0 100 100"
-                aria-hidden="true"
-              >
+              <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
                 <circle
                   cx="50"
                   cy="50"
@@ -257,9 +165,7 @@ function ModalContent({
 
             <div className="flex items-center gap-1.5 text-sm font-bold text-[var(--ink-primary)] mb-1.5">
               <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--accent-primary)]" />
-              <span>
-                {t('dl.preparingStream', { type: mediaType.toUpperCase() })}
-              </span>
+              <span>{t('dl.preparingStream', { type: mediaType.toUpperCase() })}</span>
             </div>
 
             <p className="text-xs text-[var(--ink-secondary)] max-w-xs leading-relaxed">
@@ -291,39 +197,34 @@ function ModalContent({
             </p>
 
             <div className="mt-5 w-full flex flex-col gap-2.5">
-              {prefetchedBlobUrl || !directFallbackHref ? (
-                <button
-                  type="button"
-                  disabled={isDownloading || !directFallbackHref}
-                  onClick={() => void handleManualDownloadClick()}
-                  className="w-full h-11 px-4 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] disabled:bg-[var(--state-disabled-bg)] disabled:text-[var(--state-disabled-ink)] disabled:cursor-not-allowed text-[var(--accent-contrast)] font-bold text-xs flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
-                >
-                  {isDownloading ? (
-                    <>
-                      <Loader2 className="w-3.5 h-3.5 animate-spin text-current shrink-0" />
-                      <span>{t('dl.savingFile')}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Download className="w-3.5 h-3.5 text-current shrink-0" />
-                      <span>{buttonLabel}</span>
-                    </>
-                  )}
-                </button>
-              ) : (
-                <a
-                  href={directFallbackHref}
-                  download={fileName}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  referrerPolicy="no-referrer"
-                  onClick={() => setHasTriggeredDownload(true)}
-                  className="w-full h-11 px-4 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-[var(--accent-contrast)] font-bold text-xs flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
-                >
-                  <Download className="w-3.5 h-3.5 text-current shrink-0" />
-                  <span>{buttonLabel}</span>
-                </a>
-              )}
+              <button
+                type="button"
+                disabled={isDownloading || !downloadUrl}
+                onClick={handleManualDownloadClick}
+                className="w-full h-11 px-4 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] disabled:bg-[var(--state-disabled-bg)] disabled:text-[var(--state-disabled-ink)] disabled:cursor-not-allowed text-[var(--accent-contrast)] font-bold text-xs flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+              >
+                {isDownloading ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-current shrink-0" />
+                    <span>{t('dl.savingFile')}</span>
+                  </>
+                ) : (
+                  <>
+                    <Download className="w-3.5 h-3.5 text-current shrink-0" />
+                    <span>
+                      {hasTriggeredDownload
+                        ? t('dl.downloadAgain')
+                        : mediaType === 'audio'
+                        ? t('dl.btnAudio')
+                        : mediaType === 'avatar'
+                        ? t('dl.btnAvatar')
+                        : mediaType === 'photo'
+                        ? t('dl.btnPhoto')
+                        : t('dl.btnVideo')}
+                    </span>
+                  </>
+                )}
+              </button>
 
               <button
                 type="button"
@@ -357,7 +258,6 @@ export default function DownloadCounterModal({
   isOpen,
   onClose,
   downloadUrl,
-  downloadCandidates,
   fileName,
   mediaType,
   title,
@@ -375,7 +275,6 @@ export default function DownloadCounterModal({
           <ModalContent
             initialSeconds={initialSeconds}
             downloadUrl={downloadUrl}
-            downloadCandidates={downloadCandidates}
             fileName={fileName}
             mediaType={mediaType}
             title={title}

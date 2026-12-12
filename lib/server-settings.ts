@@ -77,7 +77,7 @@ export async function getServerSettings(): Promise<{
           headers: {
             Authorization: `Bearer ${upstash.token}`,
           },
-          next: { revalidate: 300, tags: ['site-settings'] },
+          cache: 'no-store',
           signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
         }
       );
@@ -110,7 +110,7 @@ export async function getServerSettings(): Promise<{
       itemUrl.search = parsedUrl.search;
 
       const res = await fetch(itemUrl.toString(), {
-        next: { revalidate: 300, tags: ['site-settings'] },
+        cache: 'no-store',
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       });
 

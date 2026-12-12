@@ -1,4 +1,3 @@
-// File: middleware.ts
 import { NextRequest, NextResponse } from 'next/server';
 import {
   DEFAULT_LANGUAGE,
@@ -17,9 +16,6 @@ const CANONICAL_REDIRECTS: Record<string, string> = {
 };
 
 const BYPASS_PREFIXES = ['/_next', '/assets', '/sitemaps'];
-
-const STATIC_ASSET_EXTENSION_REGEX =
-  /\.(?:png|jpe?g|gif|webp|avif|svg|ico|css|js|mjs|map|txt|xml|json|woff2?|ttf|eot|otf|mp4|webm|mp3|wav|pdf)$/i;
 
 function applyHeaders(
   response: NextResponse,
@@ -51,21 +47,15 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(redirectUrl, 301);
   }
 
-  const isProfilePath =
-    pathname === '/profile' ||
-    pathname.startsWith('/profile/') ||
-    /^\/[a-z]{2}\/profile(?:\/|$)/i.test(pathname);
-
   if (
-    !isProfilePath &&
-    (BYPASS_PREFIXES.some(
+    BYPASS_PREFIXES.some(
       (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
     ) ||
-      pathname === '/favicon.ico' ||
-      pathname === '/icon.png' ||
-      pathname === '/robots.txt' ||
-      pathname === '/sitemap.xml' ||
-      STATIC_ASSET_EXTENSION_REGEX.test(pathname))
+    pathname === '/favicon.ico' ||
+    pathname === '/icon.png' ||
+    pathname === '/robots.txt' ||
+    pathname === '/sitemap.xml' ||
+    /\/[^/]+\.[a-zA-Z0-9]+$/.test(pathname)
   ) {
     return NextResponse.next();
   }

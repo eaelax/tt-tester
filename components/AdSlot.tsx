@@ -24,18 +24,15 @@ export default function AdSlot({ placement, className = '' }: AdSlotProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [activated, setActivated] = useState(false);
 
-  const ad = settings.ads?.find(
-    (a) =>
-      a.placement === placement &&
-      a.enabled &&
-      typeof a.code === 'string' &&
-      a.code.trim().length > 0 &&
-      !a.code.includes('ad-placeholder') &&
-      String(a.placement) !== 'modal'
+  const ad = settings.ads?.find((a) => a.placement === placement && a.enabled);
+  const hasValidAd = Boolean(
+    ad &&
+      ad.enabled &&
+      ad.code &&
+      ad.code.trim().length > 0 &&
+      !ad.code.includes('ad-placeholder') &&
+      String(ad.placement) !== 'modal'
   );
-  const hasValidAd = Boolean(ad);
-  const adId = ad?.id;
-  const adCode = ad?.code;
 
   useEffect(() => {
     if (!hasValidAd || activated) return;
@@ -51,12 +48,9 @@ export default function AdSlot({ placement, className = '' }: AdSlotProps) {
 
     const scheduleIdleActivation = () => {
       if (typeof win.requestIdleCallback === 'function') {
-        idleId = win.requestIdleCallback(
-          () => {
-            activateAds();
-          },
-          { timeout: 3000 }
-        );
+        idleId = win.requestIdleCallback(() => {
+          activateAds();
+        }, { timeout: 3000 });
       } else {
         fallbackTimer = setTimeout(activateAds, 2800);
       }
@@ -92,10 +86,10 @@ export default function AdSlot({ placement, className = '' }: AdSlotProps) {
   }, [hasValidAd, activated]);
 
   useEffect(() => {
-    if (!hasValidAd || !adCode || !containerRef.current || !activated) return;
+    if (!hasValidAd || !ad || !containerRef.current || !activated) return;
 
     const container = containerRef.current;
-    container.innerHTML = adCode;
+    container.innerHTML = ad.code;
 
     const scripts = Array.from(container.getElementsByTagName('script'));
     for (const script of scripts) {
@@ -123,7 +117,7 @@ export default function AdSlot({ placement, className = '' }: AdSlotProps) {
     return () => {
       container.innerHTML = '';
     };
-  }, [hasValidAd, adId, adCode, activated]);
+  }, [hasValidAd, ad, activated]);
 
   if (!hasValidAd || !ad) {
     return null;

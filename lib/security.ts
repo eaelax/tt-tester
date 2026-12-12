@@ -10,15 +10,9 @@ interface RateLimitEntry {
   resetAt: number;
 }
 
-interface UpstashPipelineEntry {
-  result?: unknown;
-  error?: unknown;
-}
-
 const rateLimitStore = new Map<string, RateLimitEntry>();
 const MAX_RATE_LIMIT_ENTRIES = 2500;
 const MAX_REDIRECT_HOPS = 3;
-const UPSTASH_RATE_LIMIT_TIMEOUT_MS = 1500;
 
 export const API_SECURITY_HEADERS: Record<string, string> = {
   'X-Robots-Tag': 'noindex, nofollow',
@@ -30,17 +24,9 @@ function normalizeHost(rawHost: string): string {
 }
 
 export function getClientIp(headers: Headers): string {
-  if (process.env.TRUST_CLOUDFLARE_IP === 'true') {
-    const cfIp = headers.get('cf-connecting-ip');
-    if (cfIp && cfIp.trim()) {
-      return cfIp.trim().slice(0, 64);
-    }
-  }
-
-  const vercelForwarded = headers.get('x-vercel-forwarded-for');
-  if (vercelForwarded && vercelForwarded.trim()) {
-    const first = vercelForwarded.split(',')[0]?.trim();
-    if (first) return first.slice(0, 64);
+  const cfIp = headers.get('cf-connecting-ip');
+  if (cfIp && cfIp.trim()) {
+    return cfIp.trim().slice(0, 64);
   }
 
   const realIp = headers.get('x-real-ip');
@@ -108,87 +94,6 @@ export function checkRateLimit(
   };
 }
 
-export async function checkDistributedRateLimit(
-  key: string,
-  maxRequests: number,
-  windowMs: number
-): Promise<RateLimitResult> {
-  const url = (process.env.UPSTASH_REDIS_REST_URL || '').trim().replace(/\/+$/, '');
-  const token = (process.env.UPSTASH_REDIS_REST_TOKEN || '').trim();
-
-  if (!url || !token) {
-    return checkRateLimit(key, maxRequests, windowMs);
-  }
-
-  const redisKey = `tpv:rl:${key}`;
-  const windowSeconds = Math.max(1, Math.ceil(windowMs / 1000));
-
-  try {
-    const pipelineRes = await fetch(`${url}/pipeline`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify([
-        ['INCR', redisKey],
-        ['TTL', redisKey],
-      ]),
-      cache: 'no-store',
-      signal: AbortSignal.timeout(UPSTASH_RATE_LIMIT_TIMEOUT_MS),
-    });
-
-    if (!pipelineRes.ok) {
-      return checkRateLimit(key, maxRequests, windowMs);
-    }
-
-    const pipelineJson = (await pipelineRes.json()) as unknown;
-    if (!Array.isArray(pipelineJson) || pipelineJson.length < 2) {
-      return checkRateLimit(key, maxRequests, windowMs);
-    }
-
-    const incrEntry = pipelineJson[0] as UpstashPipelineEntry | null;
-    const ttlEntry = pipelineJson[1] as UpstashPipelineEntry | null;
-
-    if (!incrEntry || !ttlEntry || incrEntry.error || ttlEntry.error) {
-      return checkRateLimit(key, maxRequests, windowMs);
-    }
-
-    const count = Number(incrEntry.result);
-    const ttl = Number(ttlEntry.result);
-
-    if (!Number.isFinite(count) || count < 1 || !Number.isFinite(ttl)) {
-      return checkRateLimit(key, maxRequests, windowMs);
-    }
-
-    if (ttl < 0) {
-      await fetch(url, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(['EXPIRE', redisKey, windowSeconds]),
-        cache: 'no-store',
-        signal: AbortSignal.timeout(UPSTASH_RATE_LIMIT_TIMEOUT_MS),
-      });
-    }
-
-    const effectiveTtlSeconds =
-      ttl < 0 ? windowSeconds : Math.max(1, Math.ceil(ttl));
-    const resetAt = Date.now() + effectiveTtlSeconds * 1000;
-
-    return {
-      allowed: count <= maxRequests,
-      remaining: Math.max(0, maxRequests - count),
-      resetAt,
-      retryAfterSeconds: effectiveTtlSeconds,
-    };
-  } catch {
-    return checkRateLimit(key, maxRequests, windowMs);
-  }
-}
-
 export function isValidSameOrigin(req: Request): boolean {
   const secFetchSite = req.headers.get('sec-fetch-site')?.toLowerCase();
   if (secFetchSite === 'cross-site') {
@@ -196,40 +101,26 @@ export function isValidSameOrigin(req: Request): boolean {
   }
 
   const allowedHosts = new Set<string>();
-  const hostHeader = req.headers.get('host');
+  const hostHeader = req.headers.get('x-forwarded-host') || req.headers.get('host');
   if (hostHeader) {
-    const normalized = normalizeHost(hostHeader);
-    if (normalized) {
-      allowedHosts.add(normalized);
-    }
+    allowedHosts.add(normalizeHost(hostHeader));
   }
 
   try {
     const reqUrl = new URL(req.url);
     if (reqUrl.host) {
-      const normalized = normalizeHost(reqUrl.host);
-      if (normalized) {
-        allowedHosts.add(normalized);
-      }
+      allowedHosts.add(normalizeHost(reqUrl.host));
     }
   } catch {
     // Ignore malformed request URL
   }
 
-  for (const envUrl of [process.env.APP_URL, process.env.NEXT_PUBLIC_APP_URL]) {
-    const trimmed = (envUrl || '').trim();
-    if (trimmed) {
-      try {
-        const parsed = new URL(trimmed);
-        if (parsed.host) {
-          const normalized = normalizeHost(parsed.host);
-          if (normalized) {
-            allowedHosts.add(normalized);
-          }
-        }
-      } catch {
-        // Ignore invalid env URL
-      }
+  const appUrl = (process.env.APP_URL || '').trim();
+  if (appUrl) {
+    try {
+      allowedHosts.add(normalizeHost(new URL(appUrl).host));
+    } catch {
+      // Ignore invalid APP_URL
     }
   }
 
@@ -241,7 +132,7 @@ export function isValidSameOrigin(req: Request): boolean {
   if (origin) {
     try {
       const originHost = normalizeHost(new URL(origin).host);
-      return Boolean(originHost) && allowedHosts.has(originHost);
+      return allowedHosts.has(originHost);
     } catch {
       return false;
     }
@@ -251,7 +142,7 @@ export function isValidSameOrigin(req: Request): boolean {
   if (referer) {
     try {
       const refererHost = normalizeHost(new URL(referer).host);
-      return Boolean(refererHost) && allowedHosts.has(refererHost);
+      return allowedHosts.has(refererHost);
     } catch {
       return false;
     }
@@ -339,7 +230,7 @@ export function getPageSecurityHeaders(isProduction: boolean): Record<string, st
     'Content-Security-Policy': buildCspHeader(isProduction),
     'X-Content-Type-Options': 'nosniff',
     'X-Frame-Options': 'SAMEORIGIN',
-    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Referrer-Policy': 'no-referrer',
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), interest-cohort=()',
   };
 

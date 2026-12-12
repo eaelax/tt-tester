@@ -36,6 +36,10 @@ export function isAdminConfigured(): boolean {
   return getAdminPassword().length > 0;
 }
 
+export function isIndependentSessionSecretConfigured(): boolean {
+  return (process.env.ADMIN_SESSION_SECRET || '').trim().length >= 16;
+}
+
 export function verifyAdminPassword(candidate: string): boolean {
   const expected = getAdminPassword();
   if (

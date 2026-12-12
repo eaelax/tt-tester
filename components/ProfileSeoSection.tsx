@@ -1,24 +1,11 @@
 // File: components/ProfileSeoSection.tsx
+'use client';
+
 import Link from 'next/link';
-import {
-  ChevronRight,
-  Globe,
-  Film,
-  Music,
-  BarChart3,
-  Users,
-  CheckCircle2,
-  Sparkles,
-} from 'lucide-react';
-import AdSlot from '@/components/AdSlot';
+import { ChevronRight, Globe, Film, Music, BarChart3, Users } from 'lucide-react';
 import type { CreatorData } from '@/lib/creators-data';
-import { getLocaleDictionaries } from '@/lib/i18n/server';
-import {
-  interpolateTemplate,
-  localizeHref,
-  type LanguageCode,
-} from '@/lib/i18n/types';
-import { SITE_LAST_UPDATED_ISO, getRequestLanguage } from '@/lib/seo/metadata';
+import { useI18n } from '@/lib/i18n/context';
+import type { LanguageCode } from '@/lib/i18n/types';
 
 const CATEGORY_TRANSLATION_MAP: Record<string, string> = {
   comedy: 'niches.c1',
@@ -33,6 +20,8 @@ const CATEGORY_TRANSLATION_MAP: Record<string, string> = {
   'pets-animals': 'niches.c10',
 };
 
+const PROFILE_UPDATED_ISO = '2026-11-28T00:00:00.000Z';
+
 interface ProfileGeoCopy {
   overviewHeading: (handle: string) => string;
   answerKnown: (p: {
@@ -45,11 +34,6 @@ interface ProfileGeoCopy {
   }) => string;
   answerUnknown: (handle: string) => string;
   lastUpdatedLabel: string;
-  editorialHeading: string;
-  knownForLabel: string;
-  contentStyleLabel: string;
-  topicsLabel: string;
-  highlightsLabel: string;
   colField: string;
   colValue: string;
   rowHandle: string;
@@ -73,11 +57,6 @@ const PROFILE_GEO_COPY: Record<LanguageCode, ProfileGeoCopy> = {
     answerUnknown: (handle) =>
       `The public viewer above looks up @${handle} directly from open TikTok web feeds with no login required. If @${handle} is a public account, you can inspect live follower counts, view recent videos in your browser, and save clean HD MP4 videos or MP3 audio tracks without watermarks.`,
     lastUpdatedLabel: 'Last Updated',
-    editorialHeading: 'Creator Format & Content Breakdown',
-    knownForLabel: 'Known For',
-    contentStyleLabel: 'Video & Editing Style',
-    topicsLabel: 'Primary Content Topics',
-    highlightsLabel: 'Profile Highlights',
     colField: 'Profile Field',
     colValue: 'Verified Public Value',
     rowHandle: 'TikTok Handle',
@@ -99,11 +78,6 @@ const PROFILE_GEO_COPY: Record<LanguageCode, ProfileGeoCopy> = {
     answerUnknown: (handle) =>
       `يبحث العارض العام أعلاه عن حساب @${handle} مباشرة من بيانات تيك توك المفتوحة بدون تسجيل دخول. إذا كان @${handle} حساباً عاماً، يمكنك رؤية عدد المتابعين ومشاهدة المقاطع الأخيرة وحفظ فيديوهات MP4 عالية الدقة أو الصوت بصيغة MP3 بدون علامة مائية.`,
     lastUpdatedLabel: 'آخر تحديث',
-    editorialHeading: 'تحليل أسلوب ومحتوى المبدع',
-    knownForLabel: 'يشتهر بـ',
-    contentStyleLabel: 'أسلوب التصوير والمونتاج',
-    topicsLabel: 'المواضيع الرئيسية',
-    highlightsLabel: 'أبرز ما يقدمه الحساب',
     colField: 'بيانات الحساب',
     colValue: 'القيمة العامة',
     rowHandle: 'معرف تيك توك',
@@ -125,11 +99,6 @@ const PROFILE_GEO_COPY: Record<LanguageCode, ProfileGeoCopy> = {
     answerUnknown: (handle) =>
       `La visionneuse publique ci-dessus recherche @${handle} directement depuis les flux publics TikTok sans connexion requise. Si @${handle} est un compte public, vous pouvez consulter ses abonnés en direct, lire ses vidéos récentes et enregistrer des MP4 HD ou pistes MP3 sans filigrane.`,
     lastUpdatedLabel: 'Dernière mise à jour',
-    editorialHeading: 'Format Vidéo & Profil Éditorial',
-    knownForLabel: 'Connu pour',
-    contentStyleLabel: 'Style Vidéo & Montage',
-    topicsLabel: 'Sujets Principaux',
-    highlightsLabel: 'Points Forts du Profil',
     colField: 'Champ du profil',
     colValue: 'Valeur publique',
     rowHandle: 'Identifiant TikTok',
@@ -151,11 +120,6 @@ const PROFILE_GEO_COPY: Record<LanguageCode, ProfileGeoCopy> = {
     answerUnknown: (handle) =>
       `El visor público superior busca a @${handle} directamente desde fuentes abiertas de TikTok sin necesidad de cuenta. Si @${handle} es una cuenta pública, puedes consultar sus seguidores en vivo, ver videos recientes en tu navegador y guardar MP4 HD o MP3 sin marca de agua.`,
     lastUpdatedLabel: 'Última actualización',
-    editorialHeading: 'Formato de Video y Perfil Editorial',
-    knownForLabel: 'Conocido por',
-    contentStyleLabel: 'Estilo de Video y Edición',
-    topicsLabel: 'Temas Principales',
-    highlightsLabel: 'Aspectos Destacados',
     colField: 'Campo del perfil',
     colValue: 'Valor público',
     rowHandle: 'Usuario de TikTok',
@@ -177,11 +141,6 @@ const PROFILE_GEO_COPY: Record<LanguageCode, ProfileGeoCopy> = {
     answerUnknown: (handle) =>
       `Der öffentliche Viewer oben sucht @${handle} direkt über offene TikTok-Feeds ohne Anmeldung. Wenn @${handle} ein öffentliches Konto ist, siehst du aktuelle Follower-Zahlen, kannst neue Videos im Browser abspielen und HD-MP4 oder MP3 ohne Wasserzeichen speichern.`,
     lastUpdatedLabel: 'Zuletzt aktualisiert',
-    editorialHeading: 'Videoformat & Inhaltsprofil',
-    knownForLabel: 'Bekannt für',
-    contentStyleLabel: 'Video- & Schnittstil',
-    topicsLabel: 'Hauptthemen',
-    highlightsLabel: 'Profil-Highlights',
     colField: 'Profilfeld',
     colValue: 'Öffentlicher Wert',
     rowHandle: 'TikTok-Name',
@@ -203,11 +162,6 @@ const PROFILE_GEO_COPY: Record<LanguageCode, ProfileGeoCopy> = {
     answerUnknown: (handle) =>
       `Публичный просмотрщик выше ищет @${handle} напрямую через открытые данные TikTok без регистрации. Если @${handle} является открытым профилем, вы сможете увидеть статистику подписчиков, смотреть ролики и сохранять HD MP4 или MP3 без водяного знака.`,
     lastUpdatedLabel: 'Последнее обновление',
-    editorialHeading: 'Формат видео и обзор контента',
-    knownForLabel: 'Чем известен',
-    contentStyleLabel: 'Стиль съемки и монтажа',
-    topicsLabel: 'Основные темы',
-    highlightsLabel: 'Особенности профиля',
     colField: 'Параметр профиля',
     colValue: 'Публичные данные',
     rowHandle: 'Ник в TikTok',
@@ -229,11 +183,6 @@ const PROFILE_GEO_COPY: Record<LanguageCode, ProfileGeoCopy> = {
     answerUnknown: (handle) =>
       `上方的公开主页查看器会免登录直接查询 @${handle} 的公开数据。如果 @${handle} 为公开账号，您可以查看实时粉丝数、在浏览器中观看近期视频，并保存无水印高清 MP4 视频或 MP3 音轨。`,
     lastUpdatedLabel: '最近更新',
-    editorialHeading: '视频风格与内容概览',
-    knownForLabel: '代表特色',
-    contentStyleLabel: '拍摄与剪辑风格',
-    topicsLabel: '主要内容主题',
-    highlightsLabel: '主页内容亮点',
     colField: '主页项目',
     colValue: '公开数据',
     rowHandle: 'TikTok 账号',
@@ -255,11 +204,6 @@ const PROFILE_GEO_COPY: Record<LanguageCode, ProfileGeoCopy> = {
     answerUnknown: (handle) =>
       `O visualizador público acima busca @${handle} diretamente nos feeds abertos do TikTok sem exigir login. Se @${handle} for uma conta pública, você pode ver seguidores ao vivo, assistir aos vídeos no navegador e salvar MP4 HD ou MP3 sem marca d’água.`,
     lastUpdatedLabel: 'Última atualização',
-    editorialHeading: 'Formato de Vídeo e Perfil Editorial',
-    knownForLabel: 'Conhecido por',
-    contentStyleLabel: 'Estilo de Vídeo e Edição',
-    topicsLabel: 'Temas Principais',
-    highlightsLabel: 'Destaques do Perfil',
     colField: 'Campo do perfil',
     colValue: 'Valor público',
     rowHandle: 'Usuário do TikTok',
@@ -281,11 +225,6 @@ const PROFILE_GEO_COPY: Record<LanguageCode, ProfileGeoCopy> = {
     answerUnknown: (handle) =>
       `המציג הציבורי למעלה מאתר את @${handle} ישירות מהמידע הפתוח בטיקטוק ללא התחברות. אם @${handle} הוא חשבון ציבורי, אפשר לראות עוקבים, לצפות בסרטונים ולשמור קובצי MP4 HD או MP3 ללא סימן מים.`,
     lastUpdatedLabel: 'עודכן לאחרונה',
-    editorialHeading: 'פורמט וידאו ופרופיל תוכן',
-    knownForLabel: 'מוכר בזכות',
-    contentStyleLabel: 'סגנון צילום ועריכה',
-    topicsLabel: 'נושאים מרכזיים',
-    highlightsLabel: 'דגשים בפרופיל',
     colField: 'שדה פרופיל',
     colValue: 'ערך ציבורי',
     rowHandle: 'כינוי טיקטוק',
@@ -307,11 +246,6 @@ const PROFILE_GEO_COPY: Record<LanguageCode, ProfileGeoCopy> = {
     answerUnknown: (handle) =>
       `ऊपर दिया गया पब्लिक व्यूअर बिना लॉगिन सीधे खुले TikTok फ़ीड से @${handle} को खोजता है। यदि @${handle} एक पब्लिक अकाउंट है, तो आप लाइव फॉलोअर्स देख सकते हैं, ब्राउज़र में वीडियो चला सकते हैं और बिना वॉटरमार्क HD MP4 या MP3 सेव कर सकते हैं।`,
     lastUpdatedLabel: 'अंतिम अपडेट',
-    editorialHeading: 'वीडियो शैली और कंटेंट विवरण',
-    knownForLabel: 'मुख्य पहचान',
-    contentStyleLabel: 'वीडियो और एडिटिंग शैली',
-    topicsLabel: 'मुख्य विषय',
-    highlightsLabel: 'प्रोफाइल की मुख्य झलकियां',
     colField: 'प्रोफाइल विवरण',
     colValue: 'पब्लिक मान',
     rowHandle: 'TikTok हैंडल',
@@ -332,22 +266,15 @@ interface ProfileSeoSectionProps {
   username: string;
   creator?: CreatorData;
   relatedCreators: CreatorData[];
-  lang?: LanguageCode;
 }
 
-export default async function ProfileSeoSection({
+export default function ProfileSeoSection({
   username,
   creator,
   relatedCreators,
-  lang,
 }: ProfileSeoSectionProps) {
-  const activeLang = lang ?? (await getRequestLanguage());
-  const { uiDict, pageDict } = getLocaleDictionaries(activeLang);
-
-  const t = (key: string, vars?: Record<string, string | number>) =>
-    interpolateTemplate(uiDict[key] ?? pageDict[key] ?? key, vars);
-
-  const geoCopy = PROFILE_GEO_COPY[activeLang] || PROFILE_GEO_COPY.en;
+  const { lang, t, localizeHref } = useI18n();
+  const geoCopy = PROFILE_GEO_COPY[lang] || PROFILE_GEO_COPY.en;
 
   const categoryLabel = creator
     ? CATEGORY_TRANSLATION_MAP[creator.categorySlug]
@@ -355,15 +282,11 @@ export default async function ProfileSeoSection({
       : creator.category
     : null;
 
-  const localizedCountry = creator
-    ? uiDict[`country.${creator.country}`] || creator.country
-    : '';
-
-  const formattedUpdatedDate = new Intl.DateTimeFormat(activeLang, {
+  const formattedUpdatedDate = new Intl.DateTimeFormat(lang, {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
-  }).format(new Date(SITE_LAST_UPDATED_ISO));
+  }).format(new Date(PROFILE_UPDATED_ISO));
 
   const answerParagraph =
     creator && categoryLabel
@@ -373,13 +296,13 @@ export default async function ProfileSeoSection({
           category: categoryLabel,
           followers: creator.followers,
           likes: creator.likes,
-          country: localizedCountry,
+          country: creator.country,
         })
       : geoCopy.answerUnknown(username);
 
   return (
     <div className="w-full flex flex-col">
-      {/* Band 1: Server-Rendered Creator Overview, Editorial Breakdown, Metrics Table & Tool Links */}
+      {/* Band 1: Server-Rendered Creator Overview, Metrics Table & Intra-Silo Tool Links */}
       <section className="w-full bg-[var(--surface-elevated)] border-t border-[var(--border-subtle)] py-10 sm:py-12">
         <div className="max-w-[1120px] mx-auto px-4 sm:px-6 space-y-6">
           <div className="p-5 sm:p-6 rounded-2xl bg-[var(--surface-canvas)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] space-y-5">
@@ -400,7 +323,7 @@ export default async function ProfileSeoSection({
                   {creator?.country && (
                     <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-[var(--surface-elevated)] border border-[var(--border-subtle)] text-[var(--ink-secondary)]">
                       <Globe className="w-3 h-3 text-[var(--accent-cyan-text)]" />
-                      <span>{localizedCountry}</span>
+                      <span>{creator.country}</span>
                     </span>
                   )}
                 </div>
@@ -412,7 +335,7 @@ export default async function ProfileSeoSection({
                 <div className="pt-1 flex flex-wrap items-center gap-2 text-xs">
                   {creator && categoryLabel && (
                     <Link
-                      href={localizeHref(`/category/${creator.categorySlug}`, activeLang)}
+                      href={localizeHref(`/category/${creator.categorySlug}`)}
                       className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[var(--surface-elevated)] hover:bg-[var(--pastel-blue)] border border-[var(--border-subtle)] hover:border-[var(--accent-cyan)] text-[var(--ink-primary)] font-semibold transition-colors"
                     >
                       <span>{categoryLabel}</span>
@@ -420,24 +343,21 @@ export default async function ProfileSeoSection({
                     </Link>
                   )}
                   <Link
-                    href={localizeHref('/creators', activeLang)}
+                    href={localizeHref('/creators')}
                     className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[var(--surface-elevated)] hover:bg-[var(--pastel-blue)] border border-[var(--border-subtle)] hover:border-[var(--accent-cyan)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] font-semibold transition-colors"
                   >
                     <Users className="w-3.5 h-3.5" />
                     <span>{t('nav.creators')}</span>
                   </Link>
                   <Link
-                    href={localizeHref('/categories', activeLang)}
+                    href={localizeHref('/categories')}
                     className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[var(--surface-elevated)] hover:bg-[var(--pastel-blue)] border border-[var(--border-subtle)] hover:border-[var(--accent-cyan)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] font-semibold transition-colors"
                   >
                     <span>{geoCopy.browseCategories}</span>
                   </Link>
                   <span className="text-[11px] text-[var(--ink-muted)] font-medium ms-auto">
                     {geoCopy.lastUpdatedLabel}:{' '}
-                    <time
-                      dateTime={SITE_LAST_UPDATED_ISO}
-                      className="font-semibold text-[var(--ink-primary)]"
-                    >
+                    <time dateTime={PROFILE_UPDATED_ISO} className="font-semibold text-[var(--ink-primary)]">
                       {formattedUpdatedDate}
                     </time>
                   </span>
@@ -466,139 +386,62 @@ export default async function ProfileSeoSection({
               )}
             </div>
 
-            {/* Dedicated Creator Editorial Breakdown + Structured Metrics Table */}
+            {/* Structured Creator Metrics Table */}
             {creator && categoryLabel && (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                {/* Unique Creator Editorial Context */}
-                <div className="lg:col-span-7 p-4 sm:p-5 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border-subtle)] space-y-4">
-                  <div className="flex items-center gap-2 pb-2.5 border-b border-[var(--border-subtle)]">
-                    <Sparkles className="w-4 h-4 text-[var(--accent-primary-text)] shrink-0" />
-                    <h3 className="text-sm font-bold text-[var(--ink-primary)] tracking-tight">
-                      {geoCopy.editorialHeading}
-                    </h3>
-                  </div>
-
-                  <div className="space-y-3 text-xs sm:text-[13px]">
-                    <div>
-                      <span className="block text-[11px] font-bold uppercase tracking-wider text-[var(--ink-muted)] mb-1">
-                        {geoCopy.knownForLabel}
-                      </span>
-                      <p className="text-[var(--ink-primary)] font-semibold leading-relaxed">
-                        {creator.knownFor}
-                      </p>
-                    </div>
-
-                    <div>
-                      <span className="block text-[11px] font-bold uppercase tracking-wider text-[var(--ink-muted)] mb-1">
-                        {geoCopy.contentStyleLabel}
-                      </span>
-                      <p className="text-[var(--ink-secondary)] leading-relaxed">
-                        {creator.contentStyle}
-                      </p>
-                    </div>
-
-                    <div>
-                      <span className="block text-[11px] font-bold uppercase tracking-wider text-[var(--ink-muted)] mb-1.5">
-                        {geoCopy.topicsLabel}
-                      </span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {creator.postingTopics.map((topic) => (
-                          <span
-                            key={topic}
-                            className="px-2.5 py-1 rounded-md bg-[var(--pastel-blue)] border border-[var(--pastel-blue-border)] text-[var(--accent-cyan-text)] text-[11px] font-semibold"
-                          >
-                            {topic}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div>
-                      <span className="block text-[11px] font-bold uppercase tracking-wider text-[var(--ink-muted)] mb-1.5">
-                        {geoCopy.highlightsLabel}
-                      </span>
-                      <ul className="space-y-1.5 text-xs text-[var(--ink-secondary)]">
-                        {creator.highlights.map((item) => (
-                          <li key={item} className="flex items-start gap-2">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-[var(--accent-cyan-text)] shrink-0 mt-0.5" />
-                            <span className="leading-relaxed">{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Structured Creator Metrics Table */}
-                <div className="lg:col-span-5 overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)]">
-                  <table className="w-full text-start border-collapse text-xs">
-                    <thead>
-                      <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-sunken)] text-[var(--ink-primary)]">
-                        <th className="py-2.5 px-4 font-bold text-start">{geoCopy.colField}</th>
-                        <th className="py-2.5 px-4 font-bold text-start">{geoCopy.colValue}</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[var(--border-subtle)] text-[var(--ink-secondary)]">
-                      <tr>
-                        <td className="py-2.5 px-4 font-semibold text-[var(--ink-primary)]">
-                          {geoCopy.rowHandle}
-                        </td>
-                        <td dir="ltr" data-no-translate="true" className="py-2.5 px-4 font-mono">
-                          @{creator.username}
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="py-2.5 px-4 font-semibold text-[var(--ink-primary)]">
-                          {geoCopy.rowCategory}
-                        </td>
-                        <td className="py-2.5 px-4">
-                          <Link
-                            href={localizeHref(`/category/${creator.categorySlug}`, activeLang)}
-                            className="text-[var(--accent-cyan-text)] font-semibold hover:underline"
-                          >
-                            {categoryLabel}
-                          </Link>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="py-2.5 px-4 font-semibold text-[var(--ink-primary)]">
-                          {geoCopy.rowFollowers}
-                        </td>
-                        <td className="py-2.5 px-4 font-mono font-semibold text-[var(--ink-primary)] tabular-nums">
-                          {creator.followers}
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="py-2.5 px-4 font-semibold text-[var(--ink-primary)]">
-                          {geoCopy.rowLikes}
-                        </td>
-                        <td className="py-2.5 px-4 font-mono font-semibold text-[var(--accent-primary-text)] tabular-nums">
-                          {creator.likes}
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="py-2.5 px-4 font-semibold text-[var(--ink-primary)]">
-                          {geoCopy.rowCountry}
-                        </td>
-                        <td className="py-2.5 px-4">{localizedCountry}</td>
-                      </tr>
-                      <tr>
-                        <td className="py-2.5 px-4 font-semibold text-[var(--ink-primary)]">
-                          {geoCopy.rowStatus}
-                        </td>
-                        <td className="py-2.5 px-4">
-                          {creator.verified ? t('profile.verified') : t('profile.publicAccount')}
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="py-2.5 px-4 font-semibold text-[var(--ink-primary)]">
-                          {geoCopy.rowAccess}
-                        </td>
-                        <td className="py-2.5 px-4">{geoCopy.accessValue}</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
+              <div className="overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)]">
+                <table className="w-full text-start border-collapse text-xs">
+                  <thead>
+                    <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-sunken)] text-[var(--ink-primary)]">
+                      <th className="py-2.5 px-4 font-bold text-start">{geoCopy.colField}</th>
+                      <th className="py-2.5 px-4 font-bold text-start">{geoCopy.colValue}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--border-subtle)] text-[var(--ink-secondary)]">
+                    <tr>
+                      <td className="py-2.5 px-4 font-semibold text-[var(--ink-primary)]">{geoCopy.rowHandle}</td>
+                      <td dir="ltr" data-no-translate="true" className="py-2.5 px-4 font-mono">
+                        @{creator.username}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="py-2.5 px-4 font-semibold text-[var(--ink-primary)]">{geoCopy.rowCategory}</td>
+                      <td className="py-2.5 px-4">
+                        <Link
+                          href={localizeHref(`/category/${creator.categorySlug}`)}
+                          className="text-[var(--accent-cyan-text)] font-semibold hover:underline"
+                        >
+                          {categoryLabel}
+                        </Link>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="py-2.5 px-4 font-semibold text-[var(--ink-primary)]">{geoCopy.rowFollowers}</td>
+                      <td className="py-2.5 px-4 font-mono font-semibold text-[var(--ink-primary)] tabular-nums">
+                        {creator.followers}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="py-2.5 px-4 font-semibold text-[var(--ink-primary)]">{geoCopy.rowLikes}</td>
+                      <td className="py-2.5 px-4 font-mono font-semibold text-[var(--accent-primary-text)] tabular-nums">
+                        {creator.likes}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="py-2.5 px-4 font-semibold text-[var(--ink-primary)]">{geoCopy.rowCountry}</td>
+                      <td className="py-2.5 px-4">{creator.country}</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2.5 px-4 font-semibold text-[var(--ink-primary)]">{geoCopy.rowStatus}</td>
+                      <td className="py-2.5 px-4">
+                        {creator.verified ? t('profile.verified') : t('profile.publicAccount')}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="py-2.5 px-4 font-semibold text-[var(--ink-primary)]">{geoCopy.rowAccess}</td>
+                      <td className="py-2.5 px-4">{geoCopy.accessValue}</td>
+                    </tr>
+                  </tbody>
+                </table>
               </div>
             )}
           </div>
@@ -606,7 +449,7 @@ export default async function ProfileSeoSection({
           {/* Direct Tool Shortcuts */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <Link
-              href={localizeHref('/tiktok-video-downloader', activeLang)}
+              href={localizeHref('/tiktok-video-downloader')}
               className="p-4 rounded-xl bg-[var(--surface-canvas)] hover:bg-[var(--pastel-blue)] border border-[var(--border-subtle)] hover:border-[var(--accent-cyan)] transition-colors flex items-center justify-between gap-3 group"
             >
               <div className="flex items-center gap-3 min-w-0">
@@ -626,7 +469,7 @@ export default async function ProfileSeoSection({
             </Link>
 
             <Link
-              href={localizeHref('/tiktok-mp3-downloader', activeLang)}
+              href={localizeHref('/tiktok-mp3-downloader')}
               className="p-4 rounded-xl bg-[var(--surface-canvas)] hover:bg-[var(--pastel-blue)] border border-[var(--border-subtle)] hover:border-[var(--accent-cyan)] transition-colors flex items-center justify-between gap-3 group"
             >
               <div className="flex items-center gap-3 min-w-0">
@@ -646,7 +489,7 @@ export default async function ProfileSeoSection({
             </Link>
 
             <Link
-              href={localizeHref('/tiktok-analytics', activeLang)}
+              href={localizeHref('/tiktok-analytics')}
               className="p-4 rounded-xl bg-[var(--surface-canvas)] hover:bg-[var(--pastel-blue)] border border-[var(--border-subtle)] hover:border-[var(--accent-cyan)] transition-colors flex items-center justify-between gap-3 group"
             >
               <div className="flex items-center gap-3 min-w-0">
@@ -668,8 +511,8 @@ export default async function ProfileSeoSection({
         </div>
       </section>
 
-      {/* Band 2: Related Creators Internal Linking (70/30 Silo) & Footer Ad Slot */}
-      {relatedCreators.length > 0 ? (
+      {/* Band 2: Related Creators Internal Linking (70/30 Silo) */}
+      {relatedCreators.length > 0 && (
         <section className="w-full bg-[var(--surface-canvas)] border-t border-[var(--border-subtle)] py-10 sm:py-12">
           <div className="max-w-[1120px] mx-auto px-4 sm:px-6">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
@@ -682,7 +525,7 @@ export default async function ProfileSeoSection({
                 </p>
               </div>
               <Link
-                href={localizeHref('/creators', activeLang)}
+                href={localizeHref('/creators')}
                 className="text-xs font-bold text-[var(--accent-cyan-text)] hover:underline shrink-0"
               >
                 {t('home.viewAllCreators')}
@@ -693,7 +536,7 @@ export default async function ProfileSeoSection({
               {relatedCreators.map((item) => (
                 <Link
                   key={item.username}
-                  href={localizeHref(`/profile/${item.username}`, activeLang)}
+                  href={localizeHref(`/profile/${item.username}`)}
                   className="p-4 rounded-xl bg-[var(--surface-elevated)] hover:bg-[var(--pastel-blue)] border border-[var(--border-subtle)] hover:border-[var(--accent-cyan)] shadow-[var(--shadow-card)] transition-colors flex items-center gap-3.5 group"
                 >
                   <div className="relative w-11 h-11 rounded-xl overflow-hidden bg-[var(--surface-sunken)] shrink-0 border border-[var(--border-subtle)]">
@@ -735,14 +578,8 @@ export default async function ProfileSeoSection({
                 </Link>
               ))}
             </div>
-
-            <AdSlot placement="footer" className="mt-8 mb-0" />
           </div>
         </section>
-      ) : (
-        <div className="w-full max-w-[1120px] mx-auto px-4 sm:px-6">
-          <AdSlot placement="footer" />
-        </div>
       )}
     </div>
   );

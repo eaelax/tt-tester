@@ -576,7 +576,7 @@ export default function AdminTikTokPage() {
                   {sectionMeta[activeSection].title}
                 </h1>
                 {hasUnsavedChanges && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-semibold shrink-0">
+                  <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-semibold">
                     Unsaved changes
                   </span>
                 )}
@@ -1273,25 +1273,6 @@ export default function AdminTikTokPage() {
                   </div>
 
                   <div>
-                    <label
-                      htmlFor={`notes-${activeEditingAd.id}`}
-                      className="block text-xs font-semibold text-[var(--ink-primary)] mb-1.5"
-                    >
-                      Slot Notes / Description
-                    </label>
-                    <input
-                      id={`notes-${activeEditingAd.id}`}
-                      type="text"
-                      value={activeEditingAd.notes || ''}
-                      onChange={(e) =>
-                        handleUpdateAd(activeEditingAd.id, { notes: e.target.value })
-                      }
-                      placeholder="Optional note about where or how this slot is used..."
-                      className="w-full h-10 px-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-canvas)] text-xs font-medium text-[var(--ink-primary)] focus:bg-[var(--surface-elevated)] focus:outline-none focus:border-[var(--accent-primary)]"
-                    />
-                  </div>
-
-                  <div>
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                       <label
                         htmlFor={`code-${activeEditingAd.id}`}
@@ -1502,7 +1483,7 @@ export default function AdminTikTokPage() {
                   <p className="text-xs text-[var(--ink-secondary)] mt-1 leading-relaxed">
                     {confirmDialog.type === 'reset'
                       ? 'This will restore the default countdown duration, messages, verification fields, and ad slot configuration.'
-                      : 'This ad slot and its embedded HTML/script code will be removed from your draft. Click "Save Changes" to publish this update.'}
+                      : 'This ad slot and its embedded HTML/script code will be removed from your configuration.'}
                   </p>
                 </div>
               </div>

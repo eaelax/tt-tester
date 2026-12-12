@@ -18,11 +18,13 @@ import {
   TranslationMap,
   extractLangFromPathname,
   getLanguageInfo,
+  isSupportedLanguage,
   localizeHref as buildLocalizedHref,
   stripLangPrefix,
 } from './types';
 
 const STORAGE_KEY = 'tpv_selected_language';
+const LANG_CHANGE_EVENT = 'tpv:language-changed';
 
 type InterpolationVars = Record<string, string | number>;
 
@@ -115,6 +117,32 @@ export function I18nProvider({
       ? activeOverride.pageDict
       : initialPageDict;
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const handleCustom = (e: Event) => {
+      const custom = e as CustomEvent<{ lang?: string }>;
+      const nextLang = custom.detail?.lang;
+      if (nextLang && isSupportedLanguage(nextLang)) {
+        const currentPath = window.location.pathname || '/';
+        setManualOverride({ lang: nextLang, pathname: currentPath });
+        void loadLocaleMapsOnDemand(nextLang).then((loaded) => {
+          if (!loaded) return;
+          setManualOverride((prev) =>
+            prev && prev.lang === nextLang && prev.pathname === currentPath
+              ? { ...prev, uiDict: loaded.uiDict, pageDict: loaded.pageDict }
+              : prev
+          );
+        });
+      }
+    };
+
+    window.addEventListener(LANG_CHANGE_EVENT, handleCustom);
+    return () => {
+      window.removeEventListener(LANG_CHANGE_EVENT, handleCustom);
+    };
+  }, []);
+
   const languageInfo = useMemo(() => getLanguageInfo(lang), [lang]);
 
   useEffect(() => {
@@ -130,6 +158,9 @@ export function I18nProvider({
       if (typeof window !== 'undefined') {
         try {
           localStorage.setItem(STORAGE_KEY, code);
+          window.dispatchEvent(
+            new CustomEvent(LANG_CHANGE_EVENT, { detail: { lang: code } })
+          );
         } catch {
           // Ignore storage write errors in restricted browsing modes
         }

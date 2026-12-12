@@ -1,15 +1,6 @@
-// File: lib/settings-store.ts
 'use client';
 
-import {
-  createContext,
-  createElement,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import {
   DEFAULT_SETTINGS,
   SiteSettings,
@@ -27,19 +18,46 @@ export interface SaveSettingsResponse {
   error?: string;
 }
 
-interface SiteSettingsContextValue {
-  settings: SiteSettings;
-  saveSettings: (newSettings: SiteSettings) => Promise<SaveSettingsResponse>;
-}
-
-interface SiteSettingsProviderProps {
-  initialSettings?: SiteSettings;
-  children: ReactNode;
-}
-
 const SETTINGS_CHANGE_EVENT = 'tpv_settings_updated';
 
-const SiteSettingsContext = createContext<SiteSettingsContextValue | null>(null);
+let memorySettings: SiteSettings = DEFAULT_SETTINGS;
+let hasHydratedFromServer = false;
+let hydrationPromise: Promise<void> | null = null;
+
+function notifySubscribers() {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(SETTINGS_CHANGE_EVENT));
+  }
+}
+
+async function hydrateFromServer(): Promise<void> {
+  if (typeof window === 'undefined' || hasHydratedFromServer) return;
+  if (hydrationPromise) return hydrationPromise;
+
+  hydrationPromise = (async () => {
+    try {
+      const res = await fetch('/api/settings', {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+        cache: 'no-store',
+      });
+      if (res.ok) {
+        const json = (await res.json()) as { settings?: unknown };
+        if (json?.settings) {
+          memorySettings = sanitizeSiteSettings(json.settings);
+          hasHydratedFromServer = true;
+          notifySubscribers();
+        }
+      }
+    } catch {
+      // Graceful fallback to DEFAULT_SETTINGS
+    } finally {
+      hydrationPromise = null;
+    }
+  })();
+
+  return hydrationPromise;
+}
 
 export async function saveGlobalSettings(
   newSettings: SiteSettings
@@ -69,13 +87,10 @@ export async function saveGlobalSettings(
       };
     }
 
-    if (json.settings && typeof window !== 'undefined') {
-      const sanitized = sanitizeSiteSettings(json.settings);
-      window.dispatchEvent(
-        new CustomEvent<SiteSettings>(SETTINGS_CHANGE_EVENT, {
-          detail: sanitized,
-        })
-      );
+    if (json.settings) {
+      memorySettings = sanitizeSiteSettings(json.settings);
+      hasHydratedFromServer = true;
+      notifySubscribers();
     }
 
     return {
@@ -92,62 +107,35 @@ export async function saveGlobalSettings(
   }
 }
 
-export function SiteSettingsProvider({
-  initialSettings,
-  children,
-}: SiteSettingsProviderProps) {
-  const baseSettings = useMemo(
-    () => sanitizeSiteSettings(initialSettings ?? DEFAULT_SETTINGS),
-    [initialSettings]
-  );
+function subscribe(callback: () => void) {
+  if (typeof window === 'undefined') return () => {};
+  window.addEventListener(SETTINGS_CHANGE_EVENT, callback);
+  return () => {
+    window.removeEventListener(SETTINGS_CHANGE_EVENT, callback);
+  };
+}
 
-  const baseKey = useMemo(() => JSON.stringify(baseSettings), [baseSettings]);
+function getSnapshot(): SiteSettings {
+  return memorySettings;
+}
 
-  const [override, setOverride] = useState<{
-    baseKey: string;
-    settings: SiteSettings;
-  } | null>(null);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    const handleSettingsChange = (event: Event) => {
-      const customEvent = event as CustomEvent<SiteSettings>;
-      if (customEvent.detail) {
-        setOverride({
-          baseKey,
-          settings: sanitizeSiteSettings(customEvent.detail),
-        });
-      }
-    };
-
-    window.addEventListener(SETTINGS_CHANGE_EVENT, handleSettingsChange);
-    return () => {
-      window.removeEventListener(SETTINGS_CHANGE_EVENT, handleSettingsChange);
-    };
-  }, [baseKey]);
-
-  const settings =
-    override && override.baseKey === baseKey ? override.settings : baseSettings;
-
-  const value = useMemo<SiteSettingsContextValue>(
-    () => ({
-      settings,
-      saveSettings: saveGlobalSettings,
-    }),
-    [settings]
-  );
-
-  return createElement(SiteSettingsContext.Provider, { value }, children);
+function getServerSnapshot(): SiteSettings {
+  return DEFAULT_SETTINGS;
 }
 
 export function useSiteSettings(): [
   SiteSettings,
   (newSettings: SiteSettings) => Promise<SaveSettingsResponse>,
 ] {
-  const ctx = useContext(SiteSettingsContext);
-  if (ctx) {
-    return [ctx.settings, ctx.saveSettings];
-  }
-  return [DEFAULT_SETTINGS, saveGlobalSettings];
+  const settings = useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    getServerSnapshot
+  );
+
+  useEffect(() => {
+    void hydrateFromServer();
+  }, []);
+
+  return [settings, saveGlobalSettings];
 }

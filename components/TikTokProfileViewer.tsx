@@ -1,7 +1,7 @@
 // File: components/TikTokProfileViewer.tsx
 'use client';
 
-import { useState, useEffect, useRef, useCallback, Fragment } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { AnimatePresence } from 'motion/react';
 import {
   Search,
@@ -28,16 +28,13 @@ import {
   MotionModalPanel,
 } from './MotionPrimitives';
 import {
-  dedupeStreamCandidates,
   fetchProfileDirect,
   fetchMoreVideosDirect,
-  isTikwmMediaHost,
   resolveVideoStreamDirect,
   resolvePostByUrlDirect,
   parseTikTokTarget,
   sanitizeUsername,
 } from '@/lib/tiktok-client';
-import { useSiteSettings } from '@/lib/settings-store';
 import { useI18n } from '@/lib/i18n/context';
 
 export interface Author {
@@ -57,7 +54,6 @@ export interface TikTokVideo {
   cover: string;
   origin_cover?: string;
   play?: string;
-  hdplay?: string;
   wmplay?: string;
   music?: string;
   images?: string[];
@@ -143,7 +139,6 @@ export default function TikTokProfileViewer({
   children,
 }: TikTokProfileViewerProps) {
   const { t, translateText, localizeHref } = useI18n();
-  const [settings] = useSiteSettings();
 
   const [usernameInput, setUsernameInput] = useState(initialUsername);
   const [loading, setLoading] = useState(false);
@@ -164,49 +159,30 @@ export default function TikTokProfileViewer({
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
   const [downloadingVideo, setDownloadingVideo] = useState(false);
   const [downloadingAudio, setDownloadingAudio] = useState(false);
-  const [modalError, setModalError] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
-  const [highlightedVideoKey, setHighlightedVideoKey] = useState<string | null>(
-    null
-  );
+  const [highlightedVideoKey, setHighlightedVideoKey] = useState<string | null>(null);
 
   const [counterModalOpen, setCounterModalOpen] = useState(false);
   const [counterModalData, setCounterModalData] = useState<{
     url: string;
-    candidates?: string[];
     filename: string;
     mediaType: 'video' | 'audio' | 'avatar' | 'photo';
     title?: string;
   }>({
     url: '',
-    candidates: [],
     filename: '',
     mediaType: 'video',
     title: '',
   });
 
-  const requestSeqRef = useRef(0);
   const modalVideoRef = useRef<HTMLVideoElement | null>(null);
   const resultsRef = useRef<HTMLDivElement | null>(null);
-  const triedPlaybackUrlsRef = useRef<Set<string>>(new Set());
-  const resolvedStreamForModalRef = useRef<boolean>(false);
+  const playbackFallbackStepRef = useRef<number>(0);
   const activeModalIdRef = useRef<string>('');
   const activeCardKeyRef = useRef<string>('');
   const lastDownloadedKeyRef = useRef<string>('');
   const videoCardRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const hasActiveResult = Boolean(authorProfile || videos.length > 0 || loading);
-
-  const hasActiveInGridAd = Boolean(
-    settings.ads?.some(
-      (a) =>
-        a.placement === 'in_grid' &&
-        a.enabled &&
-        typeof a.code === 'string' &&
-        a.code.trim().length > 0 &&
-        !a.code.includes('ad-placeholder') &&
-        String(a.placement) !== 'modal'
-    )
-  );
 
   const resolvedTitle = titleKey
     ? t(titleKey, titleVars)
@@ -252,7 +228,6 @@ export default function TikTokProfileViewer({
     const filename = `${authorProfile.unique_id}-avatar.jpg`;
     setCounterModalData({
       url: avatarUrl,
-      candidates: [avatarUrl],
       filename,
       mediaType: 'avatar',
       title: `@${authorProfile.unique_id}`,
@@ -262,8 +237,6 @@ export default function TikTokProfileViewer({
 
   const closeModal = useCallback(() => {
     activeModalIdRef.current = '';
-    triedPlaybackUrlsRef.current = new Set();
-    resolvedStreamForModalRef.current = false;
     setSelectedVideo(null);
     setActivePlayUrl('');
     setActiveSlideIndex(0);
@@ -271,11 +244,10 @@ export default function TikTokProfileViewer({
     setIsVideoPlaying(false);
     setDownloadingVideo(false);
     setDownloadingAudio(false);
-    setModalError(null);
+    playbackFallbackStepRef.current = 0;
   }, []);
 
   const handleResetHome = useCallback(() => {
-    requestSeqRef.current += 1;
     closeModal();
     setCounterModalOpen(false);
     setUsernameInput('');
@@ -365,17 +337,6 @@ export default function TikTokProfileViewer({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [selectedVideo, counterModalOpen, closeModal, handleCloseCounterModal]);
 
-  useEffect(() => {
-    if (!activePlayUrl || !modalVideoRef.current) return;
-    const videoEl = modalVideoRef.current;
-    videoEl.setAttribute('referrerpolicy', 'no-referrer');
-    videoEl.removeAttribute('crossorigin');
-    videoEl.load();
-    videoEl.play().catch(() => {
-      setIsVideoPlaying(false);
-    });
-  }, [activePlayUrl]);
-
   const openModal = useCallback(
     async (video: TikTokVideo, cardKey: string) => {
       const videoId = String(video.video_id || video.id || '');
@@ -383,10 +344,8 @@ export default function TikTokProfileViewer({
         video.author?.unique_id || authorProfile?.unique_id || 'tiktok';
       activeModalIdRef.current = videoId;
       activeCardKeyRef.current = cardKey;
-      triedPlaybackUrlsRef.current = new Set();
-      resolvedStreamForModalRef.current = false;
+      playbackFallbackStepRef.current = 0;
 
-      setModalError(null);
       setIsVideoPlaying(false);
       setActiveSlideIndex(0);
       setSelectedVideo(video);
@@ -397,88 +356,68 @@ export default function TikTokProfileViewer({
         return;
       }
 
-      const existingCandidates = dedupeStreamCandidates([
-        video.play,
-        video.hdplay,
-        video.wmplay,
-      ]);
+      const existingUrl = video.play || video.wmplay || '';
 
-      if (existingCandidates.length > 0) {
-        triedPlaybackUrlsRef.current.add(existingCandidates[0]);
-        setActivePlayUrl(existingCandidates[0]);
+      if (!existingUrl) {
+        setActivePlayUrl('');
+        setVideoResolving(true);
+
+        const resolved = await resolveVideoStreamDirect(videoId, authorUser);
+        if (activeModalIdRef.current !== videoId) return;
+
+        if (resolved?.play) {
+          setActivePlayUrl(resolved.play);
+          setSelectedVideo((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  play: resolved.play,
+                  wmplay: resolved.wmplay || prev.wmplay,
+                  music: resolved.music || prev.music,
+                  images:
+                    resolved.images && resolved.images.length > 0
+                      ? resolved.images
+                      : prev.images,
+                  music_info: {
+                    ...prev.music_info,
+                    play: resolved.music || prev.music_info?.play,
+                  },
+                }
+              : prev
+          );
+        }
         setVideoResolving(false);
-        return;
+      } else {
+        setActivePlayUrl(existingUrl);
+        setVideoResolving(false);
       }
 
-      setActivePlayUrl('');
-      setVideoResolving(true);
-
-      const resolved = await resolveVideoStreamDirect(videoId, authorUser);
-      if (activeModalIdRef.current !== videoId) return;
-
-      const resolvedPlayCandidates = dedupeStreamCandidates([
-        resolved?.play,
-        resolved?.hdplay,
-        resolved?.wmplay,
-      ]);
-      const hasUsableAnyMedia = Boolean(
-        resolvedPlayCandidates.length > 0 ||
-          resolved?.music ||
-          (resolved?.images && resolved.images.length > 0)
-      );
-
-      if (resolved && hasUsableAnyMedia) {
-        resolvedStreamForModalRef.current = true;
-        setSelectedVideo((prev) =>
-          prev
-            ? {
-                ...prev,
-                play: resolved.play || prev.play,
-                hdplay: resolved.hdplay || prev.hdplay,
-                wmplay: resolved.wmplay || prev.wmplay,
-                music: resolved.music || prev.music,
-                images:
-                  resolved.images && resolved.images.length > 0
-                    ? resolved.images
-                    : prev.images,
-                music_info: {
-                  ...prev.music_info,
-                  play: resolved.music || prev.music_info?.play,
-                },
-              }
-            : prev
-        );
-      }
-
-      if (resolvedPlayCandidates.length > 0) {
-        triedPlaybackUrlsRef.current.add(resolvedPlayCandidates[0]);
-        setActivePlayUrl(resolvedPlayCandidates[0]);
-      } else if (!resolved?.images || resolved.images.length === 0) {
-        setModalError(t('modal.videoUnavailable'));
-      }
-
-      setVideoResolving(false);
+      setTimeout(() => {
+        if (modalVideoRef.current) {
+          modalVideoRef.current.setAttribute('referrerpolicy', 'no-referrer');
+          modalVideoRef.current.removeAttribute('crossorigin');
+          modalVideoRef.current.load();
+          modalVideoRef.current.play().catch(() => {
+            setIsVideoPlaying(false);
+          });
+        }
+      }, 40);
     },
-    [authorProfile?.unique_id, t]
+    [authorProfile?.unique_id]
   );
 
   const handleSearch = useCallback(
     async (inputOverride?: string, shouldScroll = true) => {
-      const rawQuery =
-        inputOverride !== undefined ? inputOverride : usernameInput;
+      const rawQuery = inputOverride !== undefined ? inputOverride : usernameInput;
       const parsedTarget = parseTikTokTarget(rawQuery);
 
       if (parsedTarget.kind === 'empty') {
-        requestSeqRef.current += 1;
-        setLoading(false);
         setErrorMsg(t('search.errorEmpty'));
         setCanRetry(false);
         return;
       }
 
-      const reqId = ++requestSeqRef.current;
       setLoading(true);
-      setLoadingMore(false);
       setErrorMsg(null);
       setCanRetry(false);
       setNextCursor(null);
@@ -487,20 +426,7 @@ export default function TikTokProfileViewer({
       try {
         if (parsedTarget.kind === 'post') {
           const resolved = await resolvePostByUrlDirect(parsedTarget.url);
-          if (reqId !== requestSeqRef.current) return;
-
-          const usableMedia = dedupeStreamCandidates([
-            resolved?.play,
-            resolved?.hdplay,
-            resolved?.wmplay,
-            resolved?.music,
-          ]);
-
-          if (
-            !resolved ||
-            resolved.rateLimited ||
-            (usableMedia.length === 0 && !resolved.images?.length)
-          ) {
+          if (!resolved || resolved.rateLimited || (!resolved.play && !resolved.images?.length && !resolved.music)) {
             setErrorMsg(
               resolved?.rateLimited
                 ? t('search.upstreamBusy')
@@ -521,14 +447,9 @@ export default function TikTokProfileViewer({
             id: postId,
             video_id: postId,
             title: resolved.title || t('modal.defaultVideoTitle'),
-            cover:
-              resolved.cover ||
-              resolved.origin_cover ||
-              resolved.images?.[0] ||
-              '',
+            cover: resolved.cover || resolved.origin_cover || resolved.images?.[0] || '',
             origin_cover: resolved.origin_cover || resolved.cover || '',
             play: resolved.play,
-            hdplay: resolved.hdplay,
             wmplay: resolved.wmplay,
             music: resolved.music,
             images: resolved.images,
@@ -568,12 +489,12 @@ export default function TikTokProfileViewer({
 
         const targetUser = parsedTarget.username;
         const result = await fetchProfileDirect(targetUser);
-        if (reqId !== requestSeqRef.current) return;
 
         if (!result || result.code !== 0 || !result.data) {
-          const errorText = result?.rateLimited
-            ? t('search.upstreamBusy')
-            : result?.msg || t('search.errorNotFound', { username: targetUser });
+          const errorText =
+            result?.rateLimited
+              ? t('search.upstreamBusy')
+              : result?.msg || t('search.errorNotFound', { username: targetUser });
           setErrorMsg(errorText);
           setCanRetry(Boolean(result?.rateLimited));
           setAuthorProfile(null);
@@ -628,7 +549,6 @@ export default function TikTokProfileViewer({
           scrollToResults();
         }
       } catch (err: unknown) {
-        if (reqId !== requestSeqRef.current) return;
         const msg =
           err instanceof Error ? err.message : t('search.errorFailed');
         setErrorMsg(msg);
@@ -637,13 +557,27 @@ export default function TikTokProfileViewer({
         setProfileStats(null);
         setVideos([]);
       } finally {
-        if (reqId === requestSeqRef.current) {
-          setLoading(false);
-        }
+        setLoading(false);
       }
     },
     [usernameInput, scrollToResults, openModal, t]
   );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onHeaderSearch = (event: Event) => {
+      const customEvent = event as CustomEvent<{ username?: string }>;
+      const target = customEvent.detail?.username;
+      if (target) {
+        setUsernameInput(target);
+        void handleSearch(target, true);
+      }
+    };
+    window.addEventListener('tpv:search-username', onHeaderSearch);
+    return () => {
+      window.removeEventListener('tpv:search-username', onHeaderSearch);
+    };
+  }, [handleSearch]);
 
   const searchedRef = useRef(false);
   useEffect(() => {
@@ -658,7 +592,6 @@ export default function TikTokProfileViewer({
 
   const handleShowMoreVideos = async () => {
     if (!authorProfile?.unique_id || !nextCursor || loadingMore) return;
-    const reqIdAtStart = requestSeqRef.current;
     setLoadingMore(true);
 
     try {
@@ -668,8 +601,6 @@ export default function TikTokProfileViewer({
         15,
         authorProfile.secUid || ''
       );
-
-      if (reqIdAtStart !== requestSeqRef.current) return;
 
       if (batch.videos.length > 0) {
         setVideos((prev) => {
@@ -696,13 +627,9 @@ export default function TikTokProfileViewer({
         }
       }
     } catch {
-      if (reqIdAtStart === requestSeqRef.current) {
-        setHasMore(false);
-      }
+      setHasMore(false);
     } finally {
-      if (reqIdAtStart === requestSeqRef.current) {
-        setLoadingMore(false);
-      }
+      setLoadingMore(false);
     }
   };
 
@@ -712,67 +639,32 @@ export default function TikTokProfileViewer({
   };
 
   const handleVideoPlayError = async () => {
-    if (!selectedVideo || !activePlayUrl) return;
+    if (!selectedVideo) return;
     setIsVideoPlaying(false);
-    triedPlaybackUrlsRef.current.add(activePlayUrl);
-
+    const step = playbackFallbackStepRef.current;
     const videoId = String(selectedVideo.video_id || selectedVideo.id || '');
     const authorUser =
       selectedVideo.author?.unique_id || authorProfile?.unique_id || 'tiktok';
 
-    const localCandidate = dedupeStreamCandidates([
-      selectedVideo.play,
-      selectedVideo.hdplay,
-      selectedVideo.wmplay,
-    ]).find((url) => !triedPlaybackUrlsRef.current.has(url));
-
-    if (localCandidate) {
-      triedPlaybackUrlsRef.current.add(localCandidate);
-      setActivePlayUrl(localCandidate);
-      return;
-    }
-
-    if (!resolvedStreamForModalRef.current && videoId) {
+    if (step === 0) {
+      playbackFallbackStepRef.current = 1;
       setVideoResolving(true);
       const resolved = await resolveVideoStreamDirect(videoId, authorUser);
-      if (activeModalIdRef.current !== videoId) return;
       setVideoResolving(false);
+      if (activeModalIdRef.current !== videoId) return;
 
-      if (resolved) {
-        const resolvedCandidate = dedupeStreamCandidates([
-          resolved.play,
-          resolved.hdplay,
-          resolved.wmplay,
-        ]).find((url) => !triedPlaybackUrlsRef.current.has(url));
-
-        if (resolvedCandidate || resolved.music) {
-          resolvedStreamForModalRef.current = true;
-          setSelectedVideo((prev) =>
-            prev
-              ? {
-                  ...prev,
-                  play: resolved.play || prev.play,
-                  hdplay: resolved.hdplay || prev.hdplay,
-                  wmplay: resolved.wmplay || prev.wmplay,
-                  music: resolved.music || prev.music,
-                  music_info: {
-                    ...prev.music_info,
-                    play: resolved.music || prev.music_info?.play,
-                  },
-                }
-              : prev
-          );
-        }
-
-        if (resolvedCandidate) {
-          triedPlaybackUrlsRef.current.add(resolvedCandidate);
-          setActivePlayUrl(resolvedCandidate);
-          return;
-        }
+      const candidate =
+        resolved?.play || resolved?.wmplay || selectedVideo.wmplay || '';
+      if (candidate && candidate !== activePlayUrl) {
+        setActivePlayUrl(candidate);
+        return;
       }
     }
 
-    setModalError(t('modal.videoUnavailable'));
+    if (step === 1 && selectedVideo.wmplay && selectedVideo.wmplay !== activePlayUrl) {
+      playbackFallbackStepRef.current = 2;
+      setActivePlayUrl(selectedVideo.wmplay);
+    }
   };
 
   const handleDownloadVideo = async () => {
@@ -780,7 +672,6 @@ export default function TikTokProfileViewer({
     if (modalVideoRef.current) {
       modalVideoRef.current.pause();
     }
-    setModalError(null);
     setDownloadingVideo(true);
 
     const authorUser = sanitizeUsername(
@@ -791,69 +682,28 @@ export default function TikTokProfileViewer({
     );
     const filename = `${authorUser || 'tiktok'}-${videoId}.mp4`;
 
-    let videoCandidates = dedupeStreamCandidates([
-      selectedVideo.hdplay,
-      selectedVideo.play,
-      selectedVideo.wmplay,
-    ]);
+    let directVideoUrl = selectedVideo.play || selectedVideo.wmplay || '';
 
-    const needsResolution =
-      videoCandidates.length === 0 ||
-      (!selectedVideo.hdplay &&
-        !videoCandidates.some(isTikwmMediaHost) &&
-        !resolvedStreamForModalRef.current);
-
-    if (needsResolution && videoId) {
+    if (!directVideoUrl) {
       const resolved = await resolveVideoStreamDirect(videoId, authorUser);
-      if (resolved) {
-        const mergedCandidates = dedupeStreamCandidates([
-          resolved.hdplay,
-          resolved.play,
-          resolved.wmplay,
-          ...videoCandidates,
-        ]);
-
-        if (mergedCandidates.length > 0 || resolved.music) {
-          resolvedStreamForModalRef.current = true;
-          setSelectedVideo((prev) =>
-            prev
-              ? {
-                  ...prev,
-                  play: resolved.play || prev.play,
-                  hdplay: resolved.hdplay || prev.hdplay,
-                  wmplay: resolved.wmplay || prev.wmplay,
-                  music: resolved.music || prev.music,
-                  music_info: {
-                    ...prev.music_info,
-                    play: resolved.music || prev.music_info?.play,
-                  },
-                }
-              : prev
-          );
-        }
-
-        videoCandidates = mergedCandidates;
-
-        if (!activePlayUrl && (resolved.play || resolved.hdplay)) {
-          setActivePlayUrl(resolved.play || resolved.hdplay || '');
-        }
+      if (resolved?.play) {
+        directVideoUrl = resolved.play;
       }
     }
 
-    if (videoCandidates.length > 0) {
+    if (directVideoUrl) {
       lastDownloadedKeyRef.current =
         activeCardKeyRef.current ||
         String(selectedVideo.video_id || selectedVideo.id || '');
       setCounterModalData({
-        url: videoCandidates[0],
-        candidates: videoCandidates,
+        url: directVideoUrl,
         filename,
         mediaType: 'video',
         title: selectedVideo.title,
       });
       setCounterModalOpen(true);
     } else {
-      setModalError(t('modal.videoUnavailable'));
+      alert(t('modal.videoUnavailable'));
     }
 
     setDownloadingVideo(false);
@@ -861,7 +711,6 @@ export default function TikTokProfileViewer({
 
   const handleDownloadSlide = (slideUrl: string, slideIdx: number) => {
     if (!selectedVideo || !slideUrl) return;
-    setModalError(null);
     const authorUser = sanitizeUsername(
       selectedVideo.author?.unique_id || authorProfile?.unique_id || 'tiktok'
     );
@@ -874,7 +723,6 @@ export default function TikTokProfileViewer({
       String(selectedVideo.video_id || selectedVideo.id || '');
     setCounterModalData({
       url: slideUrl,
-      candidates: [slideUrl],
       filename,
       mediaType: 'photo',
       title: selectedVideo.title,
@@ -887,7 +735,6 @@ export default function TikTokProfileViewer({
     if (modalVideoRef.current) {
       modalVideoRef.current.pause();
     }
-    setModalError(null);
     setDownloadingAudio(true);
 
     const authorUser = sanitizeUsername(
@@ -898,65 +745,27 @@ export default function TikTokProfileViewer({
     );
     const filename = `${authorUser || 'tiktok'}-${videoId}.mp3`;
 
-    let audioCandidates = dedupeStreamCandidates([
-      selectedVideo.music,
-      selectedVideo.music_info?.play,
-    ]);
+    let directAudioUrl =
+      selectedVideo.music_info?.play || selectedVideo.music || '';
 
-    const needsResolution =
-      audioCandidates.length === 0 ||
-      (!audioCandidates.some(isTikwmMediaHost) &&
-        !resolvedStreamForModalRef.current);
-
-    if (needsResolution && videoId) {
+    if (!directAudioUrl) {
       const resolved = await resolveVideoStreamDirect(videoId, authorUser);
-      if (resolved) {
-        const mergedAudio = dedupeStreamCandidates([
-          resolved.music,
-          ...audioCandidates,
-        ]);
-
-        if (mergedAudio.length > 0 || resolved.play || resolved.hdplay) {
-          resolvedStreamForModalRef.current = true;
-          setSelectedVideo((prev) =>
-            prev
-              ? {
-                  ...prev,
-                  play: resolved.play || prev.play,
-                  hdplay: resolved.hdplay || prev.hdplay,
-                  wmplay: resolved.wmplay || prev.wmplay,
-                  music: resolved.music || prev.music,
-                  music_info: {
-                    ...prev.music_info,
-                    play: resolved.music || prev.music_info?.play,
-                  },
-                }
-              : prev
-          );
-        }
-
-        audioCandidates = mergedAudio;
-
-        if (!activePlayUrl && (resolved.play || resolved.hdplay)) {
-          setActivePlayUrl(resolved.play || resolved.hdplay || '');
-        }
-      }
+      directAudioUrl = resolved?.music || '';
     }
 
-    if (audioCandidates.length > 0) {
+    if (directAudioUrl) {
       lastDownloadedKeyRef.current =
         activeCardKeyRef.current ||
         String(selectedVideo.video_id || selectedVideo.id || '');
       setCounterModalData({
-        url: audioCandidates[0],
-        candidates: audioCandidates,
+        url: directAudioUrl,
         filename,
         mediaType: 'audio',
         title: selectedVideo.title,
       });
       setCounterModalOpen(true);
     } else {
-      setModalError(t('modal.audioUnavailable'));
+      alert(t('modal.audioUnavailable'));
     }
 
     setDownloadingAudio(false);
@@ -1171,10 +980,6 @@ export default function TikTokProfileViewer({
         </div>
       )}
 
-      <div className="w-full max-w-6xl mx-auto px-4 sm:px-6">
-        <AdSlot placement="header" />
-      </div>
-
       {(authorProfile || (videos.length > 0 && !loading)) && (
         <div
           ref={resultsRef}
@@ -1373,145 +1178,136 @@ export default function TikTokProfileViewer({
                     const duration = formatDuration(video.duration);
                     const isHighlighted = highlightedVideoKey === videoKey;
                     const slideCount = video.images?.length || 0;
-                    const showInGridAfterCard =
-                      hasActiveInGridAd && videos.length >= 10 && index === 9;
 
                     return (
-                      <Fragment key={videoKey}>
-                        <div
-                          ref={(el) => {
-                            if (el) {
-                              videoCardRefs.current.set(videoKey, el);
-                            } else {
-                              videoCardRefs.current.delete(videoKey);
-                            }
-                          }}
-                          onClick={() => void openModal(video, videoKey)}
-                          role="button"
-                          tabIndex={0}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                              e.preventDefault();
-                              void openModal(video, videoKey);
-                            }
-                          }}
-                          className={`group relative aspect-[9/16] rounded-xl overflow-hidden bg-zinc-950 border cursor-pointer shadow-[var(--shadow-card)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
-                            isHighlighted
-                              ? 'border-[var(--accent-primary)] ring-2 ring-[var(--accent-primary)]/30'
-                              : 'border-[var(--border-subtle)] hover:border-[var(--accent-primary)]'
-                          }`}
-                        >
-                          {coverImg ? (
-                            /* eslint-disable-next-line @next/next/no-img-element */
-                            <img
-                              src={coverImg}
-                              alt={video.title || t('modal.defaultVideoTitle')}
-                              referrerPolicy="no-referrer"
-                              loading="lazy"
-                              data-step="0"
-                              className="w-full h-full object-cover bg-zinc-950 pointer-events-none"
-                              onError={(e) => {
-                                const target = e.currentTarget as HTMLImageElement;
-                                const step = target.getAttribute('data-step') || '0';
+                      <div
+                        key={videoKey}
+                        ref={(el) => {
+                          if (el) {
+                            videoCardRefs.current.set(videoKey, el);
+                          } else {
+                            videoCardRefs.current.delete(videoKey);
+                          }
+                        }}
+                        onClick={() => void openModal(video, videoKey)}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            void openModal(video, videoKey);
+                          }
+                        }}
+                        className={`group relative aspect-[9/16] rounded-xl overflow-hidden bg-zinc-950 border cursor-pointer shadow-[var(--shadow-card)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+                          isHighlighted
+                            ? 'border-[var(--accent-primary)] ring-2 ring-[var(--accent-primary)]/30'
+                            : 'border-[var(--border-subtle)] hover:border-[var(--accent-primary)]'
+                        }`}
+                      >
+                        {coverImg ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={coverImg}
+                            alt={video.title || t('modal.defaultVideoTitle')}
+                            referrerPolicy="no-referrer"
+                            loading="lazy"
+                            data-step="0"
+                            className="w-full h-full object-cover bg-zinc-950 pointer-events-none"
+                            onError={(e) => {
+                              const target = e.currentTarget as HTMLImageElement;
+                              const step = target.getAttribute('data-step') || '0';
 
-                                if (
-                                  step === '0' &&
-                                  video.origin_cover &&
-                                  video.origin_cover !== coverImg
-                                ) {
-                                  target.setAttribute('data-step', '1');
-                                  target.src = video.origin_cover;
-                                  return;
-                                }
+                              if (
+                                step === '0' &&
+                                video.origin_cover &&
+                                video.origin_cover !== coverImg
+                              ) {
+                                target.setAttribute('data-step', '1');
+                                target.src = video.origin_cover;
+                                return;
+                              }
 
-                                target.style.display = 'none';
-                              }}
-                            />
-                          ) : null}
+                              target.style.display = 'none';
+                            }}
+                          />
+                        ) : null}
 
-                          <div className="absolute inset-0 flex items-center justify-center bg-zinc-950/15 group-hover:bg-zinc-950/35 transition-colors duration-200 pointer-events-none">
-                            <div className="w-12 h-12 rounded-2xl bg-zinc-950/60 backdrop-blur-sm border border-white/35 text-white flex items-center justify-center shadow-lg transition-all duration-200 group-hover:bg-[var(--accent-primary)] group-hover:border-[var(--accent-primary)] group-hover:text-white group-hover:scale-110 group-hover:shadow-[0_6px_20px_rgba(225,29,72,0.45)]">
-                              {slideCount > 0 ? (
-                                <ImageIcon className="w-5 h-5" />
-                              ) : (
-                                <Play className="w-5 h-5 fill-current translate-x-0.5" />
-                              )}
-                            </div>
+                        <div className="absolute inset-0 flex items-center justify-center bg-zinc-950/15 group-hover:bg-zinc-950/35 transition-colors duration-200 pointer-events-none">
+                          <div className="w-12 h-12 rounded-2xl bg-zinc-950/60 backdrop-blur-sm border border-white/35 text-white flex items-center justify-center shadow-lg transition-all duration-200 group-hover:bg-[var(--accent-primary)] group-hover:border-[var(--accent-primary)] group-hover:text-white group-hover:scale-110 group-hover:shadow-[0_6px_20px_rgba(225,29,72,0.45)]">
+                            {slideCount > 0 ? (
+                              <ImageIcon className="w-5 h-5" />
+                            ) : (
+                              <Play className="w-5 h-5 fill-current translate-x-0.5" />
+                            )}
                           </div>
+                        </div>
 
-                          <div className="absolute inset-x-0 top-0 p-2.5 flex justify-between items-start bg-gradient-to-b from-zinc-950/75 via-zinc-950/20 to-transparent pointer-events-none">
+                        <div className="absolute inset-x-0 top-0 p-2.5 flex justify-between items-start bg-gradient-to-b from-zinc-950/75 via-zinc-950/20 to-transparent pointer-events-none">
+                          <span
+                            dir="ltr"
+                            className="text-[11px] font-mono tabular-nums font-semibold px-2 py-0.5 rounded-md bg-zinc-950/75 text-white"
+                          >
+                            #{index + 1}
+                          </span>
+                          {slideCount > 0 ? (
+                            <span
+                              dir="ltr"
+                              className="text-[11px] font-mono tabular-nums font-semibold px-2 py-0.5 rounded-md bg-zinc-950/75 text-white inline-flex items-center gap-1"
+                            >
+                              <ImageIcon className="w-3 h-3" />
+                              <span>{slideCount}</span>
+                            </span>
+                          ) : duration ? (
                             <span
                               dir="ltr"
                               className="text-[11px] font-mono tabular-nums font-semibold px-2 py-0.5 rounded-md bg-zinc-950/75 text-white"
                             >
-                              #{index + 1}
+                              {duration}
                             </span>
-                            {slideCount > 0 ? (
-                              <span
-                                dir="ltr"
-                                className="text-[11px] font-mono tabular-nums font-semibold px-2 py-0.5 rounded-md bg-zinc-950/75 text-white inline-flex items-center gap-1"
-                              >
-                                <ImageIcon className="w-3 h-3" />
-                                <span>{slideCount}</span>
-                              </span>
-                            ) : duration ? (
-                              <span
-                                dir="ltr"
-                                className="text-[11px] font-mono tabular-nums font-semibold px-2 py-0.5 rounded-md bg-zinc-950/75 text-white"
-                              >
-                                {duration}
-                              </span>
-                            ) : null}
-                          </div>
-
-                          <div className="absolute inset-x-0 bottom-0 px-3 py-3 bg-gradient-to-t from-zinc-950/95 via-zinc-950/80 to-transparent flex flex-col gap-2 pointer-events-none text-start">
-                            <p className="text-xs text-white/95 line-clamp-2 font-medium leading-snug">
-                              {video.title || t('profile.watchVideo')}
-                            </p>
-
-                            <div
-                              dir="ltr"
-                              className="grid grid-cols-3 items-center gap-1 text-xs text-white font-mono tabular-nums font-semibold pt-2 border-t border-white/20 w-full"
-                            >
-                              <span
-                                className="flex items-center justify-start gap-1.5 min-w-0"
-                                title={`${video.play_count || 0}`}
-                              >
-                                <Play className="w-3.5 h-3.5 fill-white text-white shrink-0" />
-                                <span className="truncate">
-                                  {formatNumber(video.play_count)}
-                                </span>
-                              </span>
-
-                              <span
-                                className="flex items-center justify-center gap-1.5 min-w-0"
-                                title={`${video.digg_count || 0}`}
-                              >
-                                <Heart className="w-3.5 h-3.5 fill-[var(--accent-primary)] text-[var(--accent-primary)] shrink-0" />
-                                <span className="truncate">
-                                  {formatNumber(video.digg_count)}
-                                </span>
-                              </span>
-
-                              <span
-                                className="flex items-center justify-end gap-1.5 min-w-0"
-                                title={`${video.share_count || 0}`}
-                              >
-                                <Share2 className="w-3.5 h-3.5 shrink-0" />
-                                <span className="truncate">
-                                  {formatNumber(video.share_count)}
-                                </span>
-                              </span>
-                            </div>
-                          </div>
+                          ) : null}
                         </div>
 
-                        {showInGridAfterCard && (
-                          <div className="col-span-full">
-                            <AdSlot placement="in_grid" />
+                        <div className="absolute inset-x-0 bottom-0 px-3 py-3 bg-gradient-to-t from-zinc-950/95 via-zinc-950/80 to-transparent flex flex-col gap-2 pointer-events-none text-start">
+                          <p className="text-xs text-white/95 line-clamp-2 font-medium leading-snug">
+                            {video.title || t('profile.watchVideo')}
+                          </p>
+
+                          <div
+                            dir="ltr"
+                            className="grid grid-cols-3 items-center gap-1 text-xs text-white font-mono tabular-nums font-semibold pt-2 border-t border-white/20 w-full"
+                          >
+                            <span
+                              className="flex items-center justify-start gap-1.5 min-w-0"
+                              title={`${video.play_count || 0}`}
+                            >
+                              <Play className="w-3.5 h-3.5 fill-white text-white shrink-0" />
+                              <span className="truncate">
+                                {formatNumber(video.play_count)}
+                              </span>
+                            </span>
+
+                            <span
+                              className="flex items-center justify-center gap-1.5 min-w-0"
+                              title={`${video.digg_count || 0}`}
+                            >
+                              <Heart className="w-3.5 h-3.5 fill-[var(--accent-primary)] text-[var(--accent-primary)] shrink-0" />
+                              <span className="truncate">
+                                {formatNumber(video.digg_count)}
+                              </span>
+                            </span>
+
+                            <span
+                              className="flex items-center justify-end gap-1.5 min-w-0"
+                              title={`${video.share_count || 0}`}
+                            >
+                              <Share2 className="w-3.5 h-3.5 shrink-0" />
+                              <span className="truncate">
+                                {formatNumber(video.share_count)}
+                              </span>
+                            </span>
                           </div>
-                        )}
-                      </Fragment>
+                        </div>
+                      </div>
                     );
                   })}
                 </div>
@@ -1622,12 +1418,11 @@ export default function TikTokProfileViewer({
                       <>
                         <button
                           type="button"
-                          onClick={() => {
-                            setModalError(null);
+                          onClick={() =>
                             setActiveSlideIndex((idx) =>
                               idx === 0 ? modalImages.length - 1 : idx - 1
-                            );
-                          }}
+                            )
+                          }
                           aria-label={t('modal.prevSlide')}
                           className="absolute start-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-zinc-950/70 hover:bg-zinc-950 text-white border border-white/25 flex items-center justify-center cursor-pointer transition-colors"
                         >
@@ -1635,12 +1430,11 @@ export default function TikTokProfileViewer({
                         </button>
                         <button
                           type="button"
-                          onClick={() => {
-                            setModalError(null);
+                          onClick={() =>
                             setActiveSlideIndex((idx) =>
                               idx === modalImages.length - 1 ? 0 : idx + 1
-                            );
-                          }}
+                            )
+                          }
                           aria-label={t('modal.nextSlide')}
                           className="absolute end-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-zinc-950/70 hover:bg-zinc-950 text-white border border-white/25 flex items-center justify-center cursor-pointer transition-colors"
                         >
@@ -1660,7 +1454,7 @@ export default function TikTokProfileViewer({
                       </div>
                     )}
 
-                    {!isVideoPlaying && !videoResolving && activePlayUrl && (
+                    {!isVideoPlaying && !videoResolving && (
                       <button
                         type="button"
                         onClick={handleCustomPlayClick}
@@ -1672,7 +1466,6 @@ export default function TikTokProfileViewer({
                     )}
 
                     <video
-                      key={activePlayUrl || 'no-stream'}
                       ref={(el) => {
                         modalVideoRef.current = el;
                         if (el) {
@@ -1682,9 +1475,7 @@ export default function TikTokProfileViewer({
                       }}
                       src={activePlayUrl || undefined}
                       poster={
-                        selectedVideo.cover ||
-                        selectedVideo.origin_cover ||
-                        undefined
+                        selectedVideo.cover || selectedVideo.origin_cover || undefined
                       }
                       controls
                       playsInline
@@ -1693,10 +1484,7 @@ export default function TikTokProfileViewer({
                       onPlay={() => setIsVideoPlaying(true)}
                       onPause={() => setIsVideoPlaying(false)}
                       onEnded={() => setIsVideoPlaying(false)}
-                      onCanPlay={() => {
-                        setVideoResolving(false);
-                        setModalError(null);
-                      }}
+                      onCanPlay={() => setVideoResolving(false)}
                       onError={() => void handleVideoPlayError()}
                       className="w-full h-full object-contain"
                     />
@@ -1731,26 +1519,6 @@ export default function TikTokProfileViewer({
                     </span>
                   ) : null}
                 </div>
-
-                {modalError && (
-                  <div
-                    role="alert"
-                    className="p-2.5 rounded-xl bg-[var(--status-danger-bg)] border border-[var(--status-danger-border)] text-[var(--ink-primary)] text-xs flex items-center justify-between gap-2 text-start"
-                  >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <AlertCircle className="w-4 h-4 text-[var(--status-danger)] shrink-0" />
-                      <span className="leading-snug">{modalError}</span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setModalError(null)}
-                      aria-label={t('modal.close')}
-                      className="w-7 h-7 rounded-lg hover:bg-[var(--surface-elevated)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {isPhotoPost ? (
@@ -1821,7 +1589,6 @@ export default function TikTokProfileViewer({
         isOpen={counterModalOpen}
         onClose={handleCloseCounterModal}
         downloadUrl={counterModalData.url}
-        downloadCandidates={counterModalData.candidates}
         fileName={counterModalData.filename}
         mediaType={counterModalData.mediaType}
         title={counterModalData.title}

@@ -1,36 +1,28 @@
 'use client';
 
-import type { CreatorData } from '@/lib/creators-data';
-import { getLocalizedCreatorFaqs } from '@/lib/i18n/category-faqs';
 import { useI18n } from '@/lib/i18n/context';
 
 interface ProfileFaqBandProps {
   username: string;
-  creator?: CreatorData;
 }
 
-export default function ProfileFaqBand({
-  username,
-  creator,
-}: ProfileFaqBandProps) {
-  const { lang, t } = useI18n();
+export default function ProfileFaqBand({ username }: ProfileFaqBandProps) {
+  const { t } = useI18n();
 
-  const faqs = creator
-    ? getLocalizedCreatorFaqs(creator, lang)
-    : [
-        {
-          q: t('page.profile.q1', { username }),
-          a: t('page.profile.a1', { username }),
-        },
-        {
-          q: t('page.profile.q2', { username }),
-          a: t('page.profile.a2', { username }),
-        },
-        {
-          q: t('page.profile.q3', { username }),
-          a: t('page.profile.a3', { username }),
-        },
-      ];
+  const faqs = [
+    {
+      q: t('page.profile.q1', { username }),
+      a: t('page.profile.a1', { username }),
+    },
+    {
+      q: t('page.profile.q2', { username }),
+      a: t('page.profile.a2', { username }),
+    },
+    {
+      q: t('page.profile.q3', { username }),
+      a: t('page.profile.a3', { username }),
+    },
+  ];
 
   return (
     <section className="w-full bg-[var(--surface-sunken)] border-t border-[var(--border-subtle)] py-10 sm:py-12 mt-auto">

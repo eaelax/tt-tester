@@ -1,4 +1,6 @@
 // File: components/LocalizedToolView.tsx
+'use client';
+
 import {
   Film,
   Zap,
@@ -18,9 +20,8 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 import TikTokProfileViewer from '@/components/TikTokProfileViewer';
 import CreatorToolsSection from '@/components/CreatorToolsSection';
 import AdSlot from '@/components/AdSlot';
-import { getLocaleDictionaries } from '@/lib/i18n/server';
-import { interpolateTemplate, type LanguageCode } from '@/lib/i18n/types';
-import { SITE_LAST_UPDATED_ISO, getRequestLanguage } from '@/lib/seo/metadata';
+import { useI18n } from '@/lib/i18n/context';
+import type { LanguageCode } from '@/lib/i18n/types';
 
 export type ToolKey =
   | 'videoDl'
@@ -66,10 +67,14 @@ interface LocalizedToolViewProps {
   showAdSlot?: boolean;
 }
 
+const TOOL_UPDATED_ISO = '2026-11-28T00:00:00.000Z';
+
 interface ToolGeoStrings {
   lastUpdatedLabel: string;
   stepsHeading: string;
-  stepsByTool: Record<ToolKey, [string, string, string]>;
+  step1: string;
+  step2: string;
+  step3: string;
   tableHeading: string;
   colTool: string;
   colFormat: string;
@@ -89,38 +94,9 @@ const TOOL_GEO_COPY: Record<LanguageCode, ToolGeoStrings> = {
   en: {
     lastUpdatedLabel: 'Last Updated',
     stepsHeading: 'Step-by-Step Guide',
-    stepsByTool: {
-      videoDl: [
-        'Type a public TikTok @username or paste a direct video link into the search bar above.',
-        'Pick any clip from the creator grid or wait for the direct HD video player modal to open.',
-        'Click Download HD Video to save the clean 1080p MP4 file directly to your device.',
-      ],
-      mp3Dl: [
-        'Enter a public @username or paste the TikTok video URL containing the sound or song you want.',
-        'Open the post in the player modal from the profile grid or direct URL lookup.',
-        'Click Download Audio (MP3) to extract and save only the clean MP3 sound track.',
-      ],
-      viewer: [
-        'Enter any public TikTok @username or profile link into the search box without logging in.',
-        'Inspect live profile details including verified status, bio, follower counts, and total likes.',
-        'Click any thumbnail to stream videos smoothly or click Show More Videos to browse older posts.',
-      ],
-      storyDl: [
-        'Search the creator public @username before their 24-hour story expires from the TikTok app.',
-        'Open the public story clip inside the viewer without triggering a view alert or login wall.',
-        'Click Download HD Video to archive the clean MP4 story file permanently on your device.',
-      ],
-      photoDl: [
-        'Paste a TikTok photo slideshow link or search the creator public @username above.',
-        'Open the photo post to view the carousel and move between images with the slide arrows.',
-        'Click Save Slide on each photo you want to store in original, unwatermarked HD JPG quality.',
-      ],
-      watermark: [
-        'Paste a public TikTok video link or search the creator @username in the field above.',
-        'Let the viewer resolve the unwatermarked source stream directly with zero cropping or corner blur.',
-        'Click Download HD Video to save the full-frame clean MP4 ready for editing or offline playback.',
-      ],
-    },
+    step1: 'Enter any public TikTok @username or paste a public video or photo post link into the search bar above.',
+    step2: 'Select the post you want from the profile grid or wait for the direct post preview to load in your browser.',
+    step3: 'Click Download HD Video, Save Slide, or Download Audio (MP3) to save the clean file directly to your device.',
     tableHeading: 'Supported Tool Formats',
     colTool: 'Tool',
     colFormat: 'Output Format',
@@ -153,38 +129,9 @@ const TOOL_GEO_COPY: Record<LanguageCode, ToolGeoStrings> = {
   ar: {
     lastUpdatedLabel: 'آخر تحديث',
     stepsHeading: 'خطوات الاستخدام',
-    stepsByTool: {
-      videoDl: [
-        'اكتب اسم مستخدم تيك توك عام @username أو الصق رابط الفيديو في شريط البحث أعلاه.',
-        'اختر أي مقطع من شبكة المبدع أو انتظر فتح نافذة مشغل الفيديو عالي الدقة مباشرة.',
-        'اضغط على تنزيل فيديو HD لحفظ ملف MP4 النقي بدقة 1080p على جهازك بدون علامة مائية.',
-      ],
-      mp3Dl: [
-        'أدخل اسم مستخدم عام @username أو الصق رابط فيديو تيك توك الذي يحتوي على الصوت أو الأغنية المطلوبة.',
-        'افتح المنشور في نافذة المشغل من شبكة الحساب أو عبر البحث المباشر بالرابط.',
-        'اضغط على تنزيل الصوت (MP3) لاستخراج وحفظ المقطع الصوتي MP3 النقي فقط على جهازك.',
-      ],
-      viewer: [
-        'أدخل أي اسم مستخدم عام @username أو رابط حساب في خانة البحث بدون تسجيل الدخول.',
-        'استعرض تفاصيل الحساب المباشرة مثل شارة التوثيق والنبذة وعدد المتابعين وإجمالي الإعجابات.',
-        'اضغط على أي صورة مصغرة للمشاهدة بسلاسة أو اختر عرض المزيد من الفيديوهات لتصفح الأقدم.',
-      ],
-      storyDl: [
-        'ابحث عن اسم المستخدم العام @username قبل انتهاء صلاحية قصة الـ 24 ساعة في تطبيق تيك توك.',
-        'افتح القصة العامة داخل العارض بدون تسجيل دخول ودون إرسال أي إشعار مشاهدة لصاحب الحساب.',
-        'اضغط على تنزيل فيديو HD لأرشفة ملف القصة MP4 النقي وحفظه بشكل دائم على جهازك.',
-      ],
-      photoDl: [
-        'الصق رابط عرض صور تيك توك أو ابحث عن اسم المستخدم العام @username في الأعلى.',
-        'افتح منشور الصور لتصفح المعرض والتنقل بين الشرائح باستخدام أسهم العرض.',
-        'اضغط على حفظ الشريحة لكل صورة تريد تنزيلها بجودة JPG الأصلية العالية وبدون علامة مائية.',
-      ],
-      watermark: [
-        'الصق رابط فيديو تيك توك عام أو ابحث عن اسم المبدع @username في الحقل أعلاه.',
-        'دع المشغل يجلب البث المصدري النقي مباشرة من الخادم دون أي قص للحواف أو تشويش للزوايا.',
-        'اضغط على تنزيل فيديو HD لحفظ ملف MP4 كامل الإطار وجاهز للمونتاج أو المشاهدة.',
-      ],
-    },
+    step1: 'أدخل أي اسم مستخدم عام @username على تيك توك أو الصق رابط الفيديو أو عرض الصور في شريط البحث أعلاه.',
+    step2: 'اختر المنشور المطلوب من شبكة الحساب أو انتظر فتح نافذة المعاينة المباشرة في المتصفح.',
+    step3: 'اضغط على تنزيل فيديو HD أو حفظ الشريحة أو تنزيل الصوت (MP3) لحفظ الملف النقي مباشرة على جهازك.',
     tableHeading: 'مقارنة صيغ الأدوات المدعومة',
     colTool: 'الأداة',
     colFormat: 'صيغة الملف',
@@ -217,38 +164,9 @@ const TOOL_GEO_COPY: Record<LanguageCode, ToolGeoStrings> = {
   fr: {
     lastUpdatedLabel: 'Dernière mise à jour',
     stepsHeading: 'Guide étape par étape',
-    stepsByTool: {
-      videoDl: [
-        'Saisissez un pseudo TikTok public @username ou collez le lien direct d’une vidéo ci-dessus.',
-        'Choisissez un clip dans la grille du créateur ou attendez l’ouverture du lecteur vidéo HD.',
-        'Cliquez sur Télécharger Vidéo HD pour enregistrer le fichier MP4 1080p propre sur votre appareil.',
-      ],
-      mp3Dl: [
-        'Entrez un @username public ou collez l’URL d’une vidéo TikTok contenant la musique ou voix voulue.',
-        'Ouvrez la publication dans la fenêtre du lecteur depuis la grille ou par lien direct.',
-        'Cliquez sur Télécharger Audio (MP3) pour extraire et sauver uniquement la piste audio MP3 nette.',
-      ],
-      viewer: [
-        'Tapez n’importe quel @username public ou lien de profil dans le champ de recherche sans connexion.',
-        'Consultez les statistiques en direct : badge vérifié, bio, abonnés et total des mentions j’aime.',
-        'Cliquez sur une miniature pour lire la vidéo ou sur Afficher plus de vidéos pour charger l’historique.',
-      ],
-      storyDl: [
-        'Recherchez le @username public du créateur avant que sa story de 24h ne disparaisse de l’application.',
-        'Ouvrez la story publique dans la visionneuse sans compte ni notification envoyée au créateur.',
-        'Cliquez sur Télécharger Vidéo HD pour archiver définitivement la story au format MP4 propre.',
-      ],
-      photoDl: [
-        'Collez un lien de diaporama TikTok ou recherchez le @username public du créateur ci-dessus.',
-        'Ouvrez la publication carrousel et parcourez chaque photo à l’aide des flèches de navigation.',
-        'Cliquez sur Enregistrer Diapo pour télécharger chaque image en JPG HD d’origine sans filigrane.',
-      ],
-      watermark: [
-        'Collez un lien vidéo TikTok public ou recherchez le @username du créateur dans la barre ci-dessus.',
-        'Laissez le lecteur charger le flux source sans filigrane directement, sans recadrage ni zone floutée.',
-        'Cliquez sur Télécharger Vidéo HD pour enregistrer le MP4 plein écran prêt pour le montage.',
-      ],
-    },
+    step1: 'Saisissez un pseudo TikTok public @username ou collez le lien d’une vidéo ou d’un diaporama dans la barre de recherche.',
+    step2: 'Choisissez la publication souhaitée dans la grille du profil ou attendez l’ouverture de l’aperçu dans votre navigateur.',
+    step3: 'Cliquez sur Télécharger Vidéo HD, Enregistrer la diapo ou Télécharger Audio (MP3) pour sauver le fichier propre.',
     tableHeading: 'Formats pris en charge',
     colTool: 'Outil',
     colFormat: 'Format de sortie',
@@ -281,38 +199,9 @@ const TOOL_GEO_COPY: Record<LanguageCode, ToolGeoStrings> = {
   es: {
     lastUpdatedLabel: 'Última actualización',
     stepsHeading: 'Guía paso a paso',
-    stepsByTool: {
-      videoDl: [
-        'Escribe un usuario público @username de TikTok o pega el enlace de un video arriba.',
-        'Elige un clip de la cuadrícula del creador o espera a que se abra el reproductor HD.',
-        'Pulsa Descargar Video HD para guardar el archivo MP4 1080p limpio en tu dispositivo.',
-      ],
-      mp3Dl: [
-        'Ingresa un @username público o pega el enlace del video que contiene el sonido o canción.',
-        'Abre la publicación en el reproductor desde la cuadrícula del perfil o búsqueda directa.',
-        'Pulsa Descargar Audio (MP3) para extraer y guardar solo la pista de audio MP3 limpia.',
-      ],
-      viewer: [
-        'Escribe cualquier @username público o enlace de perfil en el buscador sin iniciar sesión.',
-        'Revisa datos en vivo como insignia de verificación, biografía, seguidores y me gusta totales.',
-        'Haz clic en cualquier miniatura para reproducir o en Mostrar más videos para ver anteriores.',
-      ],
-      storyDl: [
-        'Busca el @username público del creador antes de que su historia de 24h caduque en la app.',
-        'Abre la historia pública dentro del visor sin cuenta y sin generar aviso de visualización.',
-        'Pulsa Descargar Video HD para archivar el MP4 limpio de la historia de forma permanente.',
-      ],
-      photoDl: [
-        'Pega un enlace de carrusel de TikTok o busca el @username público del creador arriba.',
-        'Abre la publicación de fotos y muévete por las diapositivas usando las flechas laterales.',
-        'Pulsa Guardar Diapositiva en cada foto para descargarla en JPG HD original sin marca de agua.',
-      ],
-      watermark: [
-        'Pega un enlace público de video o busca el @username del creador en el campo superior.',
-        'Deja que el reproductor cargue el flujo fuente sin marca de agua, sin recortes ni desenfoques.',
-        'Pulsa Descargar Video HD para guardar el MP4 a pantalla completa listo para editar o ver.',
-      ],
-    },
+    step1: 'Escribe un usuario público @username de TikTok o pega el enlace de un video o carrusel en el buscador superior.',
+    step2: 'Elige la publicación en la cuadrícula del perfil o espera a que se abra la vista previa directa en tu navegador.',
+    step3: 'Pulsa Descargar Video HD, Guardar diapositiva o Descargar Audio (MP3) para guardar el archivo limpio en tu dispositivo.',
     tableHeading: 'Formatos compatibles por herramienta',
     colTool: 'Herramienta',
     colFormat: 'Formato de salida',
@@ -345,38 +234,9 @@ const TOOL_GEO_COPY: Record<LanguageCode, ToolGeoStrings> = {
   de: {
     lastUpdatedLabel: 'Zuletzt aktualisiert',
     stepsHeading: 'Schritt-für-Schritt-Anleitung',
-    stepsByTool: {
-      videoDl: [
-        'Gib oben einen öffentlichen TikTok-Benutzernamen @username ein oder füge einen Videolink ein.',
-        'Wähle einen Clip aus dem Profilraster oder warte auf die direkte HD-Videoansicht.',
-        'Klicke auf HD-Video herunterladen, um die saubere 1080p-MP4-Datei direkt zu speichern.',
-      ],
-      mp3Dl: [
-        'Gib einen öffentlichen @username ein oder füge den TikTok-Link mit dem gewünschten Sound ein.',
-        'Öffne den Beitrag über das Profilraster oder per Direktlink im Player-Fenster.',
-        'Klicke auf Audio laden (MP3), um ausschließlich die saubere MP3-Tonspur zu speichern.',
-      ],
-      viewer: [
-        'Trage einen öffentlichen @username oder Profillink ohne Anmeldung in das Suchfeld ein.',
-        'Prüfe Live-Profildaten wie Verifizierungsabzeichen, Bio, Follower-Zahl und Likes gesamt.',
-        'Klicke zum flüssigen Abspielen auf ein Video oder wähle Mehr Videos laden für ältere Clips.',
-      ],
-      storyDl: [
-        'Suche den öffentlichen @username des Creators, bevor seine 24-Stunden-Story abläuft.',
-        'Öffne die öffentliche Story im Viewer ohne Login und ohne Benachrichtigung für den Creator.',
-        'Klicke auf HD-Video herunterladen, um die saubere MP4-Story dauerhaft auf deinem Gerät zu sichern.',
-      ],
-      photoDl: [
-        'Füge einen TikTok-Diashow-Link ein oder suche oben den öffentlichen @username.',
-        'Öffne den Fotobeitrag und blättere mit den Pfeilen zwischen den einzelnen Bildern.',
-        'Klicke auf Folie speichern, um jedes Foto in originaler HD-JPG-Qualität ohne Wasserzeichen zu laden.',
-      ],
-      watermark: [
-        'Füge oben einen öffentlichen Videolink ein oder suche den @username des Creators.',
-        'Der Player lädt direkt den unmarkierten Originalstream ohne Zuschneiden oder Weichzeichnen.',
-        'Klicke auf HD-Video herunterladen, um das volle MP4-Bild sauber für Schnitt oder Archiv zu sichern.',
-      ],
-    },
+    step1: 'Gib einen öffentlichen TikTok-Benutzernamen @username ein oder füge einen Video- oder Fotolink oben in die Suche ein.',
+    step2: 'Wähle den gewünschten Beitrag im Profilraster oder warte kurz auf die direkte Vorschau im Browser.',
+    step3: 'Klicke auf HD-Video herunterladen, Folie speichern oder Audio laden (MP3), um die saubere Datei direkt zu sichern.',
     tableHeading: 'Unterstützte Formate',
     colTool: 'Tool',
     colFormat: 'Ausgabeformat',
@@ -409,38 +269,9 @@ const TOOL_GEO_COPY: Record<LanguageCode, ToolGeoStrings> = {
   ru: {
     lastUpdatedLabel: 'Последнее обновление',
     stepsHeading: 'Пошаговая инструкция',
-    stepsByTool: {
-      videoDl: [
-        'Введите публичный ник TikTok @username или вставьте прямую ссылку на ролик в поиск выше.',
-        'Выберите видео в сетке автора или дождитесь открытия окна HD-плеера.',
-        'Нажмите Скачать HD видео, чтобы сохранить чистый MP4 1080p без водяного знака на устройство.',
-      ],
-      mp3Dl: [
-        'Укажите публичный @username или вставьте ссылку на ролик TikTok с нужной музыкой или голосом.',
-        'Откройте публикацию в плеере через ленту профиля или прямой поиск по ссылке.',
-        'Нажмите Скачать аудио (MP3), чтобы извлечь и сохранить только чистый звук MP3.',
-      ],
-      viewer: [
-        'Введите любой открытый ник @username или ссылку профиля в строку поиска без авторизации.',
-        'Изучите статистику в реальном времени: статус проверки, описание, подписчиков и лайки.',
-        'Нажмите на миниатюру для просмотра видео или выберите Показать еще видео для старых постов.',
-      ],
-      storyDl: [
-        'Найдите публичный @username автора до истечения 24 часов жизни истории в приложении TikTok.',
-        'Откройте открытую историю в просмотрщике без входа в аккаунт и без уведомления автору.',
-        'Нажмите Скачать HD видео, чтобы навсегда сохранить чистый MP4-файл сторис на устройство.',
-      ],
-      photoDl: [
-        'Вставьте ссылку на фото-слайд-шоу TikTok или найдите публичный @username автора выше.',
-        'Откройте фото-пост и переключайтесь между слайдами стрелками влево и вправо.',
-        'Нажмите Сохранить слайд на каждом нужном кадре для загрузки в исходном HD JPG без знака.',
-      ],
-      watermark: [
-        'Вставьте публичную ссылку на видео TikTok или введите @username автора в строку выше.',
-        'Плеер напрямую получит чистый исходный поток без логотипа, без обрезки и размытия углов.',
-        'Нажмите Скачать HD видео, чтобы сохранить полноэкранный MP4 для монтажа или просмотра.',
-      ],
-    },
+    step1: 'Введите публичный ник TikTok @username или вставьте ссылку на видео или фото-пост в строку поиска выше.',
+    step2: 'Выберите нужный пост в сетке профиля или дождитесь открытия прямой карточки предпросмотра.',
+    step3: 'Нажмите Скачать HD видео, Сохранить слайд или Скачать аудио (MP3), чтобы сохранить чистый файл на устройство.',
     tableHeading: 'Поддерживаемые форматы инструментов',
     colTool: 'Инструмент',
     colFormat: 'Формат файла',
@@ -473,38 +304,9 @@ const TOOL_GEO_COPY: Record<LanguageCode, ToolGeoStrings> = {
   zh: {
     lastUpdatedLabel: '最近更新',
     stepsHeading: '操作步骤',
-    stepsByTool: {
-      videoDl: [
-        '在上方搜索栏输入公开的 TikTok 用户名 @username，或直接粘贴视频分享链接。',
-        '在创作者主页网格中选择作品，或等待高清视频播放弹窗直接加载。',
-        '点击下载高清视频，即可将无水印 1080p MP4 视频保存至本地设备。',
-      ],
-      mp3Dl: [
-        '输入公开的 @username，或粘贴包含目标配乐或原声的 TikTok 视频链接。',
-        '在创作者网格或直链预览中打开该作品的视频播放器弹窗。',
-        '点击下载音频 (MP3)，即可单独提取并保存纯净的 MP3 音频文件。',
-      ],
-      viewer: [
-        '无需登录账号，在搜索框输入任意公开的 @username 或主页链接。',
-        '即时查看主页认证徽章、个人简介、实时粉丝数及总获赞数等数据。',
-        '点击任意封面即可流畅观看视频，或点击加载更多视频浏览更早发布的作品。',
-      ],
-      storyDl: [
-        '在 24 小时快拍从 TikTok 应用消失前，搜索创作者的公开 @username。',
-        '在查看器中免登录打开公开快拍内容，不会向作者发送查看通知。',
-        '点击下载高清视频，将无水印高清 MP4 快拍文件永久保存到本地相册。',
-      ],
-      photoDl: [
-        '在上方粘贴 TikTok 图文幻灯片链接，或搜索发布者的公开 @username。',
-        '打开图文作品弹窗，使用左右箭头依次浏览轮播中的每张图片。',
-        '在需要的图片上点击保存幻灯片，即可直接保存无水印原画高清 JPG。',
-      ],
-      watermark: [
-        '在上方搜索栏粘贴公开 TikTok 视频链接或输入创作者 @username。',
-        '工具会直接读取无水印原始高清流，无需裁切画面或模糊边角。',
-        '点击下载高清视频，保存完整画幅的无水印 MP4 文件用于收藏或剪辑。',
-      ],
-    },
+    step1: '在上方搜索框中输入任意公开 TikTok 用户名 @username，或粘贴公开视频或图文链接。',
+    step2: '在创作者主页网格中选择需要的内容，或等待单条作品预览卡片直接打开。',
+    step3: '点击下载高清视频、保存幻灯片或下载音频 (MP3)，即可将纯净文件直接保存到本地设备。',
     tableHeading: '支持的工具输出格式',
     colTool: '工具名称',
     colFormat: '输出格式',
@@ -537,38 +339,9 @@ const TOOL_GEO_COPY: Record<LanguageCode, ToolGeoStrings> = {
   pt: {
     lastUpdatedLabel: 'Última atualização',
     stepsHeading: 'Passo a passo',
-    stepsByTool: {
-      videoDl: [
-        'Digite um @usuário público do TikTok ou cole o link direto do vídeo na barra acima.',
-        'Escolha qualquer clipe na grade do criador ou aguarde a abertura do player em HD.',
-        'Clique em Baixar Vídeo HD para salvar o arquivo MP4 1080p limpo no seu aparelho.',
-      ],
-      mp3Dl: [
-        'Informe um @usuário público ou cole o link do vídeo que contém a música ou áudio desejado.',
-        'Abra a publicação no modal do player a partir da grade do perfil ou busca por link.',
-        'Clique em Baixar Áudio (MP3) para extrair e salvar somente a faixa MP3 limpa.',
-      ],
-      viewer: [
-        'Digite qualquer @usuário público ou link de perfil no campo acima sem precisar de login.',
-        'Confira dados ao vivo como selo verificado, biografia, seguidores e curtidas totais.',
-        'Clique em qualquer vídeo para assistir com fluidez ou em Mostrar mais vídeos para ver antigos.',
-      ],
-      storyDl: [
-        'Pesquise o @usuário público do criador antes que o story de 24 horas expire no app.',
-        'Abra o story público no visualizador sem fazer login e sem gerar aviso de visualização.',
-        'Clique em Baixar Vídeo HD para arquivar o MP4 limpo do story de forma permanente.',
-      ],
-      photoDl: [
-        'Cole o link de um slide de fotos do TikTok ou busque o @usuário público acima.',
-        'Abra a publicação de fotos e navegue entre os slides com as setas laterais.',
-        'Clique em Salvar Slide em cada foto que deseja baixar em JPG HD original sem marca d’água.',
-      ],
-      watermark: [
-        'Cole o link de um vídeo público do TikTok ou pesquise o @usuário no campo acima.',
-        'O leitor resolve o fluxo original sem marca d’água, sem cortes e sem cantos borrados.',
-        'Clique em Baixar Vídeo HD para salvar o MP4 em tela cheia pronto para editar ou assistir.',
-      ],
-    },
+    step1: 'Digite qualquer @usuário público do TikTok ou cole o link de um vídeo ou carrossel na barra acima.',
+    step2: 'Escolha a publicação na grade do perfil ou aguarde a pré-visualização abrir no navegador.',
+    step3: 'Clique em Baixar Vídeo HD, Salvar Slide ou Baixar Áudio (MP3) para salvar o arquivo limpo no dispositivo.',
     tableHeading: 'Formatos compatíveis',
     colTool: 'Ferramenta',
     colFormat: 'Formato de saída',
@@ -601,38 +374,9 @@ const TOOL_GEO_COPY: Record<LanguageCode, ToolGeoStrings> = {
   he: {
     lastUpdatedLabel: 'עודכן לאחרונה',
     stepsHeading: 'מדריך שלב אחר שלב',
-    stepsByTool: {
-      videoDl: [
-        'הקלד שם משתמש ציבורי @username בטיקטוק או הדבק קישור ישיר לסרטון למעלה.',
-        'בחר סרטון מרשת הפרופיל או המתן לפתיחת נגן הווידאו באיכות HD.',
-        'לחץ על הורד וידאו HD לשמירת קובץ MP4 1080p נקי ללא סימן מים במכשירך.',
-      ],
-      mp3Dl: [
-        'הזן @username ציבורי או הדבק קישור לסרטון טיקטוק הכולל את השיר או הצליל הרצוי.',
-        'פתח את הפוסט בחלונית הנגן מתוך רשת הפרופיל או מחיפוש ישיר לפי קישור.',
-        'לחץ על הורד אודיו (MP3) כדי לחלץ ולשמור רק את רצועת ה-MP3 הנקייה.',
-      ],
-      viewer: [
-        'הזן כל @username ציבורי או קישור פרופיל בשורת החיפוש ללא התחברות לחשבון.',
-        'סקור נתונים חיים כולל תג מאומת, ביוגרפיה, עוקבים וסה״כ לייקים.',
-        'לחץ על כל סרטון לניגון חלק או על הצג עוד סרטונים לטעינת פוסטים קודמים.',
-      ],
-      storyDl: [
-        'חפש את שם המשתמש הציבורי @username לפני שהסטורי ל-24 שעות יפוג באפליקציה.',
-        'פתח את הסטורי הציבורי במציג ללא התחברות ומבלי לשלוח התראת צפייה ליוצר.',
-        'לחץ על הורד וידאו HD כדי לשמור את קובץ ה-MP4 של הסטורי לצמיתות במכשיר.',
-      ],
-      photoDl: [
-        'הדבק קישור למצגת תמונות בטיקטוק או חפש את שם המשתמש הציבורי @username למעלה.',
-        'פתח את פוסט התמונות ועבור בין השקופיות בעזרת חיצי הניווט בצדדים.',
-        'לחץ על שמור שקופית עבור כל תמונה שברצונך להוריד ב-JPG HD מקורי ללא סימן מים.',
-      ],
-      watermark: [
-        'הדבק קישור לסרטון טיקטוק ציבורי או חפש את שם היוצר @username בשדה למעלה.',
-        'הנגן טוען ישירות את קובץ המקור הנקי ללא סימן מים, בלי חיתוך ובלי טשטוש.',
-        'לחץ על הורד וידאו HD כדי לשמור MP4 במסך מלא המוכן לעריכה או צפייה אופליין.',
-      ],
-    },
+    step1: 'הזן שם משתמש ציבורי @username בטיקטוק או הדבק קישור לסרטון או מצגת תמונות בשורת החיפוש למעלה.',
+    step2: 'בחר את הפוסט הרצוי מתוך רשת הפרופיל או המתן לפתיחת התצוגה המקדימה בדפדפן.',
+    step3: 'לחץ על הורד וידאו HD, שמור שקופית או הורד אודיו (MP3) לשמירת הקובץ הנקי ישירות למכשיר.',
     tableHeading: 'פורמטים נתמכים',
     colTool: 'כלי',
     colFormat: 'פורמט פלט',
@@ -665,38 +409,9 @@ const TOOL_GEO_COPY: Record<LanguageCode, ToolGeoStrings> = {
   hi: {
     lastUpdatedLabel: 'अंतिम अपडेट',
     stepsHeading: 'कदम-दर-कदम गाइड',
-    stepsByTool: {
-      videoDl: [
-        'ऊपर सर्च बार में कोई पब्लिक TikTok @username लिखें या वीडियो का सीधा लिंक पेस्ट करें।',
-        'क्रिएटर ग्रिड से कोई भी क्लिप चुनें या सीधी HD वीडियो प्लेयर विंडो खुलने दें।',
-        'बिना वॉटरमार्क के साफ 1080p MP4 फ़ाइल डिवाइस पर सेव करने के लिए HD वीडियो डाउनलोड करें दबाएं।',
-      ],
-      mp3Dl: [
-        'पब्लिक @username लिखें या उस TikTok वीडियो का लिंक पेस्ट करें जिसका गाना या आवाज़ चाहिए।',
-        'प्रोफाइल ग्रिड या सीधे लिंक सर्च से प्लेयर विंडो में उस पोस्ट को खोलें।',
-        'केवल साफ MP3 साउंड ट्रैक निकालने और सेव करने के लिए ऑडियो डाउनलोड करें (MP3) पर क्लिक करें।',
-      ],
-      viewer: [
-        'बिना लॉगिन किए सर्च बॉक्स में कोई भी पब्लिक TikTok @username या प्रोफाइल लिंक लिखें।',
-        'सत्यापन बैज, बायो, फॉलोअर्स गिनती और कुल लाइक्स सहित लाइव प्रोफाइल आंकड़े देखें।',
-        'वीडियो चलाने के लिए किसी भी थंबनेल पर क्लिक करें या पुराने पोस्ट के लिए और वीडियो दिखाएं दबाएं।',
-      ],
-      storyDl: [
-        '24 घंटे में ऐप से हटने से पहले क्रिएटर का पब्लिक @username ऊपर खोजें।',
-        'बिना लॉगिन और बिना क्रिएटर को कोई सूचना मिले व्यूअर में पब्लिक स्टोरी क्लिप खोलें।',
-        'साफ MP4 स्टोरी फ़ाइल को हमेशा के लिए डिवाइस पर सेव करने हेतु HD वीडियो डाउनलोड करें चुनें।',
-      ],
-      photoDl: [
-        'ऊपर TikTok फोटो स्लाइडशो का लिंक पेस्ट करें या क्रिएटर का पब्लिक @username खोजें।',
-        'फोटो पोस्ट खोलकर साइड तीरों से कैरोसेल की हर स्लाइड के बीच आगे-पीछे जाएं।',
-        'बिना वॉटरमार्क मूल HD JPG में सेव करने के लिए हर पसंदीदा फोटो पर स्लाइड सेव करें दबाएं।',
-      ],
-      watermark: [
-        'ऊपर सर्च बॉक्स में पब्लिक TikTok वीडियो का लिंक पेस्ट करें या क्रिएटर का @username लिखें।',
-        'प्लेयर को बिना किसी क्रॉप या ब्लर के सीधे साफ मूल वीडियो स्ट्रीम लोड करने दें।',
-        'एडिटिंग या ऑफलाइन देखने के लिए फुल-स्क्रीन साफ MP4 सेव करने को HD वीडियो डाउनलोड करें दबाएं।',
-      ],
-    },
+    step1: 'ऊपर सर्च बार में कोई भी पब्लिक TikTok @username लिखें या पब्लिक वीडियो या फोटो पोस्ट का लिंक पेस्ट करें।',
+    step2: 'प्रोफाइल ग्रिड से अपनी पसंद का पोस्ट चुनें या ब्राउज़र में सीधी प्रीव्यू विंडो खुलने दें।',
+    step3: 'सीधे अपने डिवाइस पर साफ फ़ाइल सेव करने के लिए HD वीडियो डाउनलोड करें, स्लाइड सेव करें या ऑडियो डाउनलोड करें (MP3) दबाएं।',
     tableHeading: 'सपोर्टेड टूल फॉर्मेट',
     colTool: 'टूल',
     colFormat: 'आउटपुट फॉर्मेट',
@@ -759,31 +474,26 @@ function renderFeatureIcon(iconName: ToolIconName) {
   }
 }
 
-export default async function LocalizedToolView({
+export default function LocalizedToolView({
   toolKey,
   features,
   faqs,
+  showAdSlot = false,
 }: LocalizedToolViewProps) {
-  const lang = await getRequestLanguage();
-  const { uiDict, pageDict } = getLocaleDictionaries(lang);
-
-  const t = (key: string, vars?: Record<string, string | number>) =>
-    interpolateTemplate(uiDict[key] ?? pageDict[key] ?? key, vars);
-
+  const { lang, t } = useI18n();
   const geoCopy = TOOL_GEO_COPY[lang] || TOOL_GEO_COPY.en;
-  const activeSteps = geoCopy.stepsByTool[toolKey] || geoCopy.stepsByTool.videoDl;
 
   const formattedUpdatedDate = new Intl.DateTimeFormat(lang, {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
-  }).format(new Date(SITE_LAST_UPDATED_ISO));
+  }).format(new Date(TOOL_UPDATED_ISO));
 
   const faqSchema = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
     inLanguage: lang,
-    dateModified: SITE_LAST_UPDATED_ISO,
+    dateModified: TOOL_UPDATED_ISO,
     mainEntity: faqs.map((faq) => ({
       '@type': 'Question',
       name: t(faq.qKey),
@@ -851,7 +561,7 @@ export default async function LocalizedToolView({
                 ))}
               </div>
 
-              {/* Answer-First Summary + Tool-Specific Ordered Steps + Format Table */}
+              {/* Answer-First Summary + Ordered Steps + Format Table */}
               <div className="p-5 sm:p-6 rounded-2xl bg-[var(--surface-elevated)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] space-y-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[var(--border-subtle)]">
                   <h2 className="text-lg sm:text-xl font-bold text-[var(--ink-primary)] tracking-tight">
@@ -859,10 +569,7 @@ export default async function LocalizedToolView({
                   </h2>
                   <div className="text-xs text-[var(--ink-muted)] font-medium">
                     {geoCopy.lastUpdatedLabel}:{' '}
-                    <time
-                      dateTime={SITE_LAST_UPDATED_ISO}
-                      className="font-semibold text-[var(--ink-primary)]"
-                    >
+                    <time dateTime={TOOL_UPDATED_ISO} className="font-semibold text-[var(--ink-primary)]">
                       {formattedUpdatedDate}
                     </time>
                   </div>
@@ -878,9 +585,9 @@ export default async function LocalizedToolView({
                       {geoCopy.stepsHeading}
                     </h3>
                     <ol className="list-decimal ps-5 space-y-2 text-xs sm:text-[13px] text-[var(--ink-secondary)] leading-relaxed">
-                      {activeSteps.map((stepText, idx) => (
-                        <li key={idx}>{stepText}</li>
-                      ))}
+                      <li>{geoCopy.step1}</li>
+                      <li>{geoCopy.step2}</li>
+                      <li>{geoCopy.step3}</li>
                     </ol>
                   </div>
 
@@ -928,6 +635,12 @@ export default async function LocalizedToolView({
                   </div>
                 </div>
               </div>
+
+              {showAdSlot && (
+                <div>
+                  <AdSlot placement="footer" />
+                </div>
+              )}
             </div>
           </section>
 
@@ -960,11 +673,10 @@ export default async function LocalizedToolView({
             </section>
           )}
 
-          {/* Band 3: Internal Linking to All Creator Tools & Footer Ad Slot */}
+          {/* Band 3: Internal Linking to All Creator Tools */}
           <section className="w-full bg-[var(--surface-canvas)] py-10 sm:py-12">
             <div className="max-w-[1120px] mx-auto px-4 sm:px-6">
               <CreatorToolsSection />
-              <AdSlot placement="footer" className="mt-8 mb-0" />
             </div>
           </section>
         </div>

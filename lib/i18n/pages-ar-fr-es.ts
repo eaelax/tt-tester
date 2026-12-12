@@ -1,4 +1,3 @@
-// File: lib/i18n/pages-ar-fr-es.ts
 import type { TranslationMap } from './types';
 import { EN_PAGES } from './pages-en';
 
@@ -1069,7 +1068,7 @@ export const ES_PAGES: TranslationMap = {
   'page.watermark.a3': 'Sí. Todo funciona en tu navegador sin instalar programas ni extensiones.',
 
   'page.analytics.crumb': 'Analítica de TikTok',
-  'page.analytics.title': 'Analítica Gratis de Perfiles TikTok - Engagement y Vistas Medias',
+  'page.analytics.title': 'Analítica Gratis de Perfiles TikTok - Engagement y Vues Medias',
   'page.analytics.subtitle':
     'Analiza cualquier cuenta pública de TikTok anónimamente sin registro. Consulta tasas de interacción en vivo, vistas promedio y valor de patrocinio.',
   'page.analytics.engagementRate': 'Tasa de interacción',
@@ -1143,7 +1142,7 @@ export const ES_PAGES: TranslationMap = {
   'page.engageCalc.followersLabel': 'Total de seguidores',
   'page.engageCalc.formulaViews': 'Fórmula: ((Me gusta + Comentarios + Compartidos) / Vistas) x 100',
   'page.engageCalc.formulaFollowers': 'Fórmula: ((Me gusta + Comentarios + Compartidos) / Seguidores) x 100',
-  'page.engageCalc.resultHeading': 'Tasa de interacción calculada',
+  'page.engageCalc.resultHeading': 'Taux de engagement calculado',
   'page.engageCalc.totalInteractions': 'Interacciones totales',
   'page.engageCalc.calcBasis': 'Base de cálculo',
   'page.engageCalc.basisViews': '{count} vistas',

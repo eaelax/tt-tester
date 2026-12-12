@@ -1,8 +1,7 @@
-// File: app/api/tiktok/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import {
   API_SECURITY_HEADERS,
-  checkDistributedRateLimit,
+  checkRateLimit,
   getClientIp,
   safeFetchTikTokWithRedirects,
 } from '@/lib/security';
@@ -33,7 +32,6 @@ interface VideoOutput {
   cover: string;
   origin_cover: string;
   play: string;
-  hdplay: string;
   wmplay: string;
   music: string;
   images: string[];
@@ -62,8 +60,7 @@ interface VideoOutput {
 
 type JsonRecord = Record<string, unknown>;
 
-const UPSTREAM_TIMEOUT_MS = 5500;
-const TIKWM_RETRY_DELAY_MS = 1150;
+const UPSTREAM_TIMEOUT_MS = 3800;
 const EDGE_CACHE_HEADER = 'public, s-maxage=300, stale-while-revalidate=900';
 const MAX_REQUESTS_PER_MINUTE = 35;
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
@@ -134,37 +131,6 @@ function normalizeDirectCdnUrl(
     cleaned = cleaned.replace(/^http:\/\//i, 'https://');
   }
   return cleaned;
-}
-
-function isSessionLockedTikTokUrl(rawUrl: string): boolean {
-  if (!rawUrl) return false;
-  try {
-    const parsed = new URL(rawUrl);
-    const host = parsed.hostname.toLowerCase();
-    if (
-      host.includes('webapp-prime') ||
-      /^v\d+-web\.tiktok\.com$/i.test(host) ||
-      /^v\d+-webapp[^.]*\.tiktok\.com$/i.test(host)
-    ) {
-      return true;
-    }
-    if (parsed.searchParams.get('tk') === 'tt_chain_token') {
-      return true;
-    }
-    return false;
-  } catch {
-    return /webapp-prime/i.test(rawUrl) || /tk=tt_chain_token/i.test(rawUrl);
-  }
-}
-
-function sanitizeDirectStreamUrl(
-  url?: string,
-  tikwmBase = 'https://www.tikwm.com'
-): string {
-  const normalized = normalizeDirectCdnUrl(url, tikwmBase);
-  if (!normalized) return '';
-  if (isSessionLockedTikTokUrl(normalized)) return '';
-  return normalized;
 }
 
 function extractUrlField(val: unknown): string {
@@ -241,29 +207,22 @@ function parseItem(rawItem: unknown, user: TikTokUser): VideoOutput {
   const firstBitrate = asObj(bitrateArr[0]);
   const bitratePlayAddr = extractUrlField(firstBitrate.PlayAddr);
 
-  const directVideoHd = sanitizeDirectStreamUrl(asStr(item.hdplay));
-
-  const directVideoPlay = sanitizeDirectStreamUrl(
-    asStr(item.play) ||
-      directVideoHd ||
+  const directVideoPlay = normalizeDirectCdnUrl(
+    asStr(item.hdplay) ||
+      asStr(item.play) ||
       extractUrlField(v.playAddr) ||
       bitratePlayAddr ||
       extractUrlField(v.downloadAddr)
   );
 
-  const directVideoWm = sanitizeDirectStreamUrl(
+  const directVideoWm = normalizeDirectCdnUrl(
     asStr(item.wmplay) ||
       extractUrlField(v.downloadAddr) ||
       extractUrlField(v.playAddr) ||
-      directVideoPlay ||
-      directVideoHd
+      directVideoPlay
   );
 
-  const directAudioPlay = sanitizeDirectStreamUrl(
-    asStr(item.music) || asStr(m.play) || asStr(m.playUrl) || asStr(m.url)
-  );
-
-  const musicInfoPlay = sanitizeDirectStreamUrl(
+  const directAudioPlay = normalizeDirectCdnUrl(
     asStr(m.play) || asStr(m.playUrl) || asStr(item.music) || asStr(m.url)
   );
 
@@ -310,7 +269,6 @@ function parseItem(rawItem: unknown, user: TikTokUser): VideoOutput {
     cover: coverUrl,
     origin_cover: originCoverUrl,
     play: directVideoPlay,
-    hdplay: directVideoHd,
     wmplay: directVideoWm,
     music: directAudioPlay,
     images,
@@ -318,7 +276,7 @@ function parseItem(rawItem: unknown, user: TikTokUser): VideoOutput {
       id: asStr(m.id),
       title: asStr(m.title) || asStr(m.album) || 'Original Sound',
       author: asStr(m.authorName) || asStr(m.author) || authorNickname,
-      play: musicInfoPlay,
+      play: directAudioPlay,
       cover: normalizeDirectCdnUrl(
         asStr(m.coverLarge) ||
           asStr(m.coverMedium) ||
@@ -735,14 +693,14 @@ async function fetchTikwmPosts(
         if (res.status === 429 || isRateLimitError(res.status, msg)) {
           sawRateLimit = true;
           if (attempt === 0) {
-            await sleep(TIKWM_RETRY_DELAY_MS);
+            await sleep(650);
             continue;
           }
         }
       } else if (res.status === 429) {
         sawRateLimit = true;
         if (attempt === 0) {
-          await sleep(TIKWM_RETRY_DELAY_MS);
+          await sleep(650);
           continue;
         }
       }
@@ -762,7 +720,7 @@ async function fetchTikwmPosts(
 
 export async function GET(req: NextRequest) {
   const clientIp = getClientIp(req.headers);
-  const limit = await checkDistributedRateLimit(
+  const limit = checkRateLimit(
     `api_tiktok:${clientIp}`,
     MAX_REQUESTS_PER_MINUTE,
     RATE_LIMIT_WINDOW_MS

@@ -1,25 +1,23 @@
 // File: components/CategoryDetailView.tsx
+'use client';
+
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import Breadcrumbs from '@/components/Breadcrumbs';
-import AdSlot from '@/components/AdSlot';
 import TikTokProfileViewer from '@/components/TikTokProfileViewer';
 import {
   CategoryData,
   CreatorData,
   CATEGORIES,
 } from '@/lib/creators-data';
-import { getLocaleDictionaries } from '@/lib/i18n/server';
-import {
-  interpolateTemplate,
-  localizeHref,
-  type LanguageCode,
-} from '@/lib/i18n/types';
+import { useI18n } from '@/lib/i18n/context';
+import type { LanguageCode } from '@/lib/i18n/types';
 import {
   CATEGORY_NICHE_KEY_MAP,
   getLocalizedCategoryBundle,
 } from '@/lib/i18n/category-faqs';
-import { SITE_LAST_UPDATED_ISO, getRequestLanguage } from '@/lib/seo/metadata';
+
+const CATEGORY_UPDATED_ISO = '2026-11-28T00:00:00.000Z';
 
 interface CategoryGeoCopy {
   overviewHeading: (name: string) => string;
@@ -172,15 +170,11 @@ interface CategoryDetailViewProps {
   creators: CreatorData[];
 }
 
-export default async function CategoryDetailView({
+export default function CategoryDetailView({
   category,
   creators,
 }: CategoryDetailViewProps) {
-  const lang = await getRequestLanguage();
-  const { uiDict, pageDict } = getLocaleDictionaries(lang);
-
-  const t = (key: string, vars?: Record<string, string | number>) =>
-    interpolateTemplate(uiDict[key] ?? pageDict[key] ?? key, vars);
+  const { lang, t, localizeHref } = useI18n();
 
   const bundle = getLocalizedCategoryBundle(category, lang);
   const localizedCategoryName = bundle.name;
@@ -197,7 +191,7 @@ export default async function CategoryDetailView({
     year: 'numeric',
     month: 'long',
     day: 'numeric',
-  }).format(new Date(SITE_LAST_UPDATED_ISO));
+  }).format(new Date(CATEGORY_UPDATED_ISO));
 
   return (
     <main id="main-content" className="flex-1 w-full flex flex-col">
@@ -250,7 +244,7 @@ export default async function CategoryDetailView({
                 {creators.map((creator) => (
                   <Link
                     key={creator.username}
-                    href={localizeHref(`/profile/${creator.username}`, lang)}
+                    href={localizeHref(`/profile/${creator.username}`)}
                     className="p-4 rounded-xl bg-[var(--surface-elevated)] hover:bg-[var(--pastel-blue)] border border-[var(--border-subtle)] hover:border-[var(--accent-cyan)] shadow-[var(--shadow-card)] transition-colors duration-150 flex items-center gap-3.5 group"
                   >
                     <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-[var(--surface-sunken)] shrink-0 border border-[var(--border-subtle)]">
@@ -310,10 +304,7 @@ export default async function CategoryDetailView({
                   </h2>
                   <div className="text-xs text-[var(--ink-muted)] font-medium">
                     {geoCopy.lastUpdatedLabel}:{' '}
-                    <time
-                      dateTime={SITE_LAST_UPDATED_ISO}
-                      className="font-semibold text-[var(--ink-primary)]"
-                    >
+                    <time dateTime={CATEGORY_UPDATED_ISO} className="font-semibold text-[var(--ink-primary)]">
                       {formattedUpdatedDate}
                     </time>
                   </div>
@@ -336,41 +327,31 @@ export default async function CategoryDetailView({
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[var(--border-subtle)] text-[var(--ink-secondary)]">
-                      {creators.map((creator) => {
-                        const localizedCountry =
-                          uiDict[`country.${creator.country}`] || creator.country;
-                        return (
-                          <tr
-                            key={creator.username}
-                            className="hover:bg-[var(--surface-elevated)] transition-colors"
-                          >
-                            <td
-                              data-no-translate="true"
-                              className="py-2.5 px-4 font-semibold text-[var(--ink-primary)] whitespace-nowrap"
+                      {creators.map((creator) => (
+                        <tr key={creator.username} className="hover:bg-[var(--surface-elevated)] transition-colors">
+                          <td data-no-translate="true" className="py-2.5 px-4 font-semibold text-[var(--ink-primary)] whitespace-nowrap">
+                            {creator.displayName}
+                          </td>
+                          <td dir="ltr" data-no-translate="true" className="py-2.5 px-4 font-mono text-[11px]">
+                            @{creator.username}
+                          </td>
+                          <td className="py-2.5 px-4 font-mono font-semibold text-[var(--ink-primary)] tabular-nums">
+                            {creator.followers}
+                          </td>
+                          <td className="py-2.5 px-4 font-mono font-semibold text-[var(--accent-primary-text)] tabular-nums">
+                            {creator.likes}
+                          </td>
+                          <td className="py-2.5 px-4 whitespace-nowrap">{creator.country}</td>
+                          <td className="py-2.5 px-4 text-end">
+                            <Link
+                              href={localizeHref(`/profile/${creator.username}`)}
+                              className="text-[var(--accent-cyan-text)] font-bold hover:underline"
                             >
-                              {creator.displayName}
-                            </td>
-                            <td dir="ltr" data-no-translate="true" className="py-2.5 px-4 font-mono text-[11px]">
-                              @{creator.username}
-                            </td>
-                            <td className="py-2.5 px-4 font-mono font-semibold text-[var(--ink-primary)] tabular-nums">
-                              {creator.followers}
-                            </td>
-                            <td className="py-2.5 px-4 font-mono font-semibold text-[var(--accent-primary-text)] tabular-nums">
-                              {creator.likes}
-                            </td>
-                            <td className="py-2.5 px-4 whitespace-nowrap">{localizedCountry}</td>
-                            <td className="py-2.5 px-4 text-end">
-                              <Link
-                                href={localizeHref(`/profile/${creator.username}`, lang)}
-                                className="text-[var(--accent-cyan-text)] font-bold hover:underline"
-                              >
-                                {geoCopy.viewProfile}
-                              </Link>
-                            </td>
-                          </tr>
-                        );
-                      })}
+                              {geoCopy.viewProfile}
+                            </Link>
+                          </td>
+                        </tr>
+                      ))}
                     </tbody>
                   </table>
                 </div>
@@ -409,7 +390,7 @@ export default async function CategoryDetailView({
             </section>
           )}
 
-          {/* Band 3: Explore Other Categories & Footer Ad Slot */}
+          {/* Band 3: Explore Other Categories */}
           <section className="w-full bg-[var(--surface-canvas)] py-10 sm:py-12">
             <div className="max-w-[1120px] mx-auto px-4 sm:px-6">
               <div className="flex items-center justify-between mb-4">
@@ -417,7 +398,7 @@ export default async function CategoryDetailView({
                   {t('page.category.otherHeading')}
                 </h2>
                 <Link
-                  href={localizeHref('/categories', lang)}
+                  href={localizeHref('/categories')}
                   className="text-xs font-bold text-[var(--accent-cyan-text)] hover:underline"
                 >
                   {t('page.category.viewAll')}
@@ -431,7 +412,7 @@ export default async function CategoryDetailView({
                   return (
                     <Link
                       key={c.slug}
-                      href={localizeHref(`/category/${c.slug}`, lang)}
+                      href={localizeHref(`/category/${c.slug}`)}
                       className="p-4 rounded-xl bg-[var(--surface-elevated)] hover:bg-[var(--pastel-blue)] border border-[var(--border-subtle)] hover:border-[var(--accent-cyan)] shadow-[var(--shadow-card)] text-xs sm:text-sm text-[var(--ink-primary)] hover:text-[var(--accent-cyan-text)] transition-colors duration-150 flex items-center justify-between"
                     >
                       <span className="truncate font-bold">{cName}</span>
@@ -440,8 +421,6 @@ export default async function CategoryDetailView({
                   );
                 })}
               </div>
-
-              <AdSlot placement="footer" className="mt-8 mb-0" />
             </div>
           </section>
         </div>

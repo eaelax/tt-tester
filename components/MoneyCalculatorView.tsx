@@ -1,4 +1,3 @@
-// File: components/MoneyCalculatorView.tsx
 'use client';
 
 import { useState } from 'react';
@@ -46,7 +45,7 @@ export default function MoneyCalculatorView() {
   const totalMonthlyHigh = rewardsMonthly + sponsorPerPostHigh * 4 + liveAffiliateMonthly * 2;
 
   return (
-    <main id="main-content" className="flex-1 w-full flex flex-col">
+    <main className="flex-1 w-full flex flex-col">
       {/* Unified Gradient Header Band */}
       <section className="w-full hero-studio-backdrop border-b border-[var(--border-subtle)] -mt-16 pt-22 pb-8 sm:pt-26 sm:pb-10">
         <div className="max-w-[980px] mx-auto px-4 sm:px-6">
@@ -250,8 +249,6 @@ export default function MoneyCalculatorView() {
             </p>
           </div>
         </section>
-
-        <AdSlot placement="footer" />
       </div>
     </main>
   );

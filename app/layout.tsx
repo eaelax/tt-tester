@@ -16,7 +16,6 @@ import {
   hasActiveAdSlots,
   sanitizeVerificationCode,
 } from '@/lib/settings-defaults';
-import { SiteSettingsProvider } from '@/lib/settings-store';
 import CustomHeadScripts from '@/components/CustomHeadScripts';
 import ConsentBanner from '@/components/ConsentBanner';
 import './globals.css';
@@ -62,7 +61,7 @@ export const metadata: Metadata = {
   title: 'Tik Profiles Viewer - Free TikTok Profile Viewer & HD Downloader',
   description:
     'View any TikTok profile anonymously, watch videos, and download watermark-free HD videos and MP3 audio for free on TikProfilesViewer.com.',
-  referrer: 'strict-origin-when-cross-origin',
+  referrer: 'no-referrer',
   openGraph: {
     title: 'Tik Profiles Viewer - Free TikTok Profile Viewer & HD Downloader',
     description:
@@ -96,11 +95,6 @@ function buildGoogleFontsHref(lang: LanguageCode): string {
   return `https://fonts.googleapis.com/css2?${families
     .map((f) => `family=${f}`)
     .join('&')}&display=swap`;
-}
-
-function buildConsentInitScript(isEeaRegion: boolean): string {
-  const defaultFlag = isEeaRegion ? 'false' : 'true';
-  return `(function(){try{window.dataLayer=window.dataLayer||[];if(typeof window.gtag!=='function'){window.gtag=function(){window.dataLayer.push(arguments);};}var ads=${defaultFlag};var analytics=${defaultFlag};try{var raw=window.localStorage.getItem('tpv_consent_v2');if(raw){var parsed=JSON.parse(raw);if(parsed&&typeof parsed.ads==='boolean'&&typeof parsed.analytics==='boolean'){ads=parsed.ads;analytics=parsed.analytics;}}}catch(e){}window.gtag('consent','default',{ad_storage:ads?'granted':'denied',ad_user_data:ads?'granted':'denied',ad_personalization:ads?'granted':'denied',analytics_storage:analytics?'granted':'denied',wait_for_update:500});}catch(e){}})();`;
 }
 
 export default async function RootLayout({
@@ -147,6 +141,7 @@ export default async function RootLayout({
   return (
     <html lang={langInfo.code} dir={langInfo.dir} suppressHydrationWarning>
       <head>
+        <meta name="referrer" content="no-referrer" />
         {googleSiteVerification ? (
           <meta
             name="google-site-verification"
@@ -156,13 +151,6 @@ export default async function RootLayout({
         {bingSiteVerification ? (
           <meta name="msvalidate.01" content={bingSiteVerification} />
         ) : null}
-        {consentInitialEnabled ? (
-          <script
-            dangerouslySetInnerHTML={{
-              __html: buildConsentInitScript(isEeaRegion),
-            }}
-          />
-        ) : null}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
@@ -171,22 +159,29 @@ export default async function RootLayout({
         />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link rel="stylesheet" href={googleFontsHref} />
+        <link
+          rel="icon"
+          type="image/png"
+          href="/assets/aistudio/tik-profiles-viewer-logo_c4487561.png"
+        />
+        <link
+          rel="apple-touch-icon"
+          href="/assets/aistudio/tik-profiles-viewer-logo_c4487561.png"
+        />
       </head>
       <body className="min-h-screen bg-[var(--surface-canvas)] text-[var(--ink-primary)] font-sans antialiased overflow-x-clip selection:bg-[var(--accent-soft)] selection:text-[var(--accent-primary-text)]">
-        <SiteSettingsProvider initialSettings={settings}>
-          <I18nProvider
-            initialLang={lang}
-            initialUiDict={uiDict}
-            initialPageDict={pageDict}
-          >
-            <CustomHeadScripts initialCode={customHeadCode} />
-            {children}
-            <ConsentBanner
-              initialEnabled={consentInitialEnabled}
-              isEeaRegion={isEeaRegion}
-            />
-          </I18nProvider>
-        </SiteSettingsProvider>
+        <I18nProvider
+          initialLang={lang}
+          initialUiDict={uiDict}
+          initialPageDict={pageDict}
+        >
+          <CustomHeadScripts initialCode={customHeadCode} />
+          {children}
+          <ConsentBanner
+            initialEnabled={consentInitialEnabled}
+            isEeaRegion={isEeaRegion}
+          />
+        </I18nProvider>
       </body>
     </html>
   );
