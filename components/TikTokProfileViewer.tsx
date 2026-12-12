@@ -18,7 +18,6 @@ import {
   ChevronRight,
   Check,
   RotateCcw,
-  ExternalLink,
   Image as ImageIcon,
 } from 'lucide-react';
 import DownloadCounterModal from './DownloadCounterModal';
@@ -40,7 +39,6 @@ import {
 } from '@/lib/tiktok-client';
 import { useSiteSettings } from '@/lib/settings-store';
 import { useI18n } from '@/lib/i18n/context';
-import type { LanguageCode } from '@/lib/i18n/types';
 
 export interface Author {
   unique_id: string;
@@ -86,63 +84,12 @@ export interface ProfileStats {
   videoCount: number | null;
 }
 
-export interface SuggestedHandleItem {
-  username: string;
-  name: string;
-}
-
-const FEATURED_SUGGESTIONS: SuggestedHandleItem[] = [
+const FEATURED_SUGGESTIONS = [
   { username: 'khaby.lame', name: 'Khaby Lame' },
   { username: 'charlidamelio', name: "Charli D'Amelio" },
   { username: 'mrbeast', name: 'MrBeast' },
   { username: 'zachking', name: 'Zach King' },
 ];
-
-const VIEWER_LOADING_COPY: Record<
-  LanguageCode,
-  { loadingTitle: string; loadingSubtitle: string }
-> = {
-  en: {
-    loadingTitle: 'Loading live public profile...',
-    loadingSubtitle: 'Fetching public creator details and recent posts directly.',
-  },
-  ar: {
-    loadingTitle: 'جاري تحميل الملف العام المباشر...',
-    loadingSubtitle: 'يتم جلب تفاصيل الحساب العامة وأحدث المنشورات مباشرة.',
-  },
-  fr: {
-    loadingTitle: 'Chargement du profil public en direct...',
-    loadingSubtitle: 'Récupération des informations publiques et des dernières vidéos.',
-  },
-  es: {
-    loadingTitle: 'Cargando perfil público en vivo...',
-    loadingSubtitle: 'Obteniendo detalles públicos del creador y publicaciones recientes.',
-  },
-  de: {
-    loadingTitle: 'Öffentliches Live-Profil wird geladen...',
-    loadingSubtitle: 'Öffentliche Profildaten und aktuelle Beiträge werden abgerufen.',
-  },
-  ru: {
-    loadingTitle: 'Загрузка публичного профиля...',
-    loadingSubtitle: 'Получаем открытые данные профиля и свежие публикации.',
-  },
-  zh: {
-    loadingTitle: '正在加载公开主页实时数据...',
-    loadingSubtitle: '正在直接获取公开创作者资料与近期作品。',
-  },
-  pt: {
-    loadingTitle: 'Carregando perfil público ao vivo...',
-    loadingSubtitle: 'Buscando detalhes públicos do criador e postagens recentes.',
-  },
-  he: {
-    loadingTitle: 'טוען פרופיל ציבורי חי...',
-    loadingSubtitle: 'מושך פרטי יוצר ציבוריים ופרסומים אחרונים ישירות.',
-  },
-  hi: {
-    loadingTitle: 'लाइव पब्लिक प्रोफाइल लोड हो रहा है...',
-    loadingSubtitle: 'पब्लिक क्रिएटर विवरण और हालिया पोस्ट सीधे प्राप्त किए जा रहे हैं।',
-  },
-};
 
 function formatNumber(num: number | null | undefined): string {
   if (num === null || num === undefined) return '0';
@@ -178,8 +125,6 @@ interface TikTokProfileViewerProps {
   titleVars?: Record<string, string | number>;
   subtitleVars?: Record<string, string | number>;
   heroVariant?: 'default' | 'workbench';
-  suggestedHandles?: SuggestedHandleItem[];
-  alwaysShowChildren?: boolean;
   breadcrumbs?: React.ReactNode;
   children?: React.ReactNode;
 }
@@ -194,14 +139,11 @@ export default function TikTokProfileViewer({
   titleVars,
   subtitleVars,
   heroVariant = 'default',
-  suggestedHandles,
-  alwaysShowChildren = false,
   breadcrumbs,
   children,
 }: TikTokProfileViewerProps) {
-  const { lang, t, translateText, localizeHref } = useI18n();
+  const { t, translateText, localizeHref } = useI18n();
   const [settings] = useSiteSettings();
-  const loadingCopy = VIEWER_LOADING_COPY[lang] || VIEWER_LOADING_COPY.en;
 
   const [usernameInput, setUsernameInput] = useState(initialUsername);
   const [loading, setLoading] = useState(false);
@@ -253,9 +195,6 @@ export default function TikTokProfileViewer({
   const lastDownloadedKeyRef = useRef<string>('');
   const videoCardRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const hasActiveResult = Boolean(authorProfile || videos.length > 0 || loading);
-
-  const activeSuggestions =
-    suggestedHandles !== undefined ? suggestedHandles : FEATURED_SUGGESTIONS;
 
   const hasActiveInGridAd = Boolean(
     settings.ads?.some(
@@ -1032,7 +971,6 @@ export default function TikTokProfileViewer({
 
   const modalImages = selectedVideo?.images || [];
   const isPhotoPost = modalImages.length > 0;
-  const fallbackExternalHandle = sanitizeUsername(usernameInput || initialUsername);
 
   const renderSearchForm = () => (
     <form
@@ -1098,35 +1036,34 @@ export default function TikTokProfileViewer({
     </form>
   );
 
-  const renderPopularRow = () =>
-    activeSuggestions.length > 0 ? (
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-        <span className="text-xs font-semibold text-[var(--ink-secondary)] whitespace-nowrap">
-          {t('search.popular')}
-        </span>
-        {activeSuggestions.map((item) => (
-          <button
-            key={item.username}
-            type="button"
-            dir="ltr"
-            data-no-translate="true"
-            onClick={() => {
-              setUsernameInput(item.username);
-              void handleSearch(item.username, true);
-            }}
-            className="h-8 text-xs font-semibold px-3 rounded-lg bg-slate-900/[0.06] hover:bg-[var(--accent-primary)] text-[var(--ink-primary)] hover:text-white border border-slate-900/[0.08] hover:border-[var(--accent-primary)] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            @{item.username}
-          </button>
-        ))}
-      </div>
-    ) : null;
+  const renderPopularRow = () => (
+    <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+      <span className="text-xs font-semibold text-[var(--ink-secondary)] whitespace-nowrap">
+        {t('search.popular')}
+      </span>
+      {FEATURED_SUGGESTIONS.map((item) => (
+        <button
+          key={item.username}
+          type="button"
+          dir="ltr"
+          data-no-translate="true"
+          onClick={() => {
+            setUsernameInput(item.username);
+            void handleSearch(item.username, true);
+          }}
+          className="h-7 text-xs font-semibold px-2.5 rounded-lg bg-slate-900/[0.06] hover:bg-[var(--accent-primary)] text-[var(--ink-primary)] hover:text-white border border-slate-900/[0.08] hover:border-[var(--accent-primary)] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer"
+        >
+          @{item.username}
+        </button>
+      ))}
+    </div>
+  );
 
   const renderErrorNotice = () =>
     errorMsg ? (
       <div
         role="alert"
-        className="mt-4 p-3.5 rounded-xl bg-[var(--status-danger-bg)] border border-[var(--status-danger-border)] text-[var(--ink-primary)] text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-start"
+        className="mt-4 p-3.5 rounded-xl bg-[var(--status-danger-bg)] border border-[var(--status-danger-border)] text-[var(--ink-primary)] text-xs flex items-start justify-between gap-3 text-start"
       >
         <div className="flex items-start gap-2.5 flex-1">
           <AlertCircle className="w-4 h-4 text-[var(--status-danger)] shrink-0 mt-0.5" />
@@ -1137,30 +1074,16 @@ export default function TikTokProfileViewer({
             <p className="text-[var(--ink-secondary)] text-xs mt-0.5">{errorMsg}</p>
           </div>
         </div>
-        <div className="flex items-center gap-2 shrink-0 flex-wrap">
-          {canRetry && !loading && (
-            <button
-              type="button"
-              onClick={() => void handleSearch(undefined, false)}
-              className="h-9 px-3 rounded-lg bg-[var(--surface-elevated)] hover:bg-[var(--surface-canvas)] border border-[var(--border-strong)] text-xs font-semibold text-[var(--ink-primary)] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>{t('search.retry')}</span>
-            </button>
-          )}
-          {fallbackExternalHandle && /^[a-z0-9._]{1,32}$/.test(fallbackExternalHandle) && (
-            <a
-              href={`https://www.tiktok.com/@${fallbackExternalHandle}`}
-              target="_blank"
-              rel="noreferrer noopener"
-              referrerPolicy="no-referrer"
-              className="h-9 px-3 rounded-lg bg-[var(--surface-elevated)] hover:bg-[var(--pastel-blue)] border border-[var(--border-strong)] hover:border-[var(--accent-cyan)] text-xs font-semibold text-[var(--ink-primary)] inline-flex items-center gap-1.5 transition-colors"
-            >
-              <span>{t('profile.openTikTok')}</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
-          )}
-        </div>
+        {canRetry && !loading && (
+          <button
+            type="button"
+            onClick={() => void handleSearch(undefined, false)}
+            className="h-8 px-3 rounded-lg bg-[var(--surface-elevated)] hover:bg-[var(--surface-canvas)] border border-[var(--border-strong)] text-xs font-semibold text-[var(--ink-primary)] inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>{t('search.retry')}</span>
+          </button>
+        )}
       </div>
     ) : null;
 
@@ -1197,7 +1120,7 @@ export default function TikTokProfileViewer({
               </div>
 
               {renderSearchForm()}
-              {!initialUsername && renderPopularRow()}
+              {renderPopularRow()}
               {renderErrorNotice()}
             </div>
 
@@ -1242,7 +1165,7 @@ export default function TikTokProfileViewer({
 
           <section className="w-full max-w-2xl mx-auto mb-4 text-start">
             {renderSearchForm()}
-            {!hasActiveResult && !initialUsername && renderPopularRow()}
+            {!hasActiveResult && renderPopularRow()}
             {renderErrorNotice()}
           </section>
         </div>
@@ -1252,50 +1175,11 @@ export default function TikTokProfileViewer({
         <AdSlot placement="header" />
       </div>
 
-      {(loading || authorProfile || videos.length > 0) && (
+      {(authorProfile || (videos.length > 0 && !loading)) && (
         <div
           ref={resultsRef}
           className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 scroll-mt-20"
         >
-          {loading && !authorProfile && (
-            <section
-              aria-live="polite"
-              aria-busy="true"
-              className="w-full space-y-6"
-            >
-              <div className="p-5 sm:p-6 rounded-2xl bg-[var(--surface-elevated)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)]">
-                <div className="flex items-center gap-3 mb-4">
-                  <Loader2 className="w-5 h-5 animate-spin text-[var(--accent-primary)] shrink-0" />
-                  <div>
-                    <p className="text-sm font-bold text-[var(--ink-primary)]">
-                      {loadingCopy.loadingTitle}
-                    </p>
-                    <p className="text-xs text-[var(--ink-muted)]">
-                      {loadingCopy.loadingSubtitle}
-                    </p>
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-                  {Array.from({ length: 6 }).map((_, idx) => (
-                    <div
-                      key={idx}
-                      className="h-14 rounded-lg bg-[var(--surface-sunken)] animate-pulse"
-                    />
-                  ))}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 sm:gap-4">
-                {Array.from({ length: 5 }).map((_, idx) => (
-                  <div
-                    key={idx}
-                    className="aspect-[9/16] rounded-xl bg-[var(--surface-sunken)] border border-[var(--border-subtle)] animate-pulse"
-                  />
-                ))}
-              </div>
-            </section>
-          )}
-
           {authorProfile && profileStats && (
             <MotionFadeIn>
               <section className="w-full mb-8 bg-[var(--surface-elevated)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] rounded-2xl p-5 sm:p-6">
@@ -1931,7 +1815,7 @@ export default function TikTokProfileViewer({
         )}
       </AnimatePresence>
 
-      {(!hasActiveResult || alwaysShowChildren) && children}
+      {!hasActiveResult && children}
 
       <DownloadCounterModal
         isOpen={counterModalOpen}

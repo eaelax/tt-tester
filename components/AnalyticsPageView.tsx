@@ -1,7 +1,7 @@
+// File: components/AnalyticsPageView.tsx
 'use client';
 
 import { useRef, useState } from 'react';
-import Link from 'next/link';
 import {
   Search,
   BarChart3,
@@ -14,11 +14,9 @@ import {
   Sparkles,
   AlertCircle,
   Play,
-  ChevronRight,
 } from 'lucide-react';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import AdSlot from '@/components/AdSlot';
-import CreatorToolsSection from '@/components/CreatorToolsSection';
 import { fetchProfileDirect, sanitizeUsername } from '@/lib/tiktok-client';
 import { useI18n } from '@/lib/i18n/context';
 
@@ -60,7 +58,7 @@ function formatNum(num: number | null | undefined): string {
 }
 
 export default function AnalyticsPageView() {
-  const { t, localizeHref } = useI18n();
+  const { t } = useI18n();
   const [username, setUsername] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -256,7 +254,7 @@ export default function AnalyticsPageView() {
                 <p
                   dir="ltr"
                   data-no-translate="true"
-                  className="text-xs text-[var(--ink-muted)] font-mono w-fit mx-auto sm:mx-0"
+                  className="text-xs text-[var(--ink-muted)] font-mono w-fit"
                 >
                   @{profile.username}
                 </p>
@@ -265,15 +263,6 @@ export default function AnalyticsPageView() {
                     {profile.bio}
                   </p>
                 )}
-                <div className="mt-2">
-                  <Link
-                    href={localizeHref(`/profile/${profile.username}`)}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-[var(--accent-cyan-text)] hover:underline"
-                  >
-                    <span>{t('profile.sharePage')}</span>
-                    <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" />
-                  </Link>
-                </div>
               </div>
               <div className="flex items-center gap-5 border-t sm:border-t-0 sm:border-s border-[var(--border-subtle)] pt-3 sm:pt-0 sm:ps-5 tabular-nums">
                 <div className="text-center">
@@ -462,32 +451,6 @@ export default function AnalyticsPageView() {
             </p>
           </div>
         </section>
-
-        {/* Contextual Related Creator Tools & Directory Links */}
-        <CreatorToolsSection
-          variant="compact"
-          currentPath="/tiktok-analytics"
-          heading={t('tools.title')}
-          subtitle={t('tools.subtitle')}
-          filterPaths={[
-            '/tiktok-engagement-calculator',
-            '/tiktok-money-calculator',
-            '/tiktok-profile-viewer',
-            '/tiktok-username-search',
-          ]}
-          extraLinks={[
-            {
-              href: '/creators',
-              label: t('nav.creators'),
-              description: t('home.trendingSubtitle'),
-            },
-            {
-              href: '/categories',
-              label: t('nav.categories'),
-              description: t('page.categories.subtitle'),
-            },
-          ]}
-        />
 
         <AdSlot placement="footer" />
       </div>

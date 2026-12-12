@@ -1,16 +1,12 @@
-export type CreatorEntityType = 'person' | 'organization' | 'pet';
-
 export interface CreatorData {
   username: string;
   displayName: string;
-  entityType: CreatorEntityType;
   category: string;
   categorySlug: string;
   followers: string;
   followerCount: number;
   likes: string;
   heartCount: number;
-  snapshotDate: string;
   bio: string;
   verified: boolean;
   avatar: string;
@@ -28,51 +24,21 @@ export interface CategoryData {
   iconName: string;
   shortDescription: string;
   seoDescription: string;
-  introduction: string;
-  contentFormats: string[];
-  discoveryTips: string[];
-  relatedCategorySlugs: string[];
-  snapshotDate: string;
   creatorUsernames: string[];
   trendingTags: string[];
   faqs: { question: string; answer: string }[];
 }
 
-export interface DatasetValidationResult {
-  valid: boolean;
-  errors: string[];
-}
-
-export const CREATOR_DIRECTORY_SNAPSHOT_DATE = '2026-11-28';
-
-const HANDLE_PATTERN = /^[a-z0-9._]{1,32}$/;
-const SNAPSHOT_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-
 export const CATEGORIES: CategoryData[] = [
   {
     slug: 'comedy',
     name: 'Comedy & Entertainment',
-    title: 'Comedy & Entertainment TikTok Creators Directory',
+    title: 'Top TikTok Comedians & Viral Sketch Creators',
     iconName: 'Laugh',
     shortDescription:
-      'Discover public TikTok comedy creators, silent reaction skits, visual illusions, and vocal performers.',
+      'Discover the funniest TikTok creators, viral parodies, and life-hack debunkers.',
     seoDescription:
-      'Discover public comedy TikTok profiles including silent skits, visual illusions, beatboxing, and character sketches without an account.',
-    introduction:
-      'The Comedy & Entertainment directory brings together public TikTok creators specializing in silent reactions, match-cut visual illusions, multi-character dialogue skits, and vocal percussion. You can filter creators by topic or country, review reference snapshot stats, and open any profile directly in your browser with no TikTok account.',
-    contentFormats: [
-      'Wordless reaction stitches comparing complicated hacks to simple fixes',
-      'Match-cut sleight-of-hand shorts and forced-perspective visual illusions',
-      'Single-actor multi-character family and workplace dialogue skits',
-      'Studio beatboxing routines and rhythm-driven musical comedy clips',
-    ],
-    discoveryTips: [
-      'Check each creator card topic tags to separate silent visual humor from dialogue-heavy character comedy.',
-      'Open an individual profile page to inspect recent public uploads and current follower figures without logging in.',
-      'Use the in-category sort selector to order profiles by reference snapshot followers, likes, or alphabetical handle.',
-    ],
-    relatedCategorySlugs: ['dance-music', 'gaming', 'pets-animals', 'food-cooking'],
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
+      'Explore trending TikTok comedy creators, view engagement stats, and download funny clips in HD watermark-free MP4 and MP3 audio.',
     creatorUsernames: [
       'khaby.lame',
       'zachking',
@@ -84,46 +50,31 @@ export const CATEGORIES: CategoryData[] = [
     trendingTags: ['#funny', '#comedy', '#humor', '#meme', '#sketch', '#lol'],
     faqs: [
       {
-        question: 'What styles of comedy creators are included in this category?',
+        question: 'Who is the most followed comedy creator on TikTok?',
         answer:
-          'This directory covers distinct public comedy formats on TikTok, including silent reaction skits (@khaby.lame), optical illusion editing (@zachking), multi-character acting (@kallmekris), beatboxing (@spencerx), challenge stunts (@mrbeast), and musical comedy (@jasonderulo).',
+          'Khaby Lame (@khaby.lame) is the most followed comedy creator on TikTok with over 160 million followers, famous for his silent reactions to overcomplicated life hacks.',
       },
       {
-        question: 'How are comedy creators ordered in this directory?',
+        question: 'Can I download TikTok comedy clips without watermarks?',
         answer:
-          'By default, profiles are ordered descending by reference snapshot follower count as of November 28, 2026. You can switch the sort order to snapshot likes or alphabetical name using the explorer controls.',
+          'Yes. Using Tik Profiles Viewer, you can download any public TikTok comedy video in original HD MP4 quality without the bouncing TikTok watermark logo.',
       },
       {
-        question: 'Can I view public comedy TikTok profiles without logging in?',
+        question: 'How do TikTok comedians achieve high engagement rates?',
         answer:
-          'Yes. Selecting any creator card opens their profile page on TikProfilesViewer.com, where live public details and recent posts load directly in your browser without a TikTok login.',
+          'Comedy creators often maintain 8 to 15 percent engagement rates because funny short videos drive high rewatch counts, active comments, and shares.',
       },
     ],
   },
   {
     slug: 'food-cooking',
     name: 'Food & Cooking',
-    title: 'Food & Cooking TikTok Creators: Chefs & Recipes',
+    title: 'Best TikTok Chefs, Foodies & Recipe Creators',
     iconName: 'Utensils',
     shortDescription:
-      'Browse public culinary creators sharing ASMR cooking, quick home recipes, handmade pasta, and chef critiques.',
+      'Watch mouthwatering culinary creations, quick 15-minute recipes, and restaurant reviews.',
     seoDescription:
-      'Browse public food and cooking TikTok creators sharing ASMR recipes, movie dish recreations, handmade pasta, and open-fire meals.',
-    introduction:
-      'The Food & Cooking directory indexes public TikTok chefs, cookbook authors, and recipe creators spanning ASMR frying clips, regional Italian pasta, open-fire Turkish grilling, and movie dish recreations. Filter by cooking style or country to find creators whose pacing and ingredients match what you want to watch.',
-    contentFormats: [
-      'Overhead ASMR cooking sequences focused on crisp textures without spoken narration',
-      'Split-screen chef reaction duets critiquing creative home recipes and knife skills',
-      'Fast-cut recreations of famous meals from animated films and cinema',
-      'From-scratch handmade pasta, dough hydration, and fast-food upgrade tutorials',
-    ],
-    discoveryTips: [
-      'Choose creators tagged with ASMR Cooking or Fast-Cut Cooking when you prefer visual step-by-step preparation over spoken commentary.',
-      'Review the Country filter to explore regional culinary traditions from Italy, Japan, Turkey, the UK, and the United States.',
-      'Open any profile to verify current public posts and bio links directly in your browser.',
-    ],
-    relatedCategorySlugs: ['travel-adventure', 'comedy', 'fitness-sports', 'pets-animals'],
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
+      'Browse the top culinary and recipe creators on TikTok. View follower counts, stream recipes without watermarks, and save audio tracks.',
     creatorUsernames: [
       'cznburak',
       'gordonramsayofficial',
@@ -142,46 +93,26 @@ export const CATEGORIES: CategoryData[] = [
     ],
     faqs: [
       {
-        question: 'Which cooking formats appear most across these Food & Cooking profiles?',
+        question: 'How do I download TikTok recipe videos to cook later?',
         answer:
-          'This niche includes open-fire large-scale grilling (@cznburak), rapid ASMR snack prep (@bayashi.tiktok), chef technique critiques (@gordonramsayofficial), movie-inspired recipes (@albert_cancook), handmade pasta (@the_pastaqueen), and from-scratch fast-food upgrades (@joshuaweissman).',
+          'Search any food creator on Tik Profiles Viewer (like @gordonramsayofficial or @cznburak) and click Download HD Video to save the cooking tutorial directly to your device.',
       },
       {
-        question: 'Are the follower and like numbers on recipe creator cards live?',
+        question: 'Who are the top chefs on TikTok?',
         answer:
-          'Directory cards show curated snapshot metrics from November 28, 2026 so profiles can be compared consistently. Open any individual creator page to request live public counts directly.',
-      },
-      {
-        question: 'Do I need the TikTok app to browse public chef profiles?',
-        answer:
-          'No. Every creator card links to a browser-based public profile viewer where you can inspect public bios and recent recipe posts without installing the mobile app.',
+          'Notable chefs on TikTok include Gordon Ramsay (@gordonramsayofficial), Burak Özdemir (@cznburak), Bayashi (@bayashi.tiktok), and Albert Cancook (@albert_cancook).',
       },
     ],
   },
   {
     slug: 'tech-ai',
     name: 'Tech & AI',
-    title: 'Tech & AI TikTok Creators: Hardware & Camera Profiles',
+    title: 'Top TikTok Tech Reviewers, AI Hacks & Gadget Creators',
     iconName: 'Cpu',
     shortDescription:
-      'Explore public tech reviewers covering smartphones, blind camera tests, PC builds, and studio setups.',
+      'Stay ahead of the curve with AI tools, smartphone reviews, PC setups, and software tricks.',
     seoDescription:
-      'Explore public tech TikTok profiles covering smartphone camera tests, custom PC builds, studio gear tours, and practical gadget reviews.',
-    introduction:
-      'The Tech & AI directory gathers public technology reviewers and hardware builders who publish concise smartphone impressions, blind camera comparisons, unusual gadget roundups, and PC workshop teardowns. Compare creators across the US, UK, and Canada before inspecting their live public uploads.',
-    contentFormats: [
-      'Side-by-side smartphone camera comparisons testing night mode, zoom, and skin tones',
-      'Battery drain, display brightness, and processor stress-test breakdowns',
-      'Custom water-cooled PC builds, server experiments, and component teardowns',
-      'Unboxing impressions and multi-camera creator desk organization tours',
-    ],
-    discoveryTips: [
-      'Filter by topics like Camera Comparisons or Custom PC Builds to match mobile buyers versus PC hardware enthusiasts.',
-      'Compare snapshot metrics alongside verification status to confirm official studio channels.',
-      'Pair profile inspection with our Analytics utility to check recent engagement patterns on hardware launches.',
-    ],
-    relatedCategorySlugs: ['education-science', 'gaming', 'travel-adventure', 'comedy'],
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
+      'Discover premier tech and AI creators on TikTok. View stats, download tutorial videos without watermarks, and analyze engagement metrics.',
     creatorUsernames: [
       'mkbhd',
       'supersaf',
@@ -192,90 +123,50 @@ export const CATEGORIES: CategoryData[] = [
     trendingTags: ['#techtok', '#gadgets', '#apple', '#techreview', '#ai', '#productivity'],
     faqs: [
       {
-        question: 'What kind of tech creators are listed in this directory?',
+        question: 'Can I download TikTok tech tutorials to watch offline?',
         answer:
-          'The Tech & AI category covers smartphone and EV reviewers (@mkbhd), practical camera face-offs (@supersaf), unusual gadget roundups (@mrwhosetheboss), Apple and desk setup coverage (@ijustine), and custom PC hardware channels (@linustech).',
+          'Yes, Tik Profiles Viewer allows instant watermark-free MP4 downloads so you can watch software tutorials, coding tips, and hardware guides offline.',
       },
       {
-        question: 'How can I verify official tech reviewer handles before sharing links?',
+        question: 'What is the best way to analyze a tech creator on TikTok?',
         answer:
-          'Check the Verified badge, exact @username spelling, and snapshot country on each card, then open the profile page to review their live bio and recent uploads.',
-      },
-      {
-        question: 'Can I analyze a tech creator engagement rate from public posts?',
-        answer:
-          'Yes. After discovering a handle here, you can inspect their profile directly or enter their @username into the Profile Analytics tool for recent post metrics.',
+          'Use the Tik Profiles Viewer Analytics tool to check average view counts, engagement percentage, and total likes across their public posts.',
       },
     ],
   },
   {
     slug: 'gaming',
     name: 'Gaming & Esports',
-    title: 'Gaming & Esports TikTok Creators: Streamers & Clips',
+    title: 'Best TikTok Gamers, Streamers & Esports Highlights',
     iconName: 'Gamepad2',
     shortDescription:
-      'Browse public gaming creators sharing battle royale clips, FPS squad banter, map guides, and stream highlights.',
+      'Watch intense gaming clips, speedruns, funny glitches, and esports tournament highlights.',
     seoDescription:
-      'Browse public gaming TikTok accounts featuring battle royale highlights, FPS squad moments, map strategy guides, and variety streams.',
-    introduction:
-      'The Gaming & Esports directory features public streamers and competitive players posting high-frame-rate battle royale highlights, tactical map breakdowns, speedruns, and comedic multiplayer squad clips. Use the filters below to distinguish strategy guides from variety stream moments.',
-    contentFormats: [
-      'High-elimination battle royale end-game clutches captured from live broadcasts',
-      'Annotated gameplay replays breaking down seasonal map changes and weapon balance',
-      'Webcam reaction clips highlighting funny co-op mishaps and squad voice comms',
-      'Precision shooter mechanics and speedrun attempts in competitive lobbies',
-    ],
-    discoveryTips: [
-      'Use topic tags like Fortnite Strategy vs. Variety Gaming to separate tactical tutorials from comedy stream highlights.',
-      'Open any profile to watch public clips in your browser without needing a gaming platform login.',
-      'Check Education & Science or Tech & AI for creator desk hardware and PC build coverage.',
-    ],
-    relatedCategorySlugs: ['tech-ai', 'comedy', 'dance-music', 'fitness-sports'],
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
+      'Explore top TikTok gaming personalities. Stream clips without watermarks, download sound effects in MP3, and view gamer profile statistics.',
     creatorUsernames: ['ninja', 'pokimane', 'timthetatman', 'tfue', 'sypherpk'],
     trendingTags: ['#gaming', '#gamer', '#gamertok', '#esports', '#fortnite', '#minecraft'],
     faqs: [
       {
-        question: 'What types of gaming accounts are covered in Gaming & Esports?',
+        question: 'How do I extract TikTok gaming sound clips in MP3 format?',
         answer:
-          'This directory includes competitive battle royale streamers (@ninja, @tfue), tactical map analysts (@sypherpk), FPS squad humor (@timthetatman), and variety gaming creators (@pokimane).',
+          'Open the gamer profile on Tik Profiles Viewer, select any video card, and click Download Audio (MP3) to save the background music or sound clip.',
       },
       {
-        question: 'Can I browse gaming TikTok profiles without creating an account?',
+        question: 'Can I view gamer TikTok profiles without having an account?',
         answer:
-          'Yes. Every profile linked in this category opens publicly in your browser with no TikTok account, app download, or login wall.',
-      },
-      {
-        question: 'Why do snapshot follower counts differ slightly from live TikTok?',
-        answer:
-          'Category directory cards use a shared reference snapshot dated November 28, 2026 for consistent comparison. Live counts update whenever you open an individual profile page.',
+          'Yes. Tik Profiles Viewer is 100% anonymous and free. No TikTok login, app installation, or personal account is required.',
       },
     ],
   },
   {
     slug: 'fitness-sports',
     name: 'Fitness & Sports',
-    title: 'Fitness & Sports TikTok Creators: Calisthenics & Gym',
+    title: 'Top TikTok Fitness Coaches, Athletes & Workout Routines',
     iconName: 'Dumbbell',
     shortDescription:
-      'Discover public fitness coaches and athletes sharing calisthenics, strength form cues, and outdoor stunts.',
+      'Get inspired by gym workout routines, calisthenics, mobility drills, and athletic stunts.',
     seoDescription:
-      'Discover public fitness TikTok profiles focused on bodyweight calisthenics, strength training form, mobility drills, and athletic stunts.',
-    introduction:
-      'The Fitness & Sports directory collects public coaches, strength athletes, and bodyweight specialists posting beginner exercise regressions, calisthenics skills, CrossFit conditioning, and bodybuilding splits. Filter by training topic to match beginner mobility drills or advanced gym programs.',
-    contentFormats: [
-      'Scalable bodyweight progressions moving from wall pushups to full-range strength',
-      'Outdoor calisthenics skill tutorials with rep counters and slow-motion form cues',
-      'Gym-floor strength demonstrations pairing lifting mechanics with lighthearted humor',
-      'Acrobatic tumbling sequences and heavy hypertrophy training clips',
-    ],
-    discoveryTips: [
-      'Look for Beginner Fitness or Bodyweight Regressions tags if you want equipment-free workouts at home.',
-      'Compare different coaching styles from calm form explanations to high-energy outdoor circuits.',
-      'Open any coach profile to view recent public workout demonstrations directly in the browser.',
-    ],
-    relatedCategorySlugs: ['food-cooking', 'education-science', 'dance-music', 'travel-adventure'],
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
+      'Find leading fitness coaches and athletes on TikTok. Download workout tutorials in watermark-free HD to follow along at the gym.',
     creatorUsernames: [
       'demibagby',
       'leanbeefpatty',
@@ -293,46 +184,26 @@ export const CATEGORIES: CategoryData[] = [
     ],
     faqs: [
       {
-        question: 'Are there beginner-friendly fitness coaches in this category?',
+        question: 'How can I save TikTok workout videos to my phone gallery?',
         answer:
-          'Yes. Creators like Hybrid Calisthenics (@hybridcalisthenics) focus specifically on scalable bodyweight regressions and joint mobility for beginners, while others cover street calisthenics (@chris_heria), CrossFit stunts (@demibagby), gym strength (@leanbeefpatty), and bodybuilding (@cbum).',
+          'Enter the fitness creator username on Tik Profiles Viewer, tap on the workout routine video, and click Download HD Video. The MP4 saves directly to your device storage.',
       },
       {
-        question: 'How should I inspect a workout creator recent clips?',
+        question: 'Are fitness videos downloaded with watermarks?',
         answer:
-          'Click any creator card to open their public profile page on TikProfilesViewer.com, where recent workout tutorials load cleanly inside your mobile or desktop browser.',
-      },
-      {
-        question: 'Does viewing fitness profiles leave a profile view record?',
-        answer:
-          'No. Browsing public profiles through our web interface requires no login and does not register your account in TikTok visitor lists.',
+          'No. All videos downloaded through Tik Profiles Viewer are clean, high-definition streams with zero watermark or creator overlays.',
       },
     ],
   },
   {
     slug: 'dance-music',
     name: 'Dance & Music',
-    title: 'Dance & Music TikTok Creators: Choreographers & Singers',
+    title: 'Trending TikTok Dancers, Choreographers & Musical Artists',
     iconName: 'Music',
     shortDescription:
-      'Explore public dance and music creators sharing choreography, beat-sync clips, and studio vocals.',
+      'Learn viral dance trends, watch choreography, and extract trending sound tracks.',
     seoDescription:
-      'Explore public dance and music TikTok creators sharing synchronized choreography, beat-sync clips, studio vocals, and group routines.',
-    introduction:
-      'The Dance & Music directory brings together public choreographers, pop vocalists, and synchronized street-dance crews. Browse creator bios, compare snapshot milestones, and jump straight to live public videos or studio previews without signing in.',
-    contentFormats: [
-      'Upbeat solo choreography routines matched to trending pop and hip-hop beats',
-      'Stabilized close-up facial-sync performances and pop single teasers',
-      'One-take camera-tracking group routines filmed in public locations',
-      'Recording-booth vocal harmonies and tour rehearsal behind-the-scenes clips',
-    ],
-    discoveryTips: [
-      'Filter by Dance Trends vs. Pop Singles to focus on choreography creators or recording artists.',
-      'Check verified status and exact @handle spelling before opening or sharing a creator profile.',
-      'Explore Comedy & Entertainment for vocal beatboxers and crossover musical performers.',
-    ],
-    relatedCategorySlugs: ['comedy', 'beauty-fashion', 'fitness-sports', 'gaming'],
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
+      'Discover viral TikTok dance creators and musicians. Download HD choreography videos and extract original trending audio files in MP3 format.',
     creatorUsernames: [
       'charlidamelio',
       'bellapoarch',
@@ -350,46 +221,26 @@ export const CATEGORIES: CategoryData[] = [
     ],
     faqs: [
       {
-        question: 'Which dance and music creators are listed in this category?',
+        question: 'How do I download the original sound from a viral TikTok dance?',
         answer:
-          'This directory includes choreographers and dancers such as Charli D’Amelio (@charlidamelio), Michael Le (@michael.le), and Addison Rae (@addisonre), alongside recording artists Bella Poarch (@bellapoarch) and Dixie D’Amelio (@dixiedamelio).',
+          'Select the dance video in Tik Profiles Viewer and click Download Audio (MP3) to download the clean audio file directly.',
       },
       {
-        question: 'Can I watch choreography videos without installing TikTok?',
+        question: 'Who are the biggest dance influencers on TikTok?',
         answer:
-          'Yes. Selecting any creator opens their public video grid directly in your browser so you can watch routines smoothly on phone or desktop.',
-      },
-      {
-        question: 'Why do directory numbers use a fixed snapshot date?',
-        answer:
-          'Snapshot metrics from November 28, 2026 allow fair comparison and sorting inside the category directory, while opening a creator page lets you inspect live public figures.',
+          'Charli D’Amelio (@charlidamelio), Addison Rae (@addisonre), and Michael Le (@michael.le) are among the most famous dance creators in TikTok history.',
       },
     ],
   },
   {
     slug: 'beauty-fashion',
     name: 'Beauty & Fashion',
-    title: 'Beauty & Fashion TikTok Creators: Makeup & Skincare',
+    title: 'Top TikTok Beauty Creators, Makeup Artists & Style Icons',
     iconName: 'Sparkles',
     shortDescription:
-      'Browse public beauty and fashion profiles covering makeup wear tests, skincare ingredients, and styling.',
+      'Explore makeup tutorials, skincare routines, outfit inspiration, and fashion trends.',
     seoDescription:
-      'Browse public beauty and fashion TikTok profiles covering foundation wear tests, skincare ingredient reviews, face paint, and styling.',
-    introduction:
-      'The Beauty & Fashion directory showcases public makeup artists, skincare educators, illusion face painters, and editorial fashion stylists. Use the filters to explore close-up cosmetic wear tests, plain-language ingredient breakdowns, or full-outfit styling challenges.',
-    contentFormats: [
-      'Ring-lit foundation wear tests comparing coverage, finish, and drugstore vs. luxury value',
-      'Plain-language ingredient label breakdowns covering cleansers, acids, and daily SPF',
-      'Time-lapse 3D optical illusion face painting and graphic editorial eyeshadow looks',
-      'Themed runway styling challenges focusing on proportion, layering, and tailoring',
-    ],
-    discoveryTips: [
-      'Select Skincare Ingredients or Makeup Reviews tags to separate educational skincare creators from glam artists.',
-      'Check the Country filter to explore creators across the United States and the United Kingdom.',
-      'Open any creator profile to check recent public product trials without needing an account.',
-    ],
-    relatedCategorySlugs: ['dance-music', 'travel-adventure', 'comedy', 'food-cooking'],
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
+      'Browse popular beauty and fashion creators on TikTok. View profiles anonymously and download tutorial clips in watermark-free HD.',
     creatorUsernames: [
       'mikaylanogueira',
       'jamescharles',
@@ -400,46 +251,26 @@ export const CATEGORIES: CategoryData[] = [
     trendingTags: ['#beautytok', '#makeup', '#skincare', '#fashion', '#ootd', '#style'],
     faqs: [
       {
-        question: 'What sub-topics are represented in Beauty & Fashion?',
+        question: 'How do I save TikTok makeup tutorials without watermarks?',
         answer:
-          'Creators here span makeup wear tests (@mikaylanogueira), graphic editorial eyeshadow (@jamescharles), skincare ingredient education (@hyram), 3D illusion face paint (@abbyroberts), and high-fashion outfit styling (@wisdomkaye).',
+          'Search any beauty creator username on Tik Profiles Viewer, select the tutorial clip, and click Download HD Video to save the clean MP4 file.',
       },
       {
-        question: 'Can I view beauty creator profiles anonymously without an account?',
+        question: 'Can I browse fashion creators anonymously?',
         answer:
-          'Yes. You can open any public profile directly from this directory with no TikTok login and no visitor trace left on the creator account.',
-      },
-      {
-        question: 'How do I check a beauty creator recent videos without logging in?',
-        answer:
-          'Click any creator card below to launch their live public viewer page, where recent posts and bio details load directly in your browser.',
+          'Yes. You do not need a TikTok login, and creators never see your profile visits.',
       },
     ],
   },
   {
     slug: 'education-science',
     name: 'Education & Science',
-    title: 'Education & Science TikTok Creators: STEM & Space',
+    title: 'Top TikTok Science Communicators, Teachers & Fact Creators',
     iconName: 'GraduationCap',
     shortDescription:
-      'Discover public science communicators sharing biology Q&A, chemistry reactions, space news, and physics demos.',
+      'Learn space facts, physics experiments, language tips, and bite-sized science lessons.',
     seoDescription:
-      'Discover public science and STEM TikTok accounts explaining biology Q&A, chemistry lab reactions, space telescopes, and physics demos.',
-    introduction:
-      'The Education & Science directory highlights public STEM communicators, engineers, and lab chemists who break down astronomy discoveries, biology questions, tabletop physics demonstrations, and chemical synthesis in clear short videos. Filter by scientific field to explore topics cleanly.',
-    contentFormats: [
-      'Green-screen science Q&A explainers pairing viewer questions with research visuals',
-      'Deep-space telescope imagery walkthroughs and planetary scale comparisons',
-      'Macro laboratory glassware chemistry reactions with step-by-step safety context',
-      'High-speed slow-motion engineering builds and tabletop physics props',
-    ],
-    discoveryTips: [
-      'Use topic tags such as Space Telescopes, Chemistry Experiments, or Engineering Builds to pinpoint your field.',
-      'Verify creator credentials and official handles directly via the Verified badge and profile bio.',
-      'Explore Tech & AI for related hardware testing and engineering teardowns.',
-    ],
-    relatedCategorySlugs: ['tech-ai', 'travel-adventure', 'fitness-sports', 'food-cooking'],
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
+      'Discover top educational and science creators on TikTok. Watch explainers smoothly and save study clips in HD MP4 without watermarks.',
     creatorUsernames: [
       'hankgreen',
       'markrober',
@@ -450,46 +281,26 @@ export const CATEGORIES: CategoryData[] = [
     trendingTags: ['#edutok', '#science', '#learnontiktok', '#facts', '#space', '#physics'],
     faqs: [
       {
-        question: 'Which STEM subjects are covered in Education & Science?',
+        question: 'Can teachers and students save educational TikTok clips offline?',
         answer:
-          'This category covers biology and general curiosity Q&A (@hankgreen), mechanical engineering builds (@markrober), laboratory chemistry (@nilered), astrophysics and space telescopes (@astro_alexandra), and physics/climate demonstrations (@billnye).',
+          'Yes. Use Tik Profiles Viewer to save public educational explainers in clean HD MP4 for offline classroom or study review.',
       },
       {
-        question: 'Are these official science communicator profiles?',
+        question: 'Who are the most popular science creators on TikTok?',
         answer:
-          'Every listed handle is verified in our curated dataset with snapshot details from November 28, 2026 and links to the official public TikTok profile.',
-      },
-      {
-        question: 'Can students or educators inspect these profiles without a TikTok account?',
-        answer:
-          'Yes. Any public profile in this directory opens directly in standard school or home web browsers without requiring a TikTok sign-in.',
+          'Creators like Hank Green (@hankgreen), Mark Rober (@markrober), and NileRed (@nilered) share widely watched science explainers and experiments.',
       },
     ],
   },
   {
     slug: 'travel-adventure',
     name: 'Travel & Lifestyle',
-    title: 'Travel & Lifestyle TikTok Creators: Guides & Drones',
+    title: 'Best TikTok Travel Creators, Photographers & Explorers',
     iconName: 'Compass',
     shortDescription:
-      'Explore public travel profiles featuring cultural stories, street food diaries, drone reels, and solo itineraries.',
+      'Discover hidden travel destinations, city guides, scenic cinematography, and lifestyle vlogs.',
     seoDescription:
-      'Explore public travel TikTok profiles featuring one-minute cultural stories, street food diaries, drone cinematography, and solo routes.',
-    introduction:
-      'The Travel & Lifestyle directory brings together public explorers, travel filmmakers, and cultural documentarians sharing country-by-country market tours, one-minute community stories, FPV drone transitions, and practical solo travel safety guides.',
-    contentFormats: [
-      '60-second on-location mini-documentaries spotlighting local innovators and traditions',
-      'Handheld street-food and local neighborhood diaries across countries worldwide',
-      'Color-graded vertical drone cinematography and seamless landscape transitions',
-      'Actionable solo travel planning, packing checklists, and overland road itineraries',
-    ],
-    discoveryTips: [
-      'Filter by topics like Solo Travel or Drone Cinematography depending on whether you want logistics tips or scenic reels.',
-      'Pair travel creator profiles with Food & Cooking to explore international street food creators.',
-      'Check creator bios on their profile page for country-specific context and recent trip clips.',
-    ],
-    relatedCategorySlugs: ['food-cooking', 'education-science', 'beauty-fashion', 'tech-ai'],
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
+      'Explore top travel creators on TikTok. Watch destination guides without lag and download scenic HD clips without watermarks.',
     creatorUsernames: [
       'samkolder',
       'drewbinsky',
@@ -500,46 +311,26 @@ export const CATEGORIES: CategoryData[] = [
     trendingTags: ['#traveltok', '#travel', '#wanderlust', '#explore', '#adventure', '#vlog'],
     faqs: [
       {
-        question: 'What styles of travel content appear in Travel & Lifestyle?',
+        question: 'How can I save TikTok travel guides before a trip?',
         answer:
-          'Creators here span one-minute global stories (@nasdaily), country-by-country street food vlogs (@drewbinsky), FPV drone filmmaking (@samkolder), spontaneous human-connection adventures (@yes_theory), and solo travel safety guides (@lexie.limitless).',
+          'Open the travel creator profile on Tik Profiles Viewer and download their destination clips in clean MP4 so you can watch offline while traveling.',
       },
       {
-        question: 'Can I search travel creators by country or niche topic?',
+        question: 'Can I extract travel vlog background songs in MP3?',
         answer:
-          'Yes. Use the interactive filter bar below to search by keyword, filter by snapshot country, or click topic tags.',
-      },
-      {
-        question: 'Do I need an account to view travel creator profiles?',
-        answer:
-          'No. Clicking any profile opens their public bio and recent travel uploads directly in your browser without signing into TikTok.',
+          'Yes. Click any travel video and choose Download Audio (MP3) to save the original sound track.',
       },
     ],
   },
   {
     slug: 'pets-animals',
     name: 'Pets & Animals',
-    title: 'Pets & Animals TikTok Creators: Dogs, Cats & Rescue',
+    title: 'Top TikTok Pet Accounts, Cute Dogs, Cats & Wildlife Creators',
     iconName: 'Heart',
     shortDescription:
-      'Browse public pet accounts starring cooking cats, Golden Retriever taste tests, dog tricks, and rescue cats.',
+      'Watch heartwarming pet moments, clever animal tricks, and rescue stories on TikTok.',
     seoDescription:
-      'Browse public pet TikTok accounts starring miniature cooking cats, Golden Retriever taste tests, agility tricks, and rescue stories.',
-    introduction:
-      'The Pets & Animals directory showcases public dog and cat accounts loved for wholesome family storytelling, miniature kitchen cat skits, expressive Golden Retriever taste tests, agile Pomeranian tricks, and shelter rescue updates.',
-    contentFormats: [
-      'Eye-level tabletop miniature cooking and craft skits starring an expressive cat',
-      'Close-up dog taste-test reactions paired with inner-monologue subtitle storytelling',
-      'Agile trick routines, seasonal pet costumes, and cozy pop-culture parodies',
-      'Gentle rescue shelter adoption stories and everyday feline care moments',
-    ],
-    discoveryTips: [
-      'Filter by Cat Cooking, Golden Retriever, or Rescue Cats to quickly find dogs or cats.',
-      'All accounts in this category link directly to their public browser viewer page with zero login barriers.',
-      'Note that pet accounts are modeled cleanly with non-human entity schemas matching their visible profiles.',
-    ],
-    relatedCategorySlugs: ['comedy', 'food-cooking', 'travel-adventure', 'fitness-sports'],
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
+      'Browse the cutest pet and animal creators on TikTok. Watch clips anonymously and download watermark-free HD videos.',
     creatorUsernames: [
       'thatlittlepuff',
       'tuckerbudzyn',
@@ -550,19 +341,14 @@ export const CATEGORIES: CategoryData[] = [
     trendingTags: ['#petsoftiktok', '#dogsoftiktok', '#catsoftiktok', '#animals', '#cute'],
     faqs: [
       {
-        question: 'Which well-known pet accounts are in this directory?',
+        question: 'Who is the most popular pet creator on TikTok?',
         answer:
-          'This directory features That Little Puff (@thatlittlepuff), Tucker Budzyn (@tuckerbudzyn), Jiffpom (@jiffpom), Doug The Pug (@itsdougthepug), and rescue feline Nala Cat (@nala_cat).',
+          'That Little Puff (@thatlittlepuff) and Tucker Budzyn (@tuckerbudzyn) are among the largest pet creator accounts on TikTok with tens of millions of followers.',
       },
       {
-        question: 'Can families watch these public pet clips without creating a TikTok login?',
+        question: 'Can I download funny pet videos without the TikTok watermark?',
         answer:
-          'Yes. Opening any pet profile loads their public bio and recent family-friendly clips directly in your browser without signing up for TikTok.',
-      },
-      {
-        question: 'How are pet creators sorted in the list?',
-        answer:
-          'By default, accounts are ordered descending by reference snapshot follower count as of November 28, 2026, with options to sort by snapshot likes or name.',
+          'Yes. Click any video on the creator profile and select Download HD Video to save the clean MP4.',
       },
     ],
   },
@@ -573,14 +359,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'khaby.lame',
     displayName: 'Khaby Lame',
-    entityType: 'person',
     category: 'Comedy & Entertainment',
     categorySlug: 'comedy',
     followers: '162.8M',
     followerCount: 162800000,
     likes: '2.5B',
     heartCount: 2500000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'If you want to laugh, you are in the right place! Italian-Senegalese creator known for silent life-hack debunking.',
     verified: true,
     avatar: '/api/avatar?username=khaby.lame',
@@ -598,14 +382,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'mrbeast',
     displayName: 'MrBeast',
-    entityType: 'person',
     category: 'Comedy & Entertainment',
     categorySlug: 'comedy',
     followers: '104.2M',
     followerCount: 104200000,
     likes: '1.1B',
     heartCount: 1100000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'I want to make the world a better place before I die. Philanthropist and creator of high-stakes challenges.',
     verified: true,
     avatar: '/api/avatar?username=mrbeast',
@@ -623,14 +405,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'zachking',
     displayName: 'Zach King',
-    entityType: 'person',
     category: 'Comedy & Entertainment',
     categorySlug: 'comedy',
     followers: '82.3M',
     followerCount: 82300000,
     likes: '1.2B',
     heartCount: 1200000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Bringing a little more wonder into the world. Master of digital sleight of hand and illusion videos.',
     verified: true,
     avatar: '/api/avatar?username=zachking',
@@ -648,14 +428,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'spencerx',
     displayName: 'Spencer X',
-    entityType: 'person',
     category: 'Comedy & Entertainment',
     categorySlug: 'comedy',
     followers: '55.3M',
     followerCount: 55300000,
     likes: '1.3B',
     heartCount: 1300000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'One-man beatbox powerhouse producing mind-blowing tracks entirely with his mouth.',
     verified: true,
     avatar: '/api/avatar?username=spencerx',
@@ -673,14 +451,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'jasonderulo',
     displayName: 'Jason Derulo',
-    entityType: 'person',
     category: 'Comedy & Entertainment',
     categorySlug: 'comedy',
     followers: '60.4M',
     followerCount: 60400000,
     likes: '1.4B',
     heartCount: 1400000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Savage Love! Singer, entertainer, and creator of viral culinary and dance skits.',
     verified: true,
     avatar: '/api/avatar?username=jasonderulo',
@@ -698,14 +474,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'kallmekris',
     displayName: 'Kris Collins (Kallmekris)',
-    entityType: 'person',
     category: 'Comedy & Entertainment',
     categorySlug: 'comedy',
     followers: '51.2M',
     followerCount: 51200000,
     likes: '2.4B',
     heartCount: 2400000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Canadian comedy creator famous for multi-character family skits and relatable humor.',
     verified: true,
     avatar: '/api/avatar?username=kallmekris',
@@ -725,14 +499,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'cznburak',
     displayName: 'Burak Özdemir (CznBurak)',
-    entityType: 'person',
     category: 'Food & Cooking',
     categorySlug: 'food-cooking',
     followers: '75.2M',
     followerCount: 75200000,
     likes: '1.5B',
     heartCount: 1500000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Smiley chef preparing giant kebabs, burgers, and Turkish feasts with a constant smile.',
     verified: true,
     avatar: '/api/avatar?username=cznburak',
@@ -750,14 +522,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'bayashi.tiktok',
     displayName: 'Bayashi',
-    entityType: 'person',
     category: 'Food & Cooking',
     categorySlug: 'food-cooking',
     followers: '54.8M',
     followerCount: 54800000,
     likes: '1.6B',
     heartCount: 1600000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'ASMR fast-paced cooking tutorials featuring deep-fried cheeses, meats, and delicious comfort food.',
     verified: true,
     avatar: '/api/avatar?username=bayashi.tiktok',
@@ -775,14 +545,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'gordonramsayofficial',
     displayName: 'Gordon Ramsay',
-    entityType: 'person',
     category: 'Food & Cooking',
     categorySlug: 'food-cooking',
     followers: '40.6M',
     followerCount: 40600000,
     likes: '620M',
     heartCount: 620000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Always judging your cooking. Multi-Michelin starred chef and TV personality.',
     verified: true,
     avatar: '/api/avatar?username=gordonramsayofficial',
@@ -800,14 +568,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'albert_cancook',
     displayName: 'Albert Niazhvinski (Albert Cancook)',
-    entityType: 'person',
     category: 'Food & Cooking',
     categorySlug: 'food-cooking',
     followers: '15.8M',
     followerCount: 15800000,
     likes: '380M',
     heartCount: 380000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Fast-cut culinary creator turning iconic movie dishes and restaurant classics into home recipes.',
     verified: true,
     avatar: '/api/avatar?username=albert_cancook',
@@ -825,14 +591,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'the_pastaqueen',
     displayName: 'Nadia Caterina Munno (The Pasta Queen)',
-    entityType: 'person',
     category: 'Food & Cooking',
     categorySlug: 'food-cooking',
     followers: '3.6M',
     followerCount: 3600000,
     likes: '64M',
     heartCount: 64000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Italian cookbook author sharing authentic pasta recipes, sauces, and dramatic Mediterranean cooking.',
     verified: true,
     avatar: '/api/avatar?username=the_pastaqueen',
@@ -850,14 +614,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'joshuaweissman',
     displayName: 'Joshua Weissman',
-    entityType: 'person',
     category: 'Food & Cooking',
     categorySlug: 'food-cooking',
     followers: '9.4M',
     followerCount: 9400000,
     likes: '240M',
     heartCount: 240000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Chef and cookbook author making gourmet "But Better" versions of popular fast food classics.',
     verified: true,
     avatar: '/api/avatar?username=joshuaweissman',
@@ -877,14 +639,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'mkbhd',
     displayName: 'Marques Brownlee (MKBHD)',
-    entityType: 'person',
     category: 'Tech & AI',
     categorySlug: 'tech-ai',
     followers: '3.8M',
     followerCount: 3800000,
     likes: '68M',
     heartCount: 68000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Crisp tech reviews, smartphone blind camera tests, and deep dives into the future of technology.',
     verified: true,
     avatar: '/api/avatar?username=mkbhd',
@@ -902,14 +662,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'mrwhosetheboss',
     displayName: 'Arun Maini (Mrwhosetheboss)',
-    entityType: 'person',
     category: 'Tech & AI',
     categorySlug: 'tech-ai',
     followers: '3.1M',
     followerCount: 3100000,
     likes: '59M',
     heartCount: 59000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'UK-based technology reviewer testing smartphones, weird gadgets, and next-gen AI hardware.',
     verified: true,
     avatar: '/api/avatar?username=mrwhosetheboss',
@@ -927,14 +685,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'supersaf',
     displayName: 'Safwan Ahmedmia (SuperSaf)',
-    entityType: 'person',
     category: 'Tech & AI',
     categorySlug: 'tech-ai',
     followers: '1.2M',
     followerCount: 1200000,
     likes: '21M',
     heartCount: 21000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Smartphone camera comparisons, unboxings, and consumer gadget insights.',
     verified: true,
     avatar: '/api/avatar?username=supersaf',
@@ -952,14 +708,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'ijustine',
     displayName: 'Justine Ezarik (iJustine)',
-    entityType: 'person',
     category: 'Tech & AI',
     categorySlug: 'tech-ai',
     followers: '1.4M',
     followerCount: 1400000,
     likes: '28M',
     heartCount: 28000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Tech creator covering Apple releases, studio gear, gaming setups, and electric vehicles.',
     verified: true,
     avatar: '/api/avatar?username=ijustine',
@@ -977,14 +731,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'linustech',
     displayName: 'Linus Tech Tips',
-    entityType: 'organization',
     category: 'Tech & AI',
     categorySlug: 'tech-ai',
     followers: '2.4M',
     followerCount: 2400000,
     likes: '45M',
     heartCount: 45000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'PC hardware builds, server experiments, and consumer electronics explainers.',
     verified: true,
     avatar: '/api/avatar?username=linustech',
@@ -1004,14 +756,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'ninja',
     displayName: 'Tyler Blevins (Ninja)',
-    entityType: 'person',
     category: 'Gaming & Esports',
     categorySlug: 'gaming',
     followers: '19.2M',
     followerCount: 19200000,
     likes: '180M',
     heartCount: 180000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'World famous gaming streamer, competitive battle royale pioneer, and content creator.',
     verified: true,
     avatar: '/api/avatar?username=ninja',
@@ -1029,14 +779,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'pokimane',
     displayName: 'Imane Anys (Pokimane)',
-    entityType: 'person',
     category: 'Gaming & Esports',
     categorySlug: 'gaming',
     followers: '6.7M',
     followerCount: 6700000,
     likes: '85M',
     heartCount: 85000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Gaming enthusiast, variety streamer, and co-founder of RTS talent agency.',
     verified: true,
     avatar: '/api/avatar?username=pokimane',
@@ -1054,14 +802,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'timthetatman',
     displayName: 'TimTheTatman',
-    entityType: 'person',
     category: 'Gaming & Esports',
     categorySlug: 'gaming',
     followers: '4.3M',
     followerCount: 4300000,
     likes: '72M',
     heartCount: 72000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Variety FPS streamer sharing funny squad highlights and live reaction moments.',
     verified: true,
     avatar: '/api/avatar?username=timthetatman',
@@ -1079,14 +825,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'sypherpk',
     displayName: 'Ali Hassan (SypherPK)',
-    entityType: 'person',
     category: 'Gaming & Esports',
     categorySlug: 'gaming',
     followers: '7.5M',
     followerCount: 7500000,
     likes: '140M',
     heartCount: 140000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Competitive Fortnite creator sharing map updates, tournament tips, and gameplay breakdowns.',
     verified: true,
     avatar: '/api/avatar?username=sypherpk',
@@ -1104,14 +848,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'tfue',
     displayName: 'Turner Tenney (Tfue)',
-    entityType: 'person',
     category: 'Gaming & Esports',
     categorySlug: 'gaming',
     followers: '7.9M',
     followerCount: 7900000,
     likes: '95M',
     heartCount: 95000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Esports veteran known for high-skill shooter gameplay and speedrun clips.',
     verified: true,
     avatar: '/api/avatar?username=tfue',
@@ -1131,14 +873,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'demibagby',
     displayName: 'Demi Bagby',
-    entityType: 'person',
     category: 'Fitness & Sports',
     categorySlug: 'fitness-sports',
     followers: '14.5M',
     followerCount: 14500000,
     likes: '340M',
     heartCount: 340000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Crossfit athlete, stunt enthusiast, and calisthenics adventurer spreading positive energy.',
     verified: true,
     avatar: '/api/avatar?username=demibagby',
@@ -1156,14 +896,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'leanbeefpatty',
     displayName: 'Patty (LeanBeefPatty)',
-    entityType: 'person',
     category: 'Fitness & Sports',
     categorySlug: 'fitness-sports',
     followers: '8.2M',
     followerCount: 8200000,
     likes: '215M',
     heartCount: 215000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Strength athlete and fitness creator mixing gym training tips with lighthearted humor.',
     verified: true,
     avatar: '/api/avatar?username=leanbeefpatty',
@@ -1181,14 +919,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'chris_heria',
     displayName: 'Chris Heria',
-    entityType: 'person',
     category: 'Fitness & Sports',
     categorySlug: 'fitness-sports',
     followers: '3.4M',
     followerCount: 3400000,
     likes: '42M',
     heartCount: 42000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Calisthenics coach sharing bodyweight workouts, handstand progressions, and home routines.',
     verified: true,
     avatar: '/api/avatar?username=chris_heria',
@@ -1206,14 +942,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'hybridcalisthenics',
     displayName: 'Hampton (Hybrid Calisthenics)',
-    entityType: 'person',
     category: 'Fitness & Sports',
     categorySlug: 'fitness-sports',
     followers: '5.1M',
     followerCount: 5100000,
     likes: '110M',
     heartCount: 110000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Encouraging, beginner-friendly bodyweight fitness and mobility guides for every age.',
     verified: true,
     avatar: '/api/avatar?username=hybridcalisthenics',
@@ -1231,14 +965,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'cbum',
     displayName: 'Chris Bumstead (CBum)',
-    entityType: 'person',
     category: 'Fitness & Sports',
     categorySlug: 'fitness-sports',
     followers: '9.8M',
     followerCount: 9800000,
     likes: '165M',
     heartCount: 165000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Classic Physique champion sharing bodybuilding training splits, mindset, and prep clips.',
     verified: true,
     avatar: '/api/avatar?username=cbum',
@@ -1258,14 +990,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'charlidamelio',
     displayName: 'Charli D’Amelio',
-    entityType: 'person',
     category: 'Dance & Music',
     categorySlug: 'dance-music',
     followers: '155.4M',
     followerCount: 155400000,
     likes: '11.6B',
     heartCount: 11600000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'All smiles here :) Viral dancer, creator, and entrepreneur from Connecticut.',
     verified: true,
     avatar: '/api/avatar?username=charlidamelio',
@@ -1283,14 +1013,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'bellapoarch',
     displayName: 'Bella Poarch',
-    entityType: 'person',
     category: 'Dance & Music',
     categorySlug: 'dance-music',
     followers: '94.1M',
     followerCount: 94100000,
     likes: '2.3B',
     heartCount: 2300000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Navy veteran, singer, and creator of the most liked video in TikTok history (M to the B).',
     verified: true,
     avatar: '/api/avatar?username=bellapoarch',
@@ -1308,14 +1036,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'addisonre',
     displayName: 'Addison Rae',
-    entityType: 'person',
     category: 'Dance & Music',
     categorySlug: 'dance-music',
     followers: '88.5M',
     followerCount: 88500000,
     likes: '5.9B',
     heartCount: 5900000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Pop singer, actress, and dance icon from Louisiana.',
     verified: true,
     avatar: '/api/avatar?username=addisonre',
@@ -1333,14 +1059,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'dixiedamelio',
     displayName: 'Dixie D’Amelio',
-    entityType: 'person',
     category: 'Dance & Music',
     categorySlug: 'dance-music',
     followers: '55.8M',
     followerCount: 55800000,
     likes: '3.3B',
     heartCount: 3300000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Singer and digital creator sharing behind-the-scenes studio clips and music releases.',
     verified: true,
     avatar: '/api/avatar?username=dixiedamelio',
@@ -1358,14 +1082,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'michael.le',
     displayName: 'Michael Le (JustMaiko)',
-    entityType: 'person',
     category: 'Dance & Music',
     categorySlug: 'dance-music',
     followers: '51.4M',
     followerCount: 51400000,
     likes: '1.5B',
     heartCount: 1500000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Choreographer and dancer known for escalator routines and synchronized group trends.',
     verified: true,
     avatar: '/api/avatar?username=michael.le',
@@ -1385,14 +1107,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'mikaylanogueira',
     displayName: 'Mikayla Nogueira',
-    entityType: 'person',
     category: 'Beauty & Fashion',
     categorySlug: 'beauty-fashion',
     followers: '15.9M',
     followerCount: 15900000,
     likes: '1.4B',
     heartCount: 1400000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Makeup artist sharing detailed product reviews, glam transformations, and foundation tests.',
     verified: true,
     avatar: '/api/avatar?username=mikaylanogueira',
@@ -1410,14 +1130,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'jamescharles',
     displayName: 'James Charles',
-    entityType: 'person',
     category: 'Beauty & Fashion',
     categorySlug: 'beauty-fashion',
     followers: '38.7M',
     followerCount: 38700000,
     likes: '1.1B',
     heartCount: 1100000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Beauty creator known for editorial eyeshadow looks, transitions, and cosmetics tutorials.',
     verified: true,
     avatar: '/api/avatar?username=jamescharles',
@@ -1435,14 +1153,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'hyram',
     displayName: 'Hyram Yarbro',
-    entityType: 'person',
     category: 'Beauty & Fashion',
     categorySlug: 'beauty-fashion',
     followers: '6.1M',
     followerCount: 6100000,
     likes: '280M',
     heartCount: 280000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Skincare specialist breaking down ingredient lists and affordable daily routines.',
     verified: true,
     avatar: '/api/avatar?username=hyram',
@@ -1460,14 +1176,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'abbyroberts',
     displayName: 'Abby Roberts',
-    entityType: 'person',
     category: 'Beauty & Fashion',
     categorySlug: 'beauty-fashion',
     followers: '16.8M',
     followerCount: 16800000,
     likes: '1.3B',
     heartCount: 1300000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'UK makeup artist famous for optical illusion face paint and creative transformation videos.',
     verified: true,
     avatar: '/api/avatar?username=abbyroberts',
@@ -1485,14 +1199,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'wisdomkaye',
     displayName: 'Wisdom Kaye',
-    entityType: 'person',
     category: 'Beauty & Fashion',
     categorySlug: 'beauty-fashion',
     followers: '11.4M',
     followerCount: 11400000,
     likes: '420M',
     heartCount: 420000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Fashion model and stylist creating high-fashion outfit challenges and runway aesthetics.',
     verified: true,
     avatar: '/api/avatar?username=wisdomkaye',
@@ -1512,14 +1224,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'hankgreen',
     displayName: 'Hank Green',
-    entityType: 'person',
     category: 'Education & Science',
     categorySlug: 'education-science',
     followers: '8.2M',
     followerCount: 8200000,
     likes: '710M',
     heartCount: 710000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Science communicator answering everyday biology, astronomy, and curious internet questions.',
     verified: true,
     avatar: '/api/avatar?username=hankgreen',
@@ -1537,14 +1247,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'markrober',
     displayName: 'Mark Rober',
-    entityType: 'person',
     category: 'Education & Science',
     categorySlug: 'education-science',
     followers: '12.6M',
     followerCount: 12600000,
     likes: '190M',
     heartCount: 190000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Former NASA engineer building creative science experiments, obstacle courses, and gadgets.',
     verified: true,
     avatar: '/api/avatar?username=markrober',
@@ -1562,14 +1270,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'nilered',
     displayName: 'Nigel Braun (NileRed)',
-    entityType: 'person',
     category: 'Education & Science',
     categorySlug: 'education-science',
     followers: '4.6M',
     followerCount: 4600000,
     likes: '130M',
     heartCount: 130000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Chemistry creator turning everyday materials into surprising compounds in lab experiments.',
     verified: true,
     avatar: '/api/avatar?username=nilered',
@@ -1587,14 +1293,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'astro_alexandra',
     displayName: 'Alexandra Doten (Astro Alexandra)',
-    entityType: 'person',
     category: 'Education & Science',
     categorySlug: 'education-science',
     followers: '1.9M',
     followerCount: 1900000,
     likes: '62M',
     heartCount: 62000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Space communicator explaining telescope discoveries, planets, and aerospace news.',
     verified: true,
     avatar: '/api/avatar?username=astro_alexandra',
@@ -1612,14 +1316,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'billnye',
     displayName: 'Bill Nye',
-    entityType: 'person',
     category: 'Education & Science',
     categorySlug: 'education-science',
     followers: '9.5M',
     followerCount: 9500000,
     likes: '145M',
     heartCount: 145000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Science educator sharing quick physics demonstrations and climate explainers.',
     verified: true,
     avatar: '/api/avatar?username=billnye',
@@ -1639,14 +1341,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'nasdaily',
     displayName: 'Nuseir Yassin (Nas Daily)',
-    entityType: 'person',
     category: 'Travel & Lifestyle',
     categorySlug: 'travel-adventure',
     followers: '8.7M',
     followerCount: 8700000,
     likes: '185M',
     heartCount: 185000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'One-minute stories highlighting extraordinary people, cultures, and places around the globe.',
     verified: true,
     avatar: '/api/avatar?username=nasdaily',
@@ -1664,14 +1364,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'drewbinsky',
     displayName: 'Drew Binsky',
-    entityType: 'person',
     category: 'Travel & Lifestyle',
     categorySlug: 'travel-adventure',
     followers: '2.8M',
     followerCount: 2800000,
     likes: '68M',
     heartCount: 68000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'World traveler documenting every country with cultural stories and local street food guides.',
     verified: true,
     avatar: '/api/avatar?username=drewbinsky',
@@ -1689,14 +1387,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'samkolder',
     displayName: 'Sam Kolder',
-    entityType: 'person',
     category: 'Travel & Lifestyle',
     categorySlug: 'travel-adventure',
     followers: '1.6M',
     followerCount: 1600000,
     likes: '24M',
     heartCount: 24000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Travel filmmaker creating cinematic drone transitions and nature expedition reels.',
     verified: true,
     avatar: '/api/avatar?username=samkolder',
@@ -1714,14 +1410,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'yes_theory',
     displayName: 'Yes Theory',
-    entityType: 'organization',
     category: 'Travel & Lifestyle',
     categorySlug: 'travel-adventure',
     followers: '4.1M',
     followerCount: 4100000,
     likes: '98M',
     heartCount: 98000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Seek discomfort through spontaneous travel adventures and meeting strangers worldwide.',
     verified: true,
     avatar: '/api/avatar?username=yes_theory',
@@ -1739,14 +1433,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'lexie.limitless',
     displayName: 'Lexie Alford (Lexie Limitless)',
-    entityType: 'person',
     category: 'Travel & Lifestyle',
     categorySlug: 'travel-adventure',
     followers: '1.1M',
     followerCount: 1100000,
     likes: '19M',
     heartCount: 19000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Global explorer sharing solo travel safety tips, itineraries, and road trip adventures.',
     verified: true,
     avatar: '/api/avatar?username=lexie.limitless',
@@ -1766,14 +1458,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'thatlittlepuff',
     displayName: 'That Little Puff',
-    entityType: 'pet',
     category: 'Pets & Animals',
     categorySlug: 'pets-animals',
     followers: '33.6M',
     followerCount: 33600000,
     likes: '650M',
     heartCount: 650000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Adorable cooking and life-hack cat famous for miniature kitchen inventions.',
     verified: true,
     avatar: '/api/avatar?username=thatlittlepuff',
@@ -1791,14 +1481,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'tuckerbudzyn',
     displayName: 'Tucker Budzyn',
-    entityType: 'pet',
     category: 'Pets & Animals',
     categorySlug: 'pets-animals',
     followers: '11.4M',
     followerCount: 11400000,
     likes: '340M',
     heartCount: 340000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Expressive Golden Retriever tasting funny treats and reacting to hilarious challenges.',
     verified: true,
     avatar: '/api/avatar?username=tuckerbudzyn',
@@ -1816,14 +1504,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'jiffpom',
     displayName: 'Jiffpom',
-    entityType: 'pet',
     category: 'Pets & Animals',
     categorySlug: 'pets-animals',
     followers: '20.4M',
     followerCount: 20400000,
     likes: '515M',
     heartCount: 515000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'World famous Pomeranian performing cute tricks, outfits, and seasonal skits.',
     verified: true,
     avatar: '/api/avatar?username=jiffpom',
@@ -1841,14 +1527,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'itsdougthepug',
     displayName: 'Doug The Pug',
-    entityType: 'pet',
     category: 'Pets & Animals',
     categorySlug: 'pets-animals',
     followers: '6.1M',
     followerCount: 6100000,
     likes: '140M',
     heartCount: 140000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'King of Pop Culture pug starring in cozy lifestyle and snack videos.',
     verified: true,
     avatar: '/api/avatar?username=itsdougthepug',
@@ -1866,14 +1550,12 @@ export const CREATORS: CreatorData[] = [
   {
     username: 'nala_cat',
     displayName: 'Nala Cat',
-    entityType: 'pet',
     category: 'Pets & Animals',
     categorySlug: 'pets-animals',
     followers: '2.3M',
     followerCount: 2300000,
     likes: '48M',
     heartCount: 48000000,
-    snapshotDate: CREATOR_DIRECTORY_SNAPSHOT_DATE,
     bio: 'Rescue Siamese-tabby mix sharing heartwarming daily moments and cat tips.',
     verified: true,
     avatar: '/api/avatar?username=nala_cat',
@@ -1890,26 +1572,8 @@ export const CREATORS: CreatorData[] = [
   },
 ];
 
-export function isValidCreatorHandleFormat(username: string): boolean {
-  const clean = username.toLowerCase().replace(/^@+/, '').trim();
-  if (!clean || !HANDLE_PATTERN.test(clean)) return false;
-  if (clean === '.' || clean === '..' || clean.includes('..')) {
-    return false;
-  }
-  return true;
-}
-
-export function getCreatorTikTokUrl(username: string): string {
-  const clean = username.toLowerCase().replace(/^@+/, '').trim();
-  if (!isValidCreatorHandleFormat(clean)) {
-    return '';
-  }
-  return `https://www.tiktok.com/@${clean}`;
-}
-
 export function getCreatorByUsername(username: string): CreatorData | undefined {
-  const clean = username.toLowerCase().replace(/^@+/, '').trim();
-  if (!isValidCreatorHandleFormat(clean)) return undefined;
+  const clean = username.toLowerCase().replace(/^@/, '').trim();
   return CREATORS.find((c) => c.username.toLowerCase() === clean);
 }
 
@@ -1921,261 +1585,28 @@ export function getCreatorsByCategory(categorySlug: string): CreatorData[] {
   return CREATORS.filter((c) => c.categorySlug === categorySlug);
 }
 
-export function getRelatedCategories(
-  categorySlug: string,
-  limit = 4
-): CategoryData[] {
-  const current = getCategoryBySlug(categorySlug);
-  const safeLimit = Math.max(1, limit);
-
-  if (!current) {
-    return CATEGORIES.slice(0, safeLimit);
-  }
-
-  const related: CategoryData[] = [];
-  for (const slug of current.relatedCategorySlugs) {
-    if (slug === current.slug) continue;
-    const match = getCategoryBySlug(slug);
-    if (match && !related.some((item) => item.slug === match.slug)) {
-      related.push(match);
-    }
-    if (related.length >= safeLimit) {
-      return related;
-    }
-  }
-
-  for (const fallback of CATEGORIES) {
-    if (
-      fallback.slug !== current.slug &&
-      !related.some((item) => item.slug === fallback.slug)
-    ) {
-      related.push(fallback);
-    }
-    if (related.length >= safeLimit) {
-      break;
-    }
-  }
-
-  return related;
-}
-
 export function getRelatedCreators(
   username: string,
   categorySlug?: string,
   limit = 6
 ): CreatorData[] {
-  const clean = username.toLowerCase().replace(/^@+/, '').trim();
-  const safeLimit = Math.max(1, limit);
+  const clean = username.toLowerCase().replace(/^@/, '').trim();
+  const sameCategory = categorySlug
+    ? CREATORS.filter(
+        (c) =>
+          c.categorySlug === categorySlug &&
+          c.username.toLowerCase() !== clean
+      )
+    : [];
 
-  if (categorySlug) {
-    const inCategory = CREATORS.filter((c) => c.categorySlug === categorySlug);
-    const currentIndex = inCategory.findIndex(
-      (c) => c.username.toLowerCase() === clean
-    );
-    const peers = inCategory.filter((c) => c.username.toLowerCase() !== clean);
-
-    if (peers.length === 0) {
-      return [];
-    }
-
-    if (currentIndex > 0 && peers.length > 1) {
-      const offset = currentIndex % peers.length;
-      const rotated = [...peers.slice(offset), ...peers.slice(0, offset)];
-      return rotated.slice(0, safeLimit);
-    }
-
-    return peers.slice(0, safeLimit);
+  if (sameCategory.length >= limit) {
+    return sameCategory.slice(0, limit);
   }
 
-  const seenCategories = new Set<string>();
-  const diverseSample: CreatorData[] = [];
-
-  for (const candidate of CREATORS) {
-    if (candidate.username.toLowerCase() === clean) continue;
-    if (seenCategories.has(candidate.categorySlug)) continue;
-    seenCategories.add(candidate.categorySlug);
-    diverseSample.push(candidate);
-    if (diverseSample.length >= safeLimit) {
-      return diverseSample;
-    }
-  }
-
-  return diverseSample;
-}
-
-export function validateCreatorsDataset(): DatasetValidationResult {
-  const errors: string[] = [];
-  const categoryMap = new Map<string, CategoryData>();
-  const categorySlugSet = new Set<string>();
-  const categoryTitleSet = new Set<string>();
-  const categoryDescSet = new Set<string>();
-  const categoryIntroSet = new Set<string>();
-
-  for (const cat of CATEGORIES) {
-    if (!cat.slug || !/^[a-z0-9-]+$/.test(cat.slug)) {
-      errors.push(`Invalid category slug: "${cat.slug}".`);
-    }
-    if (categorySlugSet.has(cat.slug)) {
-      errors.push(`Duplicate category slug: "${cat.slug}".`);
-    }
-    categorySlugSet.add(cat.slug);
-    categoryMap.set(cat.slug, cat);
-
-    if (
-      !cat.name.trim() ||
-      !cat.title.trim() ||
-      !cat.shortDescription.trim() ||
-      !cat.seoDescription.trim() ||
-      !cat.introduction.trim()
-    ) {
-      errors.push(`Category "${cat.slug}" has missing title, intro, or description fields.`);
-    }
-    if (cat.introduction.trim().length < 60) {
-      errors.push(`Category "${cat.slug}" introduction is too short.`);
-    }
-    if (categoryTitleSet.has(cat.title.trim())) {
-      errors.push(`Duplicate category title: "${cat.title}".`);
-    }
-    categoryTitleSet.add(cat.title.trim());
-
-    if (categoryDescSet.has(cat.seoDescription.trim())) {
-      errors.push(`Duplicate category seoDescription on "${cat.slug}".`);
-    }
-    categoryDescSet.add(cat.seoDescription.trim());
-
-    if (categoryIntroSet.has(cat.introduction.trim())) {
-      errors.push(`Duplicate category introduction on "${cat.slug}".`);
-    }
-    categoryIntroSet.add(cat.introduction.trim());
-
-    if (!SNAPSHOT_DATE_PATTERN.test(cat.snapshotDate)) {
-      errors.push(`Category "${cat.slug}" has invalid snapshotDate.`);
-    }
-    if (!Array.isArray(cat.contentFormats) || cat.contentFormats.length < 3) {
-      errors.push(`Category "${cat.slug}" must include at least 3 contentFormats.`);
-    }
-    if (!Array.isArray(cat.discoveryTips) || cat.discoveryTips.length < 2) {
-      errors.push(`Category "${cat.slug}" must include at least 2 discoveryTips.`);
-    }
-    if (!Array.isArray(cat.relatedCategorySlugs) || cat.relatedCategorySlugs.length < 2) {
-      errors.push(`Category "${cat.slug}" must include at least 2 relatedCategorySlugs.`);
-    }
-    if (new Set(cat.relatedCategorySlugs).size !== cat.relatedCategorySlugs.length) {
-      errors.push(`Category "${cat.slug}" has duplicate relatedCategorySlugs entries.`);
-    }
-    if (!Array.isArray(cat.trendingTags) || cat.trendingTags.length < 2) {
-      errors.push(`Category "${cat.slug}" must include at least 2 trending tags.`);
-    }
-    if (!Array.isArray(cat.faqs) || cat.faqs.length < 2) {
-      errors.push(`Category "${cat.slug}" must include at least 2 FAQs.`);
-    }
-    if (new Set(cat.creatorUsernames).size !== cat.creatorUsernames.length) {
-      errors.push(`Category "${cat.slug}" has duplicate creatorUsernames entries.`);
-    }
-  }
-
-  for (const cat of CATEGORIES) {
-    for (const relSlug of cat.relatedCategorySlugs) {
-      if (relSlug === cat.slug) {
-        errors.push(`Category "${cat.slug}" lists itself in relatedCategorySlugs.`);
-      } else if (!categoryMap.has(relSlug)) {
-        errors.push(
-          `Category "${cat.slug}" references unknown relatedCategorySlug "${relSlug}".`
-        );
-      }
-    }
-  }
-
-  const seenUsernames = new Set<string>();
-  const creatorMap = new Map<string, CreatorData>();
-
-  for (const creator of CREATORS) {
-    const normalized = creator.username.toLowerCase();
-    if (creator.username !== normalized || !isValidCreatorHandleFormat(creator.username)) {
-      errors.push(`Invalid creator username format: "${creator.username}".`);
-    }
-    if (seenUsernames.has(normalized)) {
-      errors.push(`Duplicate creator username: "${creator.username}".`);
-    }
-    seenUsernames.add(normalized);
-    creatorMap.set(normalized, creator);
-
-    if (
-      creator.entityType !== 'person' &&
-      creator.entityType !== 'organization' &&
-      creator.entityType !== 'pet'
-    ) {
-      errors.push(`Creator "@${creator.username}" has invalid entityType.`);
-    }
-
-    if (!SNAPSHOT_DATE_PATTERN.test(creator.snapshotDate)) {
-      errors.push(`Creator "@${creator.username}" has invalid snapshotDate.`);
-    }
-
-    if (
-      !creator.displayName.trim() ||
-      !creator.bio.trim() ||
-      !creator.knownFor.trim() ||
-      !creator.contentStyle.trim() ||
-      !creator.country.trim() ||
-      !creator.followers.trim() ||
-      !creator.likes.trim()
-    ) {
-      errors.push(`Creator "@${creator.username}" has empty required identity or bio fields.`);
-    }
-
-    if (
-      !Number.isFinite(creator.followerCount) ||
-      creator.followerCount <= 0 ||
-      !Number.isFinite(creator.heartCount) ||
-      creator.heartCount <= 0
-    ) {
-      errors.push(`Creator "@${creator.username}" has invalid numeric follower or heart counts.`);
-    }
-
-    if (!Array.isArray(creator.postingTopics) || creator.postingTopics.length < 2) {
-      errors.push(`Creator "@${creator.username}" must have at least 2 postingTopics.`);
-    }
-    if (!Array.isArray(creator.highlights) || creator.highlights.length < 2) {
-      errors.push(`Creator "@${creator.username}" must have at least 2 highlights.`);
-    }
-
-    const cat = categoryMap.get(creator.categorySlug);
-    if (!cat) {
-      errors.push(
-        `Creator "@${creator.username}" references unknown categorySlug "${creator.categorySlug}".`
-      );
-    } else {
-      if (creator.category !== cat.name) {
-        errors.push(
-          `Creator "@${creator.username}" category name "${creator.category}" does not match "${cat.name}".`
-        );
-      }
-      if (!cat.creatorUsernames.includes(creator.username)) {
-        errors.push(
-          `Creator "@${creator.username}" is missing from category "${cat.slug}" creatorUsernames.`
-        );
-      }
-    }
-  }
-
-  for (const cat of CATEGORIES) {
-    for (const handle of cat.creatorUsernames) {
-      const record = creatorMap.get(handle.toLowerCase());
-      if (!record) {
-        errors.push(
-          `Category "${cat.slug}" lists unknown creator "@${handle}" in creatorUsernames.`
-        );
-      } else if (record.categorySlug !== cat.slug) {
-        errors.push(
-          `Category "${cat.slug}" lists "@${handle}", whose categorySlug is "${record.categorySlug}".`
-        );
-      }
-    }
-  }
-
-  return {
-    valid: errors.length === 0,
-    errors,
-  };
+  const seen = new Set<string>([
+    clean,
+    ...sameCategory.map((c) => c.username.toLowerCase()),
+  ]);
+  const fallback = CREATORS.filter((c) => !seen.has(c.username.toLowerCase()));
+  return [...sameCategory, ...fallback].slice(0, limit);
 }

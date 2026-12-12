@@ -1,16 +1,13 @@
+// File: components/CreatorsDirectoryView.tsx
 'use client';
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Search, ChevronRight, Compass, BarChart3 } from 'lucide-react';
+import { Search, ChevronRight } from 'lucide-react';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import AdSlot from '@/components/AdSlot';
 import { CREATORS, CATEGORIES } from '@/lib/creators-data';
 import { useI18n } from '@/lib/i18n/context';
-
-const CANONICAL_BASE_URL = (
-  process.env.NEXT_PUBLIC_APP_URL || 'https://tikprofilesviewer.com'
-).replace(/\/+$/, '');
 
 const CATEGORY_TRANSLATION_MAP: Record<string, string> = {
   comedy: 'niches.c1',
@@ -41,20 +38,12 @@ export default function CreatorsDirectoryView() {
     return matchesCategory && matchesSearch;
   });
 
-  const activeCategoryObj =
-    selectedCategory !== 'all'
-      ? CATEGORIES.find((cat) => cat.slug === selectedCategory)
-      : undefined;
-  const activeCategoryLabel = activeCategoryObj
-    ? t(CATEGORY_TRANSLATION_MAP[activeCategoryObj.slug] || activeCategoryObj.name)
-    : '';
-
   const collectionSchema = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     name: t('page.creators.title'),
     description: t('page.creators.subtitle'),
-    url: `${CANONICAL_BASE_URL}${localizeHref('/creators')}`,
+    url: `https://tikprofilesviewer.com${localizeHref('/creators')}`,
   };
 
   const translateCountry = (country: string): string => {
@@ -73,14 +62,7 @@ export default function CreatorsDirectoryView() {
       {/* Unified Gradient Header Band */}
       <section className="w-full hero-studio-backdrop border-b border-[var(--border-subtle)] -mt-16 pt-22 pb-8 sm:pt-26 sm:pb-10">
         <div className="max-w-[980px] mx-auto px-4 sm:px-6">
-          <Breadcrumbs
-            items={[
-              {
-                label: t('breadcrumb.topCreators'),
-                translationKey: 'breadcrumb.topCreators',
-              },
-            ]}
-          />
+          <Breadcrumbs items={[{ label: t('page.creators.title') }]} />
 
           <div className="text-center max-w-2xl mx-auto mt-3">
             <h1 className="text-[length:var(--h1-size)] font-bold text-[var(--ink-primary)] tracking-tight leading-tight">
@@ -97,7 +79,7 @@ export default function CreatorsDirectoryView() {
         <AdSlot placement="header" />
 
         {/* Filter & Search Bar */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-3 mb-4 bg-[var(--surface-elevated)] border border-[var(--border-subtle)] p-3 rounded-xl shadow-[var(--shadow-card)]">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-3 mb-6 bg-[var(--surface-elevated)] border border-[var(--border-subtle)] p-3 rounded-xl shadow-[var(--shadow-card)]">
           <div className="relative w-full md:max-w-xs">
             <Search className="w-3.5 h-3.5 text-[var(--ink-muted)] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
@@ -143,29 +125,13 @@ export default function CreatorsDirectoryView() {
           </div>
         </div>
 
-        {/* Active Category Hub Callout */}
-        {activeCategoryObj && (
-          <div className="mb-5 px-4 py-2.5 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border-subtle)] flex items-center justify-between gap-3 text-xs">
-            <span className="font-semibold text-[var(--ink-secondary)] truncate">
-              {activeCategoryLabel}
-            </span>
-            <Link
-              href={localizeHref(`/category/${activeCategoryObj.slug}`)}
-              className="inline-flex items-center gap-1 font-bold text-[var(--accent-cyan-text)] hover:underline shrink-0"
-            >
-              <span>{t('page.categories.browse', { name: activeCategoryLabel })}</span>
-              <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" />
-            </Link>
-          </div>
-        )}
-
         {/* Compact Creators Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4 mb-10">
           {filteredCreators.map((creator, index) => (
             <Link
               key={creator.username}
               href={localizeHref(`/profile/${creator.username}`)}
-              className="group p-4 rounded-xl bg-[var(--surface-elevated)] hover:bg-[var(--pastel-blue)] border border-[var(--border-subtle)] hover:border-[var(--accent-cyan)] shadow-[var(--shadow-card)] transition-colors duration-150 flex flex-col justify-between focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+              className="group p-4 rounded-xl bg-[var(--surface-elevated)] hover:bg-[var(--pastel-blue)] border border-[var(--border-subtle)] hover:border-[var(--accent-cyan)] shadow-[var(--shadow-card)] transition-colors duration-150 flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-start gap-3">
@@ -262,99 +228,6 @@ export default function CreatorsDirectoryView() {
             </p>
           </div>
         )}
-
-        {/* Crawlable Category Hubs & Profile Lookup Tools */}
-        <section className="p-5 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] space-y-5 mb-8">
-          <div className="flex items-center justify-between gap-3 pb-3 border-b border-[var(--border-subtle)]">
-            <h2 className="text-sm sm:text-base font-bold text-[var(--ink-primary)]">
-              {t('niches.title')}
-            </h2>
-            <Link
-              href={localizeHref('/categories')}
-              className="text-xs font-bold text-[var(--accent-cyan-text)] hover:underline inline-flex items-center gap-1 shrink-0"
-            >
-              <span>{t('niches.allCategories')}</span>
-              <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
-            {CATEGORIES.map((cat) => {
-              const catKey = CATEGORY_TRANSLATION_MAP[cat.slug];
-              const label = catKey ? t(catKey) : cat.name;
-              return (
-                <Link
-                  key={cat.slug}
-                  href={localizeHref(`/category/${cat.slug}`)}
-                  className="p-3 rounded-lg bg-[var(--surface-canvas)] hover:bg-[var(--pastel-blue)] border border-[var(--border-subtle)] hover:border-[var(--accent-cyan)] transition-colors flex flex-col justify-between gap-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
-                >
-                  <span className="text-xs font-bold text-[var(--ink-primary)] line-clamp-1">
-                    {label}
-                  </span>
-                  <span className="text-[11px] font-mono text-[var(--ink-muted)] tabular-nums">
-                    {t('niches.creatorsCount', { count: cat.creatorUsernames.length })}
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
-
-          <div className="pt-3 border-t border-[var(--border-subtle)] grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <Link
-              href={localizeHref('/tiktok-profile-viewer')}
-              className="min-h-[54px] p-3.5 rounded-xl bg-[var(--surface-canvas)] hover:bg-[var(--pastel-blue)] border border-[var(--border-subtle)] hover:border-[var(--accent-cyan)] flex items-center justify-between gap-2.5 transition-colors group"
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <Compass className="w-4 h-4 text-[var(--accent-primary-text)] shrink-0" />
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-[var(--ink-primary)] truncate">
-                    {t('nav.tool.viewer.label')}
-                  </div>
-                  <div className="text-[11px] text-[var(--ink-muted)] truncate">
-                    {t('nav.tool.viewer.desc')}
-                  </div>
-                </div>
-              </div>
-              <ChevronRight className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0 rtl:rotate-180" />
-            </Link>
-
-            <Link
-              href={localizeHref('/tiktok-username-search')}
-              className="min-h-[54px] p-3.5 rounded-xl bg-[var(--surface-canvas)] hover:bg-[var(--pastel-blue)] border border-[var(--border-subtle)] hover:border-[var(--accent-cyan)] flex items-center justify-between gap-2.5 transition-colors group"
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <Search className="w-4 h-4 text-[var(--accent-cyan-text)] shrink-0" />
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-[var(--ink-primary)] truncate">
-                    {t('page.usernameSearch.crumb')}
-                  </div>
-                  <div className="text-[11px] text-[var(--ink-muted)] truncate">
-                    {t('page.usernameSearch.bandSubtitle')}
-                  </div>
-                </div>
-              </div>
-              <ChevronRight className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0 rtl:rotate-180" />
-            </Link>
-
-            <Link
-              href={localizeHref('/tiktok-analytics')}
-              className="min-h-[54px] p-3.5 rounded-xl bg-[var(--surface-canvas)] hover:bg-[var(--pastel-blue)] border border-[var(--border-subtle)] hover:border-[var(--accent-cyan)] flex items-center justify-between gap-2.5 transition-colors group"
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <BarChart3 className="w-4 h-4 text-[var(--accent-cyan-text)] shrink-0" />
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-[var(--ink-primary)] truncate">
-                    {t('nav.tool.analytics.label')}
-                  </div>
-                  <div className="text-[11px] text-[var(--ink-muted)] truncate">
-                    {t('nav.tool.analytics.desc')}
-                  </div>
-                </div>
-              </div>
-              <ChevronRight className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0 rtl:rotate-180" />
-            </Link>
-          </div>
-        </section>
 
         <AdSlot placement="footer" />
       </div>

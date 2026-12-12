@@ -1,3 +1,4 @@
+// File: components/HomeLowerSections.tsx
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import HowToUseSteps from '@/components/HowToUseSteps';
@@ -7,7 +8,6 @@ import FaqSection from '@/components/FaqSection';
 import AdSlot from '@/components/AdSlot';
 import { MotionFadeIn } from '@/components/MotionPrimitives';
 import { CREATORS } from '@/lib/creators-data';
-import { getAllGuideDocs } from '@/lib/guides-data-b';
 import { getLocaleDictionaries } from '@/lib/i18n/server';
 import {
   interpolateTemplate,
@@ -34,9 +34,6 @@ interface HomeGeoCopy {
   colFormat: string;
   colLogin: string;
   noLogin: string;
-  guidesHeading: string;
-  guidesSubtitle: string;
-  readGuideLabel: string;
   rows: {
     feature: string;
     supported: string;
@@ -55,10 +52,6 @@ const HOME_GEO_COPY: Record<LanguageCode, HomeGeoCopy> = {
     colFormat: 'Output Format',
     colLogin: 'Login Needed',
     noLogin: 'No',
-    guidesHeading: 'Account Privacy & Viewing Guides',
-    guidesSubtitle:
-      'Understand guest browsing rules, profile view privacy, public vs. private limits, and loading fixes.',
-    readGuideLabel: 'Read guide',
     rows: [
       {
         feature: 'Profile Viewer',
@@ -92,10 +85,6 @@ const HOME_GEO_COPY: Record<LanguageCode, HomeGeoCopy> = {
     colFormat: 'صيغة الحفظ',
     colLogin: 'تسجيل الدخول',
     noLogin: 'لا',
-    guidesHeading: 'أدلة التصفح وخصوصية الحسابات',
-    guidesSubtitle:
-      'تعرف على قواعد التصفح بدون حساب، وخصوصية مشاهدات الملف، والفرق بين الحسابات العامة والخاصة، وحلول التحميل.',
-    readGuideLabel: 'اقرأ الدليل',
     rows: [
       {
         feature: 'عارض الملفات',
@@ -129,10 +118,6 @@ const HOME_GEO_COPY: Record<LanguageCode, HomeGeoCopy> = {
     colFormat: 'Format de sortie',
     colLogin: 'Connexion requise',
     noLogin: 'Non',
-    guidesHeading: 'Guides de Navigation & Confidentialité',
-    guidesSubtitle:
-      'Comprenez les règles d’accès sans compte, la confidentialité des vues de profil, public vs privé et le dépannage.',
-    readGuideLabel: 'Lire le guide',
     rows: [
       {
         feature: 'Visionneuse de profil',
@@ -166,10 +151,6 @@ const HOME_GEO_COPY: Record<LanguageCode, HomeGeoCopy> = {
     colFormat: 'Formato de salida',
     colLogin: 'Requiere cuenta',
     noLogin: 'No',
-    guidesHeading: 'Guías de Privacidad y Uso Sin Cuenta',
-    guidesSubtitle:
-      'Consulta las reglas para ver TikTok sin cuenta, la privacidad de visitas al perfil, cuentas públicas frente a privadas y soluciones.',
-    readGuideLabel: 'Leer guía',
     rows: [
       {
         feature: 'Visor de perfiles',
@@ -203,10 +184,6 @@ const HOME_GEO_COPY: Record<LanguageCode, HomeGeoCopy> = {
     colFormat: 'Ausgabeformat',
     colLogin: 'Login nötig',
     noLogin: 'Nein',
-    guidesHeading: 'Leitfäden zu Privatsphäre & Nutzung ohne Konto',
-    guidesSubtitle:
-      'Verstehen Sie Regeln ohne Login, Profilaufruf-Datenschutz, öffentliche vs. private Konten und Fehlerbehebung.',
-    readGuideLabel: 'Leitfaden lesen',
     rows: [
       {
         feature: 'Profil-Viewer',
@@ -240,10 +217,6 @@ const HOME_GEO_COPY: Record<LanguageCode, HomeGeoCopy> = {
     colFormat: 'Формат',
     colLogin: 'Нужен вход',
     noLogin: 'Нет',
-    guidesHeading: 'Руководства по приватному просмотру',
-    guidesSubtitle:
-      'Узнайте правила просмотра без аккаунта, когда видны визиты профиля, отличия приватных аккаунтов и решения ошибок.',
-    readGuideLabel: 'Читать гид',
     rows: [
       {
         feature: 'Просмотр профиля',
@@ -277,10 +250,6 @@ const HOME_GEO_COPY: Record<LanguageCode, HomeGeoCopy> = {
     colFormat: '输出格式',
     colLogin: '需要登录',
     noLogin: '不需要',
-    guidesHeading: '免账号浏览与隐私解答指南',
-    guidesSubtitle:
-      '了解免登录访问规则、主页浏览记录隐私、公开与私密账号区别及加载故障排查。',
-    readGuideLabel: '阅读指南',
     rows: [
       {
         feature: '主页查看器',
@@ -314,10 +283,6 @@ const HOME_GEO_COPY: Record<LanguageCode, HomeGeoCopy> = {
     colFormat: 'Formato de saída',
     colLogin: 'Precisa login',
     noLogin: 'Não',
-    guidesHeading: 'Guias de Privacidade e Acesso Sem Conta',
-    guidesSubtitle:
-      'Entenda as regras para ver o TikTok sem conta, privacidade de visitas, contas públicas vs. privadas e soluções.',
-    readGuideLabel: 'Ler guia',
     rows: [
       {
         feature: 'Visualizador de perfil',
@@ -351,10 +316,6 @@ const HOME_GEO_COPY: Record<LanguageCode, HomeGeoCopy> = {
     colFormat: 'פורמט פלט',
     colLogin: 'נדרשת התחברות',
     noLogin: 'לא',
-    guidesHeading: 'מדריכי פרטיות וצפייה ללא חשבון',
-    guidesSubtitle:
-      'הבינו כללי גלישה ללא התחברות, פרטיות צפיות בפרופיל, ההבדל בין חשבון ציבורי לפרטי ופתרון תקלות.',
-    readGuideLabel: 'קרא מדריך',
     rows: [
       {
         feature: 'מציג פרופילים',
@@ -388,10 +349,6 @@ const HOME_GEO_COPY: Record<LanguageCode, HomeGeoCopy> = {
     colFormat: 'आउटपुट फॉर्मेट',
     colLogin: 'लॉगिन ज़रूरी',
     noLogin: 'नहीं',
-    guidesHeading: 'बिना अकाउंट देखने और गोपनीयता गाइड',
-    guidesSubtitle:
-      'बिना लॉगिन देखने के नियम, प्रोफाइल विज़िट गोपनीयता, पब्लिक बनाम प्राइवेट अकाउंट और लोडिंग समस्या समाधान समझें।',
-    readGuideLabel: 'गाइड पढ़ें',
     rows: [
       {
         feature: 'प्रोफाइल व्यूअर',
@@ -425,7 +382,6 @@ export default async function HomeLowerSections() {
     interpolateTemplate(uiDict[key] ?? pageDict[key] ?? key, vars);
 
   const featuredCreators = CREATORS.slice(0, 6);
-  const guideDocs = getAllGuideDocs(lang);
   const geoCopy = HOME_GEO_COPY[lang] || HOME_GEO_COPY.en;
 
   const formattedUpdatedDate = new Intl.DateTimeFormat(lang, {
@@ -665,47 +621,9 @@ export default async function HomeLowerSections() {
         </MotionFadeIn>
       </section>
 
-      {/* Band 6: Guides, AdSlot & FAQ */}
+      {/* Band 6: AdSlot & FAQ */}
       <section className="w-full bg-[var(--surface-elevated)] py-12 sm:py-16">
-        <MotionFadeIn inView className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
-          <div>
-            <div className="text-center max-w-2xl mx-auto mb-7">
-              <h2 className="text-2xl sm:text-3xl font-bold text-[var(--ink-primary)] tracking-tight">
-                {geoCopy.guidesHeading}
-              </h2>
-              <p className="text-sm text-[var(--ink-secondary)] mt-2 leading-relaxed">
-                {geoCopy.guidesSubtitle}
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-              {guideDocs.map((guide, idx) => (
-                <Link
-                  key={guide.slug}
-                  href={localizeHref(`/${guide.slug}`, lang)}
-                  className="group p-4 rounded-xl bg-[var(--surface-canvas)] hover:bg-[var(--pastel-blue)] border border-[var(--border-subtle)] hover:border-[var(--accent-cyan)] shadow-[var(--shadow-card)] transition-colors duration-150 flex flex-col justify-between min-h-[144px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
-                >
-                  <div>
-                    <span className="inline-block text-[11px] font-mono font-bold text-[var(--ink-muted)] group-hover:text-[var(--accent-cyan-text)] tabular-nums mb-2 transition-colors duration-150">
-                      {String(idx + 1).padStart(2, '0')}
-                    </span>
-                    <h3 className="text-sm font-bold text-[var(--ink-primary)] group-hover:text-[var(--accent-cyan-text)] transition-colors duration-150 line-clamp-2 leading-snug">
-                      {guide.navLabel}
-                    </h3>
-                    <p className="text-xs text-[var(--ink-secondary)] leading-snug line-clamp-2 mt-1.5">
-                      {guide.subtitle}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center justify-between pt-3 mt-3 border-t border-[var(--border-subtle)] text-xs font-semibold text-[var(--ink-primary)] group-hover:text-[var(--accent-cyan-text)] transition-colors duration-150">
-                    <span>{geoCopy.readGuideLabel}</span>
-                    <ChevronRight className="w-3.5 h-3.5 text-[var(--ink-muted)] group-hover:text-[var(--accent-cyan-text)] transition-colors duration-150 rtl:rotate-180" />
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-
+        <MotionFadeIn inView className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
           <AdSlot placement="footer" />
           <FaqSection />
         </MotionFadeIn>

@@ -167,65 +167,6 @@ export const EN_PAGES: TranslationMap = {
   'page.videoDl.q3': 'Does it work on phones and computers?',
   'page.videoDl.a3': 'Yes. It works in any web browser on iPhone, Android, Mac, and Windows PC.',
 
-  'page.videoViewer.crumb': 'TikTok Video Viewer',
-  'page.videoViewer.title': 'TikTok Video Viewer: Watch Videos Without an Account or App',
-  'page.videoViewer.subtitle':
-    'Paste any public TikTok video link or username to watch videos online in your browser with no account, no app install, and no login.',
-  'page.videoViewer.bandTitle': 'Watch Public TikTok Videos in Your Browser',
-  'page.videoViewer.bandSubtitle':
-    'Stream shared TikTok links and creator feeds without installing the mobile app.',
-  'page.videoViewer.f1Title': 'Works With Shared Links',
-  'page.videoViewer.f1Desc':
-    'Paste full tiktok.com video URLs or short vm.tiktok.com links from messages to start playback immediately.',
-  'page.videoViewer.f2Title': 'No App or Login Wall',
-  'page.videoViewer.f2Desc':
-    'Skip mobile app install banners and watch public clips smoothly inside Safari, Chrome, Firefox, or Edge.',
-  'page.videoViewer.f3Title': 'Optional HD Save & Audio',
-  'page.videoViewer.f3Desc':
-    'Watch online right in the modal player or save clean MP4 video and MP3 audio whenever you want offline access.',
-  'page.videoViewer.faqHeading': 'TikTok Video Viewer FAQs',
-  'page.videoViewer.q1': 'Can I watch a TikTok link without installing the TikTok app?',
-  'page.videoViewer.a1':
-    'Yes. Paste any public tiktok.com, vm.tiktok.com, or vt.tiktok.com video link into the search bar above to stream the clip right inside your browser.',
-  'page.videoViewer.q2': 'Do I need to sign in to watch public TikTok videos here?',
-  'page.videoViewer.a2':
-    'No. You never need a TikTok account or password. Just note that private, friends-only, and deleted videos cannot be watched.',
-  'page.videoViewer.q3': 'Does the creator see my name when I watch a public video?',
-  'page.videoViewer.a3':
-    'No. Because you are not logged into a TikTok account, no personal viewer identity is sent to the creator account.',
-
-  'page.usernameSearch.crumb': 'TikTok Username Search',
-  'page.usernameSearch.title': 'TikTok Username Search: Find Public Profiles & Info',
-  'page.usernameSearch.subtitle':
-    'Look up any public TikTok handle without an account. View bio, verified badge, follower stats, public status, and recent uploads.',
-  'page.usernameSearch.bandTitle': 'Verify Handles & Public Profile Information',
-  'page.usernameSearch.bandSubtitle':
-    'Check public account details before trusting a profile or sharing a link.',
-  'page.usernameSearch.f1Title': 'Handle & Account Status',
-  'page.usernameSearch.f1Desc':
-    'See whether a @username points to an active public profile or a private account without opening TikTok.',
-  'page.usernameSearch.f2Title': 'Full Public Profile Card',
-  'page.usernameSearch.f2Desc':
-    'Inspect display name, bio text, verified badge, avatar, followers, following, total likes, and published video count.',
-  'page.usernameSearch.f3Title': 'Spot Copycat Accounts',
-  'page.usernameSearch.f3Desc':
-    'Check exact handle spelling, verification badge, follower counts, and recent videos to distinguish official creators from clones.',
-  'page.usernameSearch.faqHeading': 'TikTok Username Search FAQs',
-  'page.usernameSearch.q1': 'How do I find a TikTok user by username without an account?',
-  'page.usernameSearch.a1':
-    'Type the exact @username or profile link into the search bar above. The viewer loads public profile details and recent public videos immediately.',
-  'page.usernameSearch.q2': 'What profile information can this username lookup show?',
-  'page.usernameSearch.a2':
-    'It displays only public profile data: display name, @handle, bio, verified badge, public/private status, avatar, follower/like counts, and public posts.',
-  'page.usernameSearch.q3': 'Why did a TikTok username return not found or private?',
-  'page.usernameSearch.a3':
-    'The creator may have changed their @handle, set the account to Private, deleted the profile, or used a display name instead of the exact @username.',
-
-  'page.noAccountGuide.crumb': 'View TikTok Without Account Guide',
-  'page.noAccountGuide.title': 'View TikTok Without an Account: Rules & Troubleshooting',
-  'page.noAccountGuide.subtitle':
-    'Learn how viewing public TikTok profiles works without logging in, how Profile View History works, and how to fix common lookup errors.',
-
   'page.mp3Dl.crumb': 'TikTok Audio MP3 Downloader',
   'page.mp3Dl.title': 'Free TikTok MP3 Audio Extractor & Sound Downloader',
   'page.mp3Dl.subtitle':

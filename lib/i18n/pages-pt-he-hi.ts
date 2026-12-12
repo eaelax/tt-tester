@@ -154,65 +154,6 @@ export const PT_PAGES: TranslationMap = {
   'page.videoDl.q3': 'Funciona em celulares e computadores?',
   'page.videoDl.a3': 'Sim. Funciona em qualquer navegador no iPhone, Android, Mac e Windows.',
 
-  'page.videoViewer.crumb': 'Visualizador de Vídeos TikTok',
-  'page.videoViewer.title': 'Visualizador de Vídeos TikTok: Ver Sem Conta ou App',
-  'page.videoViewer.subtitle':
-    'Cole qualquer link público de vídeo do TikTok ou usuário para assistir direto no navegador sem conta, sem aplicativo e sem login.',
-  'page.videoViewer.bandTitle': 'Assista Vídeos Públicos do TikTok no Navegador',
-  'page.videoViewer.bandSubtitle':
-    'Reproduza links compartilhados do TikTok e feeds públicos sem instalar o app no celular.',
-  'page.videoViewer.f1Title': 'Funciona com Links Compartilhados',
-  'page.videoViewer.f1Desc':
-    'Cole URLs completas tiktok.com ou links curtos vm.tiktok.com recebidos por mensagem para assistir na hora.',
-  'page.videoViewer.f2Title': 'Sem App nem Barreira de Login',
-  'page.videoViewer.f2Desc':
-    'Pule avisos de instalação de app e assista a clipes públicos com fluidez no Safari, Chrome, Firefox ou Edge.',
-  'page.videoViewer.f3Title': 'Opção de Salvar MP4 e Áudio MP3',
-  'page.videoViewer.f3Desc':
-    'Assista online direto no player ou baixe o vídeo MP4 limpo e áudio MP3 quando quiser ver offline.',
-  'page.videoViewer.faqHeading': 'Perguntas sobre o Visualizador de Vídeos',
-  'page.videoViewer.q1': 'Posso assistir a um link do TikTok sem instalar o aplicativo?',
-  'page.videoViewer.a1':
-    'Sim. Cole qualquer link público tiktok.com, vm.tiktok.com ou vt.tiktok.com acima para assistir no navegador.',
-  'page.videoViewer.q2': 'Preciso fazer login para ver vídeos públicos aqui?',
-  'page.videoViewer.a2':
-    'Não. Você nunca precisa de conta ou senha, mas vídeos privados ou apagados não podem ser exibidos.',
-  'page.videoViewer.q3': 'O criador vê meu nome quando assisto a um vídeo público?',
-  'page.videoViewer.a3':
-    'Não. Como não há login em conta do TikTok, nenhuma identidade pessoal de visitante é enviada ao criador.',
-
-  'page.usernameSearch.crumb': 'Busca por Usuário TikTok',
-  'page.usernameSearch.title': 'Busca por Usuário TikTok: Perfis e Dados Públicos',
-  'page.usernameSearch.subtitle':
-    'Pesquise qualquer @usuário público do TikTok sem conta. Veja bio, selo verificado, seguidores, status público e postagens recentes.',
-  'page.usernameSearch.bandTitle': 'Verifique Usuários e Dados de Perfis Públicos',
-  'page.usernameSearch.bandSubtitle':
-    'Confira os detalhes públicos de uma conta antes de confiar em um perfil ou compartilhar o link.',
-  'page.usernameSearch.f1Title': 'Status do Usuário e da Conta',
-  'page.usernameSearch.f1Desc':
-    'Descubra se um @usuário leva a um perfil público ativo ou a uma conta privada sem abrir o TikTok.',
-  'page.usernameSearch.f2Title': 'Cartão Completo do Perfil Público',
-  'page.usernameSearch.f2Desc':
-    'Consulte nome exibido, bio, selo verificado, avatar, seguidores, seguindo, curtidas totais e contagem de vídeos.',
-  'page.usernameSearch.f3Title': 'Identifique Contas Falsas',
-  'page.usernameSearch.f3Desc':
-    'Confira a grafia exata do @usuário, o selo de verificação e os vídeos recentes para diferenciar perfis oficiais de cópias.',
-  'page.usernameSearch.faqHeading': 'Perguntas sobre Busca por Usuário',
-  'page.usernameSearch.q1': 'Como encontrar um usuário do TikTok sem ter conta?',
-  'page.usernameSearch.a1':
-    'Digite o @usuário exato ou link do perfil na barra acima para carregar detalhes públicos e vídeos recentes imediatamente.',
-  'page.usernameSearch.q2': 'Quais informações essa busca por usuário exibe?',
-  'page.usernameSearch.a2':
-    'Apenas dados públicos: nome, @usuário, bio, verificação, status público ou privado, avatar e contagens públicas.',
-  'page.usernameSearch.q3': 'Por que uma busca retornou perfil não encontrado ou privado?',
-  'page.usernameSearch.a3':
-    'O criador pode ter mudado o @usuário, alterado a conta para Privada, excluído o perfil ou você usou o nome de exibição em vez do @usuário.',
-
-  'page.noAccountGuide.crumb': 'Guia Ver TikTok Sem Conta',
-  'page.noAccountGuide.title': 'Ver TikTok Sem Conta: Regras, Limites e Soluções',
-  'page.noAccountGuide.subtitle':
-    'Entenda como funciona ver perfis públicos sem login, o histórico de visitas e como resolver erros comuns de busca.',
-
   'page.mp3Dl.crumb': 'Baixador de Áudio MP3 TikTok',
   'page.mp3Dl.title': 'Extrator de Áudio MP3 do TikTok Grátis e Baixador de Sons',
   'page.mp3Dl.subtitle': 'Extraia e baixe faixas MP3 de música e voz original de qualquer vídeo público grátis sem login.',
@@ -561,65 +502,6 @@ export const HE_PAGES: TranslationMap = {
   'page.videoDl.q3': 'האם זה עובד בטלפונים ובמחשבים?',
   'page.videoDl.a3': 'כן, בכל דפדפן מודרני ב-iPhone, Android, Mac ו-Windows.',
 
-  'page.videoViewer.crumb': 'נגן סרטוני טיקטוק',
-  'page.videoViewer.title': 'צפייה בסרטוני טיקטוק ללא חשבון וללא אפליקציה',
-  'page.videoViewer.subtitle':
-    'הדבק כל קישור לסרטון טיקטוק ציבורי או שם משתמש כדי לצפות בדפדפן ללא חשבון, ללא התקנת אפליקציה וללא התחברות.',
-  'page.videoViewer.bandTitle': 'צפייה בסרטוני טיקטוק ציבוריים בדפדפן',
-  'page.videoViewer.bandSubtitle':
-    'נגן קישורים משותפים ופידים ציבוריים מבלי להתקין את האפליקציה לנייד.',
-  'page.videoViewer.f1Title': 'תמיכה בקישורים משותפים',
-  'page.videoViewer.f1Desc':
-    'הדבק קישורי tiktok.com מלאים או קישורי vm.tiktok.com קצרים מהודעות להפעלה מיידית.',
-  'page.videoViewer.f2Title': 'ללא אפליקציה וחומת התחברות',
-  'page.videoViewer.f2Desc':
-    'דלג על בקשות התקנת אפליקציה וצפה בסרטונים ציבוריים בצורה חלקה ב-Safari, Chrome, Firefox או Edge.',
-  'page.videoViewer.f3Title': 'אפשרות שמירת HD ו-MP3',
-  'page.videoViewer.f3Desc':
-    'צפה ישירות בנגן המובנה או שמור קובץ MP4 נקי ואודיו MP3 לצפייה במצב לא מקוון.',
-  'page.videoViewer.faqHeading': 'שאלות על נגן הווידאו בטיקטוק',
-  'page.videoViewer.q1': 'האם אפשר לפתוח קישור טיקטוק בלי להתקין את האפליקציה?',
-  'page.videoViewer.a1':
-    'כן. הדבק כל קישור ציבורי של tiktok.com, vm.tiktok.com או vt.tiktok.com בשורה למעלה לצפייה בדפדפן.',
-  'page.videoViewer.q2': 'האם צריך להתחבר כדי לצפות כאן בסרטונים ציבוריים?',
-  'page.videoViewer.a2':
-    'לא. אין צורך בחשבון או בסיסמה, אך סרטונים פרטיים או מחוקים אינם זמינים.',
-  'page.videoViewer.q3': 'האם היוצר רואה את שמי כשאני צופה בסרטון ציבורי?',
-  'page.videoViewer.a3':
-    'לא. מכיוון שאינך מחובר לחשבון טיקטוק, לא נשלחת ליוצר שום זהות צופה.',
-
-  'page.usernameSearch.crumb': 'חיפוש משתמש טיקטוק',
-  'page.usernameSearch.title': 'חיפוש משתמש טיקטוק לפי כינוי ומידע ציבורי',
-  'page.usernameSearch.subtitle':
-    'חפש כל שם משתמש ציבורי בטיקטוק ללא חשבון. בדוק ביוגרפיה, תג אימות, עוקבים, סטטוס ציבורי והעלאות אחרונות.',
-  'page.usernameSearch.bandTitle': 'אימות כינויים ופרטי פרופיל ציבוריים',
-  'page.usernameSearch.bandSubtitle':
-    'בדוק נתוני פרופיל ציבוריים לפני שיתוף קישור או הסתמכות על חשבון.',
-  'page.usernameSearch.f1Title': 'סטטוס חשבון וכינוי',
-  'page.usernameSearch.f1Desc':
-    'בדוק ללא פתיחת טיקטוק אם @username מוביל לפרופיל ציבורי פעיל או לחשבון פרטי.',
-  'page.usernameSearch.f2Title': 'כרטיס פרופיל ציבורי מלא',
-  'page.usernameSearch.f2Desc':
-    'צפה בשם תצוגה, ביוגרפיה, תג אימות, אווטר, עוקבים, נעקבים, לייקים ומספר סרטונים.',
-  'page.usernameSearch.f3Title': 'זיהוי חשבונות מתחזים',
-  'page.usernameSearch.f3Desc':
-    'השווה איות מדויק של הכינוי, סימון אימות וסרטונים אחרונים כדי להבחין בין חשבון רשמי לחיקוי.',
-  'page.usernameSearch.faqHeading': 'שאלות על חיפוש לפי שם משתמש',
-  'page.usernameSearch.q1': 'איך מוצאים משתמש בטיקטוק לפי כינוי ללא חשבון?',
-  'page.usernameSearch.a1':
-    'הזן את ה-@username המדויק או קישור הפרופיל למעלה לטעינה מיידית של הפרטים הציבוריים והסרטונים.',
-  'page.usernameSearch.q2': 'איזה מידע חיפוש השמות מציג?',
-  'page.usernameSearch.a2':
-    'נתונים ציבוריים בלבד: שם, כינוי, ביוגרפיה, תג אימות, מצב ציבורי או פרטי, אווטר וספירות פומביות.',
-  'page.usernameSearch.q3': 'מדוע התקבלה הודעה שהפרופיל לא נמצא או פרטי?',
-  'page.usernameSearch.a3':
-    'ייתכן שהיוצר שינה כינוי, העביר את החשבון לפרטי, מחק אותו או שהוזן שם תצוגה במקום כינוי מדויק.',
-
-  'page.noAccountGuide.crumb': 'מדריך צפייה ללא חשבון',
-  'page.noAccountGuide.title': 'מדריך צפייה בטיקטוק ללא חשבון: כללים ופתרונות',
-  'page.noAccountGuide.subtitle':
-    'למד כיצד פועלת צפייה בפרופילים ציבוריים ללא התחברות, כללי היסטוריית צפיות ופתרון תקלות חיפוש.',
-
   'page.mp3Dl.crumb': 'מוריד אודיו MP3 לטיקטוק',
   'page.mp3Dl.title': 'מחלץ אודיו MP3 מטיקטוק בחינם ומוריד צלילים',
   'page.mp3Dl.subtitle': 'חלץ והורד רצועות MP3 נקיות של מוזיקה וקול מקורי מכל סרטון ציבורי בחינם ללא התחברות.',
@@ -966,65 +848,6 @@ export const HI_PAGES: TranslationMap = {
   'page.videoDl.a2': 'हाँ, बिना किसी शुल्क के 100% मुफ्त।',
   'page.videoDl.q3': 'क्या यह फोन और कंप्यूटर पर चलता है?',
   'page.videoDl.a3': 'हाँ, iPhone, Android, Mac और Windows के किसी भी ब्राउज़र में।',
-
-  'page.videoViewer.crumb': 'TikTok वीडियो व्यूअर',
-  'page.videoViewer.title': 'TikTok वीडियो व्यूअर: बिना अकाउंट और ऐप के देखें',
-  'page.videoViewer.subtitle':
-    'बिना अकाउंट, बिना ऐप इंस्टॉल और बिना लॉगिन अपने ब्राउज़र में ऑनलाइन वीडियो देखने के लिए कोई भी पब्लिक TikTok लिंक या यूज़रनेम पेस्ट करें।',
-  'page.videoViewer.bandTitle': 'अपने ब्राउज़र में पब्लिक TikTok वीडियो देखें',
-  'page.videoViewer.bandSubtitle':
-    'मोबाइल ऐप इंस्टॉल किए बिना शेयर किए गए वीडियो लिंक और क्रिएटर फीड चलाएं।',
-  'page.videoViewer.f1Title': 'शेयर किए गए लिंक सपोर्ट',
-  'page.videoViewer.f1Desc':
-    'तुरंत प्लेबैक शुरू करने के लिए संदेशों से मिले tiktok.com लिंक या छोटे vm.tiktok.com URL पेस्ट करें।',
-  'page.videoViewer.f2Title': 'कोई ऐप या लॉगिन बाधा नहीं',
-  'page.videoViewer.f2Desc':
-    'ऐप डाउनलोड पॉप-अप छोड़ें और Safari, Chrome, Firefox या Edge में पब्लिक क्लिप आराम से देखें।',
-  'page.videoViewer.f3Title': 'वैकल्पिक HD MP4 और MP3 सेव',
-  'page.videoViewer.f3Desc':
-    'सीधे प्लेयर में ऑनलाइन देखें या ऑफलाइन देखने के लिए साफ MP4 वीडियो और MP3 ऑडियो सेव करें।',
-  'page.videoViewer.faqHeading': 'TikTok वीडियो व्यूअर प्रश्न',
-  'page.videoViewer.q1': 'क्या मैं TikTok ऐप इंस्टॉल किए बिना वीडियो लिंक देख सकता हूँ?',
-  'page.videoViewer.a1':
-    'हाँ। ब्राउज़र में चलाने के लिए ऊपर सर्च बार में कोई भी पब्लिक tiktok.com, vm.tiktok.com या vt.tiktok.com लिंक पेस्ट करें।',
-  'page.videoViewer.q2': 'क्या यहाँ पब्लिक वीडियो देखने के लिए साइन-इन ज़रूरी है?',
-  'page.videoViewer.a2':
-    'नहीं। आपको कभी अकाउंट या पासवर्ड नहीं चाहिए, हालांकि प्राइवेट या हटाए गए वीडियो नहीं चलते।',
-  'page.videoViewer.q3': 'क्या पब्लिक वीडियो देखते समय क्रिएटर को मेरा नाम दिखता है?',
-  'page.videoViewer.a3':
-    'नहीं। किसी TikTok अकाउंट से लॉगिन न होने के कारण क्रिएटर को कोई दर्शक पहचान नहीं भेजी जाती।',
-
-  'page.usernameSearch.crumb': 'TikTok यूज़रनेम खोज',
-  'page.usernameSearch.title': 'TikTok यूज़रनेम खोज: पब्लिक प्रोफाइल और जानकारी',
-  'page.usernameSearch.subtitle':
-    'बिना अकाउंट किसी भी पब्लिक TikTok हैंडल को खोजें। बायो, सत्यापन बैज, फॉलोअर आंकड़े, पब्लिक स्थिति और हालिया वीडियो देखें।',
-  'page.usernameSearch.bandTitle': 'यूज़रनेम और पब्लिक प्रोफाइल जानकारी जांचें',
-  'page.usernameSearch.bandSubtitle':
-    'किसी प्रोफाइल पर भरोसा करने या लिंक शेयर करने से पहले पब्लिक विवरण जांच लें।',
-  'page.usernameSearch.f1Title': 'हैंडल और अकाउंट स्थिति',
-  'page.usernameSearch.f1Desc':
-    'TikTok खोले बिना जांचें कि कोई @username सक्रिय पब्लिक प्रोफाइल है या प्राइवेट अकाउंट।',
-  'page.usernameSearch.f2Title': 'पूरा पब्लिक प्रोफाइल कार्ड',
-  'page.usernameSearch.f2Desc':
-    'डिस्प्ले नाम, बायो, ब्लू टिक, अवतार, फॉलोअर्स, फॉलोइंग, कुल लाइक्स और वीडियो गिनती देखें।',
-  'page.usernameSearch.f3Title': 'नकली या कॉपी अकाउंट पहचानें',
-  'page.usernameSearch.f3Desc':
-    'असली और नकली प्रोफाइल में फर्क करने के लिए सही @हैंडल वर्तनी, बैज और पुराने वीडियो मिलाएं।',
-  'page.usernameSearch.faqHeading': 'यूज़रनेम खोज के प्रश्न',
-  'page.usernameSearch.q1': 'बिना अकाउंट के यूज़रनेम से TikTok यूज़र कैसे खोजें?',
-  'page.usernameSearch.a1':
-    'ऊपर सर्च बॉक्स में सटीक @username या प्रोफाइल लिंक लिखें ताकि पब्लिक विवरण और वीडियो तुरंत खुल जाएं।',
-  'page.usernameSearch.q2': 'यह यूज़रनेम सर्च कौन सी जानकारी दिखाता है?',
-  'page.usernameSearch.a2':
-    'केवल पब्लिक जानकारी: नाम, @हैंडल, बायो, सत्यापन, पब्लिक या प्राइवेट स्थिति, फोटो और गिनती।',
-  'page.usernameSearch.q3': 'किसी यूज़रनेम पर प्रोफाइल नहीं मिला या प्राइवेट क्यों दिखता है?',
-  'page.usernameSearch.a3':
-    'हो सकता है क्रिएटर ने @username बदल दिया हो, अकाउंट प्राइवेट कर दिया हो या आपने हैंडल की जगह डिस्प्ले नाम लिखा हो।',
-
-  'page.noAccountGuide.crumb': 'बिना अकाउंट TikTok गाइड',
-  'page.noAccountGuide.title': 'बिना अकाउंट TikTok देखने की गाइड: नियम और समाधान',
-  'page.noAccountGuide.subtitle':
-    'जानें बिना लॉगिन पब्लिक प्रोफाइल कैसे दिखते हैं, प्रोफाइल व्यू नियम क्या हैं और खोज की त्रुटियां कैसे ठीक करें।',
 
   'page.mp3Dl.crumb': 'TikTok MP3 डाउनलोडर',
   'page.mp3Dl.title': 'मुफ्त TikTok MP3 ऑडियो एक्सट्रैक्टर और साउंड डाउनलोडर',

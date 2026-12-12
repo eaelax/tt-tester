@@ -7,17 +7,19 @@ import {
   stripLangPrefix,
 } from '@/lib/i18n/types';
 import { API_SECURITY_HEADERS, getPageSecurityHeaders } from '@/lib/security';
-import {
-  CANONICAL_PATH_REDIRECTS,
-  INTERNAL_ROUTE_REWRITES,
-} from '@/lib/seo/registry';
+
+const ROUTE_ALIASES: Record<string, string> = {
+  '/about-us': '/about-tiktok-profile-viewer',
+};
+
+const CANONICAL_REDIRECTS: Record<string, string> = {
+  '/about-tiktok-profile-viewer': '/about-us',
+};
 
 const BYPASS_PREFIXES = ['/_next', '/assets', '/sitemaps'];
 
 const STATIC_ASSET_EXTENSION_REGEX =
   /\.(?:png|jpe?g|gif|webp|avif|svg|ico|css|js|mjs|map|txt|xml|json|woff2?|ttf|eot|otf|mp4|webm|mp3|wav|pdf)$/i;
-
-const VALID_TIKTOK_HANDLE_REGEX = /^[a-z0-9._]{1,32}$/;
 
 function applyHeaders(
   response: NextResponse,
@@ -29,43 +31,6 @@ function applyHeaders(
   return response;
 }
 
-function normalizeDynamicEntityPath(unprefixedPath: string): string {
-  const categoryMatch = unprefixedPath.match(/^\/category\/([^/]+)$/);
-  if (categoryMatch?.[1]) {
-    try {
-      const decodedSlug = decodeURIComponent(categoryMatch[1]).trim().toLowerCase();
-      if (decodedSlug) {
-        return `/category/${encodeURIComponent(decodedSlug)}`;
-      }
-    } catch {
-      return unprefixedPath;
-    }
-  }
-
-  const profileMatch = unprefixedPath.match(/^\/profile\/([^/]+)$/);
-  if (profileMatch?.[1]) {
-    try {
-      const normalizedHandle = decodeURIComponent(profileMatch[1])
-        .replace(/^@+/, '')
-        .trim()
-        .toLowerCase();
-      if (
-        normalizedHandle &&
-        normalizedHandle !== '.' &&
-        normalizedHandle !== '..' &&
-        !normalizedHandle.includes('..') &&
-        VALID_TIKTOK_HANDLE_REGEX.test(normalizedHandle)
-      ) {
-        return `/profile/${normalizedHandle}`;
-      }
-    } catch {
-      return unprefixedPath;
-    }
-  }
-
-  return unprefixedPath;
-}
-
 export function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const isProd = process.env.NODE_ENV === 'production';
@@ -74,6 +39,16 @@ export function middleware(request: NextRequest) {
   if (pathname === '/api' || pathname.startsWith('/api/')) {
     const response = NextResponse.next();
     return applyHeaders(response, API_SECURITY_HEADERS);
+  }
+
+  if (
+    pathname === '/index.html' ||
+    /^\/[a-z]{2}\/index\.html$/i.test(pathname)
+  ) {
+    const langFromIndex = extractLangFromPathname(pathname) ?? DEFAULT_LANGUAGE;
+    const redirectUrl = request.nextUrl.clone();
+    redirectUrl.pathname = localizeHref('/', langFromIndex);
+    return NextResponse.redirect(redirectUrl, 301);
   }
 
   const isProfilePath =
@@ -95,37 +70,25 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Collapse index.html, trailing slashes, uppercase locale prefixes,
-  // default /en prefix, canonical aliases, and entity handle casing in one hop.
-  let workingPath = pathname.replace(/\/{2,}/g, '/');
-  if (/^(\/[a-z]{2})?\/index\.html$/i.test(workingPath)) {
-    workingPath = workingPath.replace(/\/index\.html$/i, '') || '/';
-  }
-  if (workingPath.length > 1 && workingPath.endsWith('/')) {
-    workingPath = workingPath.replace(/\/+$/, '') || '/';
+  if (pathname.length > 1 && pathname.endsWith('/')) {
+    const trimmedUrl = request.nextUrl.clone();
+    trimmedUrl.pathname = pathname.replace(/\/+$/, '') || '/';
+    return NextResponse.redirect(trimmedUrl, 301);
   }
 
-  const detectedLang = extractLangFromPathname(workingPath);
+  const detectedLang = extractLangFromPathname(pathname);
   const activeLang = detectedLang ?? DEFAULT_LANGUAGE;
-  const unprefixedRaw = detectedLang
-    ? stripLangPrefix(workingPath)
-    : workingPath;
-  const normalizedUnprefixed =
-    unprefixedRaw === '/' ? '/' : unprefixedRaw.replace(/\/+$/, '') || '/';
+  const unprefixedPath = detectedLang ? stripLangPrefix(pathname) : pathname;
+  const normalizedPath =
+    unprefixedPath === '/' ? '/' : unprefixedPath.replace(/\/+$/, '') || '/';
 
   if (
-    normalizedUnprefixed === '/admintiktok' ||
-    normalizedUnprefixed.startsWith('/admintiktok/')
+    normalizedPath === '/admintiktok' ||
+    normalizedPath.startsWith('/admintiktok/')
   ) {
-    if (workingPath !== pathname) {
-      const redirectUrl = request.nextUrl.clone();
-      redirectUrl.pathname = normalizedUnprefixed;
-      return NextResponse.redirect(redirectUrl, 301);
-    }
-
     if (detectedLang) {
       const rewriteUrl = request.nextUrl.clone();
-      rewriteUrl.pathname = normalizedUnprefixed;
+      rewriteUrl.pathname = normalizedPath;
       const response = NextResponse.rewrite(rewriteUrl);
       applyHeaders(response, pageSecurityHeaders);
       response.headers.set('X-Robots-Tag', 'noindex, nofollow');
@@ -140,23 +103,24 @@ export function middleware(request: NextRequest) {
     return response;
   }
 
-  const aliasedPath =
-    CANONICAL_PATH_REDIRECTS[normalizedUnprefixed] ?? normalizedUnprefixed;
-  const canonicalUnprefixed = normalizeDynamicEntityPath(aliasedPath);
-  const targetPathname = localizeHref(canonicalUnprefixed, activeLang);
-
-  if (targetPathname !== pathname) {
+  const canonicalTarget = CANONICAL_REDIRECTS[normalizedPath];
+  if (canonicalTarget) {
     const redirectUrl = request.nextUrl.clone();
-    redirectUrl.pathname = targetPathname;
+    redirectUrl.pathname = localizeHref(canonicalTarget, activeLang);
     return NextResponse.redirect(redirectUrl, 301);
   }
 
-  const internalTarget =
-    INTERNAL_ROUTE_REWRITES[canonicalUnprefixed] ?? canonicalUnprefixed;
+  if (detectedLang === DEFAULT_LANGUAGE) {
+    const redirectUrl = request.nextUrl.clone();
+    redirectUrl.pathname = normalizedPath;
+    return NextResponse.redirect(redirectUrl, 301);
+  }
+
+  const internalTarget = ROUTE_ALIASES[normalizedPath] ?? normalizedPath;
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set('x-tpv-lang', activeLang);
-  requestHeaders.set('x-tpv-pathname', canonicalUnprefixed);
+  requestHeaders.set('x-tpv-pathname', normalizedPath);
 
   const response =
     detectedLang || internalTarget !== pathname
