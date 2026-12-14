@@ -56,13 +56,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/tiktok-watermark-remover`,
-      lastModified: currentDate,
-      changeFrequency: 'daily',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/about-tiktok-profile-viewer`,
+      url: `${baseUrl}/about-us`,
       lastModified: currentDate,
       changeFrequency: 'monthly',
       priority: 0.8,
