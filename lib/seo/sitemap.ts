@@ -48,11 +48,6 @@ const CORE_AND_TOOL_ROUTES: SitemapRouteConfig[] = [
   { path: '/tiktok-profile-viewer', changefreq: 'daily', priority: 0.9 },
   { path: '/tiktok-story-downloader', changefreq: 'daily', priority: 0.9 },
   { path: '/tiktok-photo-downloader', changefreq: 'daily', priority: 0.9 },
-  { path: '/tiktok-watermark-remover', changefreq: 'daily', priority: 0.9 },
-  { path: '/tiktok-analytics', changefreq: 'weekly', priority: 0.85 },
-  { path: '/tiktok-money-calculator', changefreq: 'weekly', priority: 0.85 },
-  { path: '/tiktok-engagement-calculator', changefreq: 'weekly', priority: 0.85 },
-  { path: '/tiktok-caption-generator', changefreq: 'weekly', priority: 0.85 },
   { path: '/creators', changefreq: 'daily', priority: 0.9 },
   { path: '/categories', changefreq: 'weekly', priority: 0.85 },
   { path: '/about-us', changefreq: 'monthly', priority: 0.8 },
@@ -187,7 +182,7 @@ export function buildUrlSetXml(entries: SitemapUrlEntry[]): string {
     })
     .join('\n');
 
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${items}\n</urlset>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.w3.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${items}\n</urlset>\n`;
 }
 
 export function getSubSitemapXml(name: string): string | null {
