@@ -44,7 +44,7 @@ export default function TermsOfServicePage() {
           <li>Viewing publicly available creator profile avatars, display names, bios, follower figures, following statistics, and total likes.</li>
           <li>Streaming publicly published short-form video content without logging into an account.</li>
           <li>Saving original high-definition video files (MP4), individual slideshow photos (JPG), and audio soundtracks (MP3) for personal, offline, and archival use.</li>
-          <li>Accessing creator tools such as engagement rate estimators and video metrics calculators.</li>
+          <li>Viewing public video engagement counts such as plays, likes, comments, and shares directly in your browser.</li>
         </ul>
         <p>
           Our Service only indexes and resolves data that is already publicly visible on the open internet. We do not provide access to private accounts, deleted videos, geo-restricted media, or content behind account authentication walls.
