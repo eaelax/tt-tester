@@ -14,11 +14,6 @@ const TOOL_ITEMS = [
   { href: '/tiktok-profile-viewer', key: 'viewer' },
   { href: '/tiktok-story-downloader', key: 'story' },
   { href: '/tiktok-photo-downloader', key: 'photo' },
-  { href: '/tiktok-watermark-remover', key: 'watermark' },
-  { href: '/tiktok-analytics', key: 'analytics' },
-  { href: '/tiktok-money-calculator', key: 'money' },
-  { href: '/tiktok-engagement-calculator', key: 'engage' },
-  { href: '/tiktok-caption-generator', key: 'caption' },
 ] as const;
 
 const SHORT_CODE_FALLBACK: Record<string, string> = {
@@ -225,14 +220,14 @@ export default function Navbar() {
 
             <MotionDropdownPanel
               isOpen={toolsDropdownOpen}
-              className="absolute top-full end-0 mt-2 w-[34rem] max-w-[90vw] max-h-[460px] overflow-y-auto rounded-xl bg-[var(--surface-elevated)] border border-[var(--border-subtle)] shadow-[var(--shadow-workbench)] p-2.5 z-50 grid grid-cols-2 gap-1"
+              className="absolute top-full end-0 mt-2 w-72 max-w-[90vw] max-h-[460px] overflow-y-auto rounded-xl bg-[var(--surface-elevated)] border border-[var(--border-subtle)] shadow-[var(--shadow-workbench)] p-2 z-50 grid grid-cols-1 gap-1"
             >
               {TOOL_ITEMS.map((tool) => (
                 <Link
                   key={tool.href}
                   href={localizeHref(tool.href)}
                   onClick={closeAllDrawers}
-                  className="px-3 py-2 rounded-lg hover:bg-[var(--pastel-blue)]/40 text-[var(--ink-primary)] transition-colors group"
+                  className="px-3 py-2.5 rounded-lg hover:bg-[var(--pastel-blue)]/40 text-[var(--ink-primary)] transition-colors group"
                 >
                   <div className="font-semibold text-xs group-hover:text-[var(--accent-primary-text)] transition-colors">
                     {t(`nav.tool.${tool.key}.label`)}
@@ -387,7 +382,7 @@ export default function Navbar() {
                     setLanguage(item.code);
                     closeAllDrawers();
                   }}
-                  className={`min-h-[40px] px-3 py-2 rounded-xl text-xs text-start flex items-center justify-between gap-2 border cursor-pointer transition-colors ${
+                  className={`min-h-[44px] px-3 py-2 rounded-xl text-xs text-start flex items-center justify-between gap-2 border cursor-pointer transition-colors ${
                     isSelected
                       ? 'bg-[var(--pastel-blue)] border-[var(--pastel-blue-border)] text-[var(--accent-cyan-text)] font-semibold'
                       : 'bg-[var(--surface-canvas)] border-[var(--border-subtle)] text-[var(--ink-primary)] hover:bg-[var(--pastel-blue)]/30'
@@ -418,7 +413,7 @@ export default function Navbar() {
           <Link
             href={localizeHref('/')}
             onClick={handleGoHome}
-            className={`min-h-[42px] px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between transition-colors ${
+            className={`min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between transition-colors ${
               cleanPathname === '/'
                 ? 'bg-[var(--accent-soft)] text-[var(--accent-primary-text)]'
                 : 'text-[var(--ink-primary)] hover:bg-[var(--surface-canvas)]'
@@ -430,7 +425,7 @@ export default function Navbar() {
           <Link
             href={localizeHref('/about-us')}
             onClick={closeAllDrawers}
-            className={`min-h-[42px] px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between transition-colors ${
+            className={`min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between transition-colors ${
               isAboutActive
                 ? 'bg-[var(--accent-soft)] text-[var(--accent-primary-text)]'
                 : 'text-[var(--ink-primary)] hover:bg-[var(--surface-canvas)]'
@@ -442,7 +437,7 @@ export default function Navbar() {
           <Link
             href={localizeHref('/how-to-use-tiktok-profile-viewer')}
             onClick={closeAllDrawers}
-            className={`min-h-[42px] px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between transition-colors ${
+            className={`min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between transition-colors ${
               cleanPathname === '/how-to-use-tiktok-profile-viewer'
                 ? 'bg-[var(--accent-soft)] text-[var(--accent-primary-text)]'
                 : 'text-[var(--ink-primary)] hover:bg-[var(--surface-canvas)]'
@@ -455,7 +450,7 @@ export default function Navbar() {
             <span className="text-[11px] font-bold text-[var(--ink-muted)] uppercase tracking-wider block px-3.5 mb-1.5">
               {t('nav.tools')}
             </span>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
+            <div className="grid grid-cols-1 gap-1">
               {TOOL_ITEMS.map((tool) => {
                 const isToolActive = cleanPathname === tool.href;
                 return (
@@ -463,7 +458,7 @@ export default function Navbar() {
                     key={tool.href}
                     href={localizeHref(tool.href)}
                     onClick={closeAllDrawers}
-                    className={`px-3.5 py-2.5 rounded-xl transition-colors flex flex-col gap-0.5 ${
+                    className={`min-h-[44px] px-3.5 py-2.5 rounded-xl transition-colors flex flex-col justify-center gap-0.5 ${
                       isToolActive
                         ? 'bg-[var(--pastel-blue)] text-[var(--accent-cyan-text)]'
                         : 'text-[var(--ink-primary)] hover:bg-[var(--surface-canvas)]'
