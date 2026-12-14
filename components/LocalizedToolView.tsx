@@ -13,7 +13,6 @@ import {
   Layers,
   ShieldCheck,
   Image as ImageIcon,
-  Eraser,
 } from 'lucide-react';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import TikTokProfileViewer from '@/components/TikTokProfileViewer';
@@ -26,8 +25,7 @@ export type ToolKey =
   | 'mp3Dl'
   | 'viewer'
   | 'storyDl'
-  | 'photoDl'
-  | 'watermark';
+  | 'photoDl';
 
 export type ToolIconName =
   | 'film'
@@ -41,8 +39,7 @@ export type ToolIconName =
   | 'clock'
   | 'layers'
   | 'shieldCheck'
-  | 'image'
-  | 'eraser';
+  | 'image';
 
 export interface ToolFeatureItem {
   readonly titleKey: string;
@@ -91,8 +88,6 @@ function renderFeatureIcon(iconName: ToolIconName) {
       return <ShieldCheck className="w-4 h-4" aria-hidden="true" />;
     case 'image':
       return <ImageIcon className="w-4 h-4" aria-hidden="true" />;
-    case 'eraser':
-      return <Eraser className="w-4 h-4" aria-hidden="true" />;
   }
 }
 
