@@ -57,7 +57,7 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Col 2: Free Downloader Tools */}
+        {/* Col 2: Free Downloader & Viewer Tools */}
         <div className="lg:col-span-3 flex flex-col gap-3">
           <h4 className="text-[11px] font-bold uppercase tracking-wider text-[var(--ink-primary)]">
             {t('footer.freeTools')}
@@ -103,55 +103,15 @@ export default function Footer() {
                 {t('nav.tool.photo.label')}
               </Link>
             </li>
-            <li>
-              <Link
-                href={localizeHref('/tiktok-watermark-remover')}
-                className="hover:text-[var(--accent-cyan-text)] transition-colors duration-150"
-              >
-                {t('nav.tool.watermark.label')}
-              </Link>
-            </li>
           </ul>
         </div>
 
-        {/* Col 3: Creator Analytics & Explore */}
+        {/* Col 3: Explore & Guides */}
         <div className="lg:col-span-3 flex flex-col gap-3">
           <h4 className="text-[11px] font-bold uppercase tracking-wider text-[var(--ink-primary)]">
-            {t('footer.creatorTools')}
+            {t('footer.exploreHeading')}
           </h4>
           <ul className="flex flex-col gap-2 text-xs text-[var(--ink-secondary)]">
-            <li>
-              <Link
-                href={localizeHref('/tiktok-analytics')}
-                className="hover:text-[var(--accent-cyan-text)] transition-colors duration-150"
-              >
-                {t('nav.tool.analytics.label')}
-              </Link>
-            </li>
-            <li>
-              <Link
-                href={localizeHref('/tiktok-money-calculator')}
-                className="hover:text-[var(--accent-cyan-text)] transition-colors duration-150"
-              >
-                {t('nav.tool.money.label')}
-              </Link>
-            </li>
-            <li>
-              <Link
-                href={localizeHref('/tiktok-engagement-calculator')}
-                className="hover:text-[var(--accent-cyan-text)] transition-colors duration-150"
-              >
-                {t('nav.tool.engage.label')}
-              </Link>
-            </li>
-            <li>
-              <Link
-                href={localizeHref('/tiktok-caption-generator')}
-                className="hover:text-[var(--accent-cyan-text)] transition-colors duration-150"
-              >
-                {t('nav.tool.caption.label')}
-              </Link>
-            </li>
             <li>
               <Link
                 href={localizeHref('/creators')}
@@ -166,6 +126,22 @@ export default function Footer() {
                 className="hover:text-[var(--accent-cyan-text)] transition-colors duration-150"
               >
                 {t('nav.categories')}
+              </Link>
+            </li>
+            <li>
+              <Link
+                href={localizeHref('/about-us')}
+                className="hover:text-[var(--accent-cyan-text)] transition-colors duration-150"
+              >
+                {t('footer.aboutUs')}
+              </Link>
+            </li>
+            <li>
+              <Link
+                href={localizeHref('/how-to-use-tiktok-profile-viewer')}
+                className="hover:text-[var(--accent-cyan-text)] transition-colors duration-150"
+              >
+                {t('footer.howToUse')}
               </Link>
             </li>
           </ul>
