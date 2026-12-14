@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ChevronRight, Globe, Film, Music, BarChart3, Users } from 'lucide-react';
+import { ChevronRight, Globe, Film, Music, UserCheck, Users } from 'lucide-react';
 import type { CreatorData } from '@/lib/creators-data';
 import { useI18n } from '@/lib/i18n/context';
 
@@ -159,19 +159,19 @@ export default function ProfileSeoSection({
             </Link>
 
             <Link
-              href={localizeHref('/tiktok-analytics')}
+              href={localizeHref('/tiktok-profile-viewer')}
               className="p-4 rounded-xl bg-[var(--surface-canvas)] hover:bg-[var(--pastel-blue)] border border-[var(--border-subtle)] hover:border-[var(--accent-cyan)] transition-colors flex items-center justify-between gap-3 group"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-9 h-9 rounded-lg bg-[var(--surface-elevated)] text-[var(--ink-primary)] border border-[var(--border-strong)] flex items-center justify-center shrink-0">
-                  <BarChart3 className="w-4 h-4" />
+                  <UserCheck className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
                   <div className="text-xs font-bold text-[var(--ink-primary)] truncate">
-                    {t('nav.tool.analytics.label')}
+                    {t('nav.tool.viewer.label')}
                   </div>
                   <div className="text-[11px] text-[var(--ink-muted)] truncate">
-                    {t('nav.tool.analytics.desc')}
+                    {t('nav.tool.viewer.desc')}
                   </div>
                 </div>
               </div>
