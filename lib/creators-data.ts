@@ -124,9 +124,9 @@ export const CATEGORIES: CategoryData[] = [
           'Yes, Tik Profiles Viewer allows instant watermark-free MP4 downloads so you can watch software tutorials, coding tips, and hardware guides offline.',
       },
       {
-        question: 'What is the best way to analyze a tech creator on TikTok?',
+        question: 'What is the best way to inspect a tech creator on TikTok?',
         answer:
-          'Use the Tik Profiles Viewer Analytics tool to check average view counts, engagement percentage, and total likes across their public posts.',
+          'Use Tik Profiles Viewer to inspect public follower counts, total likes, view counts, and published video metrics directly in your browser.',
       },
     ],
   },
