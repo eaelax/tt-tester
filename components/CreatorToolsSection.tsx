@@ -8,13 +8,8 @@ const ALL_TOOLS = [
   { href: '/tiktok-video-downloader', key: 't1', index: '01' },
   { href: '/tiktok-mp3-downloader', key: 't2', index: '02' },
   { href: '/tiktok-profile-viewer', key: 't3', index: '03' },
-  { href: '/tiktok-analytics', key: 't4', index: '04' },
-  { href: '/tiktok-story-downloader', key: 't5', index: '05' },
-  { href: '/tiktok-photo-downloader', key: 't6', index: '06' },
-  { href: '/tiktok-money-calculator', key: 't7', index: '07' },
-  { href: '/tiktok-engagement-calculator', key: 't8', index: '08' },
-  { href: '/tiktok-caption-generator', key: 't9', index: '09' },
-  { href: '/tiktok-watermark-remover', key: 't10', index: '10' },
+  { href: '/tiktok-story-downloader', key: 't5', index: '04' },
+  { href: '/tiktok-photo-downloader', key: 't6', index: '05' },
 ] as const;
 
 export default function CreatorToolsSection() {
@@ -31,7 +26,7 @@ export default function CreatorToolsSection() {
         </p>
       </div>
 
-      {/* 10-Tool Grid */}
+      {/* 5-Tool Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
         {ALL_TOOLS.map((tool) => (
           <Link
