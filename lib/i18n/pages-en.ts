@@ -249,4 +249,30 @@ export const EN_PAGES: TranslationMap = {
   'page.photoDl.q2': 'What image resolution do downloaded photos have?',
   'page.photoDl.a2':
     'All images are retrieved directly in their native uploaded resolution (typically 1080p HD or higher) with zero compression.',
+
+  'page.watermark.crumb': 'TikTok Watermark Remover',
+  'page.watermark.title': 'Free TikTok Watermark Remover - Save Clean HD MP4 Videos',
+  'page.watermark.subtitle':
+    'Remove the bouncing TikTok logo and username watermark cleanly to save free HD MP4 videos without cropping, blurring, or login.',
+  'page.watermark.bandTitle': 'Clean HD Videos Without Any Watermark',
+  'page.watermark.bandSubtitle': 'Save original video streams without cropped edges or blurry patches.',
+  'page.watermark.f1Title': 'Zero Logo Overlay',
+  'page.watermark.f1Desc':
+    'Fetches the clean video stream before the bouncing TikTok watermark and username tag are added.',
+  'page.watermark.f2Title': 'Full Original Resolution',
+  'page.watermark.f2Desc':
+    'Keeps original 1080p HD sharpness and frame rate with no cropping or quality loss.',
+  'page.watermark.f3Title': 'Instant Browser Save',
+  'page.watermark.f3Desc':
+    'Works directly in your phone or desktop browser with no extra app or account sign-in.',
+  'page.watermark.faqHeading': 'Watermark Remover FAQs',
+  'page.watermark.q1': 'How does Tik Profiles Viewer remove the TikTok watermark?',
+  'page.watermark.a1':
+    'Our tool fetches the clean source MP4 directly from public delivery servers before the platform adds a bouncing logo overlay.',
+  'page.watermark.q2': 'Does removing the watermark crop or blur the video?',
+  'page.watermark.a2':
+    'No. Because we save the original clean video stream, every corner stays sharp and uncropped.',
+  'page.watermark.q3': 'Is the TikTok watermark remover free on mobile and PC?',
+  'page.watermark.a3':
+    'Yes. It is free to use in Safari, Chrome, Edge, and Firefox on iPhone, Android, Mac, and Windows.',
 };

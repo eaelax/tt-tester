@@ -117,17 +117,10 @@ export default function Navbar() {
     };
   }, []);
 
-  const navLinkClass = (active: boolean) =>
-    `h-9 px-3.5 rounded-xl inline-flex items-center justify-center text-[13px] font-semibold transition-colors duration-150 cursor-pointer outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/15 ${
-      active
-        ? 'bg-slate-900/[0.08] text-[var(--ink-primary)]'
-        : 'text-[var(--ink-primary)]/80 hover:bg-[var(--accent-primary)]/12 hover:text-[var(--accent-primary-text)]'
-    }`;
-
   const isAboutActive =
     cleanPathname === '/about-us' ||
     cleanPathname === '/about-tiktok-profile-viewer';
-
+  const isToolsRoute = TOOL_ITEMS.some((tool) => cleanPathname === tool.href);
   const hasMobileOverlay = mobileMenuOpen || langDropdownOpen;
 
   return (
@@ -135,7 +128,7 @@ export default function Navbar() {
       ref={headerRef}
       className={`sticky top-0 z-40 w-full transition-colors duration-200 ${
         isScrolled
-          ? 'bg-[var(--surface-canvas)]/85 backdrop-blur-md border-b border-[var(--border-subtle)]/70 shadow-xs'
+          ? 'bg-[var(--surface-elevated)]/90 backdrop-blur-md border-b border-[var(--border-subtle)]/80'
           : hasMobileOverlay
           ? 'bg-[var(--surface-elevated)]/95 lg:bg-transparent backdrop-blur-md lg:backdrop-blur-none border-b border-[var(--border-subtle)]/80 lg:border-transparent'
           : 'bg-transparent border-b border-transparent'
@@ -146,7 +139,7 @@ export default function Navbar() {
         <Link
           href={localizeHref('/')}
           onClick={handleGoHome}
-          className="flex items-center gap-2.5 text-[var(--ink-primary)] select-none shrink-0 rounded-xl outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/15 group"
+          className="flex items-center gap-2.5 text-[var(--ink-primary)] select-none shrink-0 rounded-lg py-1 px-1 -ms-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -168,25 +161,28 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Nav Links */}
-        <nav aria-label="Main Navigation" className="hidden lg:flex items-center gap-1.5 shrink-0">
+        <nav aria-label="Main Navigation" className="hidden lg:flex items-center gap-1 shrink-0">
           <Link
             href={localizeHref('/')}
             onClick={handleGoHome}
-            className={navLinkClass(cleanPathname === '/')}
+            data-active={cleanPathname === '/' ? 'true' : undefined}
+            className="nav-link-minimal"
           >
             {t('nav.home')}
           </Link>
 
           <Link
             href={localizeHref('/about-us')}
-            className={navLinkClass(isAboutActive)}
+            data-active={isAboutActive ? 'true' : undefined}
+            className="nav-link-minimal"
           >
             {t('nav.about')}
           </Link>
 
           <Link
             href={localizeHref('/how-to-use-tiktok-profile-viewer')}
-            className={navLinkClass(cleanPathname === '/how-to-use-tiktok-profile-viewer')}
+            data-active={cleanPathname === '/how-to-use-tiktok-profile-viewer' ? 'true' : undefined}
+            className="nav-link-minimal"
           >
             {t('nav.howToUse')}
           </Link>
@@ -196,51 +192,50 @@ export default function Navbar() {
             <button
               type="button"
               aria-expanded={toolsDropdownOpen}
+              data-active={toolsDropdownOpen || isToolsRoute ? 'true' : undefined}
               onClick={() =>
                 setDrawerState({
                   open: toolsDropdownOpen ? null : 'tools',
                   pathname: activePathname,
                 })
               }
-              className={`h-9 px-3.5 rounded-xl inline-flex items-center justify-center gap-1.5 text-[13px] font-semibold transition-colors duration-150 cursor-pointer outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/15 ${
-                toolsDropdownOpen
-                  ? 'bg-[var(--accent-primary)]/12 text-[var(--accent-primary-text)]'
-                  : 'text-[var(--ink-primary)]/80 hover:bg-[var(--accent-primary)]/12 hover:text-[var(--accent-primary-text)]'
-              }`}
+              className="nav-link-minimal"
             >
               <span>{t('nav.tools')}</span>
               <ChevronDown
-                className={`w-3.5 h-3.5 transition-transform duration-150 ${
-                  toolsDropdownOpen
-                    ? 'rotate-180 text-[var(--accent-primary-text)]'
-                    : 'text-[var(--ink-muted)]'
+                className={`w-3.5 h-3.5 text-[var(--ink-muted)] transition-transform duration-150 ${
+                  toolsDropdownOpen ? 'rotate-180 text-[var(--ink-primary)]' : ''
                 }`}
               />
             </button>
 
             <MotionDropdownPanel
               isOpen={toolsDropdownOpen}
-              className="absolute top-full end-0 mt-2 w-72 max-w-[90vw] max-h-[460px] overflow-y-auto rounded-xl bg-[var(--surface-elevated)] border border-[var(--border-subtle)] shadow-[var(--shadow-workbench)] p-2 z-50 grid grid-cols-1 gap-1"
+              className="absolute top-full end-0 mt-2 w-72 max-w-[90vw] max-h-[460px] overflow-y-auto rounded-xl bg-[var(--surface-elevated)] border border-[var(--border-subtle)] shadow-[var(--shadow-workbench)] p-1.5 z-50 grid grid-cols-1 gap-0.5"
             >
-              {TOOL_ITEMS.map((tool) => (
-                <Link
-                  key={tool.href}
-                  href={localizeHref(tool.href)}
-                  onClick={closeAllDrawers}
-                  className="px-3 py-2.5 rounded-lg hover:bg-[var(--pastel-blue)]/40 text-[var(--ink-primary)] transition-colors group"
-                >
-                  <div className="font-semibold text-xs group-hover:text-[var(--accent-primary-text)] transition-colors">
-                    {t(`nav.tool.${tool.key}.label`)}
-                  </div>
-                  <div className="text-[11px] text-[var(--ink-muted)] mt-0.5 line-clamp-1">
-                    {t(`nav.tool.${tool.key}.desc`)}
-                  </div>
-                </Link>
-              ))}
+              {TOOL_ITEMS.map((tool) => {
+                const isToolActive = cleanPathname === tool.href;
+                return (
+                  <Link
+                    key={tool.href}
+                    href={localizeHref(tool.href)}
+                    onClick={closeAllDrawers}
+                    data-active={isToolActive ? 'true' : undefined}
+                    className="nav-menu-item px-3 py-2.5 flex flex-col justify-center"
+                  >
+                    <div className="font-semibold text-xs text-[var(--ink-primary)]">
+                      {t(`nav.tool.${tool.key}.label`)}
+                    </div>
+                    <div className="text-[11px] text-[var(--ink-muted)] mt-0.5 line-clamp-1">
+                      {t(`nav.tool.${tool.key}.desc`)}
+                    </div>
+                  </Link>
+                );
+              })}
             </MotionDropdownPanel>
           </div>
 
-          <div className="w-px h-5 bg-[var(--border-strong)]/40 mx-1" />
+          <div className="w-px h-5 bg-[var(--border-subtle)] mx-2" aria-hidden="true" />
 
           {/* Languages Button */}
           <div className="relative" ref={langRef}>
@@ -254,13 +249,9 @@ export default function Navbar() {
                   pathname: activePathname,
                 })
               }
-              className={`h-9 px-3.5 rounded-xl text-[13px] font-semibold border transition-colors duration-150 cursor-pointer inline-flex items-center justify-center gap-1.5 shadow-xs outline-none focus:outline-none focus-visible:outline-none ${
-                langDropdownOpen
-                  ? 'bg-slate-50 border-[var(--border-strong)] text-[var(--ink-primary)]'
-                  : 'bg-white hover:bg-slate-50 border-[var(--border-subtle)] text-[var(--ink-primary)]'
-              }`}
+              className="nav-control-minimal h-9 px-3 text-[13px] font-medium"
             >
-              <Globe className="w-3.5 h-3.5 text-[var(--accent-cyan-text)] shrink-0" />
+              <Globe className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0" />
               <span className="font-semibold tracking-wide leading-none">
                 {currentShortCode}
               </span>
@@ -273,7 +264,7 @@ export default function Navbar() {
 
             <MotionDropdownPanel
               isOpen={langDropdownOpen}
-              className="absolute top-full end-0 mt-2 w-56 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border-subtle)] shadow-[var(--shadow-workbench)] p-2 z-50 flex flex-col gap-0.5"
+              className="absolute top-full end-0 mt-2 w-56 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border-subtle)] shadow-[var(--shadow-workbench)] p-1.5 z-50 flex flex-col gap-0.5"
             >
               {languages.map((item) => {
                 const isSelected = lang === item.code;
@@ -281,15 +272,12 @@ export default function Navbar() {
                   <button
                     key={item.code}
                     type="button"
+                    data-active={isSelected ? 'true' : undefined}
                     onClick={() => {
                       setLanguage(item.code);
                       closeAllDrawers();
                     }}
-                    className={`w-full px-3 py-2 rounded-lg text-xs flex items-center justify-between text-start transition-colors cursor-pointer ${
-                      isSelected
-                        ? 'bg-[var(--pastel-blue)] text-[var(--accent-cyan-text)] font-semibold'
-                        : 'text-[var(--ink-secondary)] hover:bg-[var(--pastel-blue)]/35 hover:text-[var(--ink-primary)]'
-                    }`}
+                    className="nav-menu-item w-full px-3 py-2 text-xs flex items-center justify-between text-start"
                   >
                     <span>
                       {item.name}{' '}
@@ -297,7 +285,7 @@ export default function Navbar() {
                         ({item.native})
                       </span>
                     </span>
-                    {isSelected && <Check className="w-3.5 h-3.5 text-[var(--accent-cyan-text)]" />}
+                    {isSelected && <Check className="w-3.5 h-3.5 text-[var(--accent-primary)]" />}
                   </button>
                 );
               })}
@@ -317,17 +305,13 @@ export default function Navbar() {
                 pathname: activePathname,
               })
             }
-            className={`h-9 px-3 rounded-xl border text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors shadow-xs outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${
-              langDropdownOpen
-                ? 'bg-[var(--pastel-blue)] border-[var(--pastel-blue-border)] text-[var(--accent-cyan-text)]'
-                : 'bg-white hover:bg-slate-50 border-[var(--border-subtle)] text-[var(--ink-primary)]'
-            }`}
+            className="nav-control-minimal min-h-[44px] min-w-[44px] px-3 text-[13px] font-medium"
           >
-            <Globe className="w-3.5 h-3.5 text-[var(--accent-cyan-text)] shrink-0" />
-            <span className="leading-none">{currentShortCode}</span>
+            <Globe className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0" />
+            <span className="font-semibold leading-none">{currentShortCode}</span>
             <ChevronDown
               className={`w-3.5 h-3.5 text-[var(--ink-muted)] transition-transform duration-150 ${
-                langDropdownOpen ? 'rotate-180' : ''
+                langDropdownOpen ? 'rotate-180 text-[var(--ink-primary)]' : ''
               }`}
             />
           </button>
@@ -340,11 +324,7 @@ export default function Navbar() {
                 pathname: activePathname,
               })
             }
-            className={`w-10 h-10 rounded-xl border transition-colors cursor-pointer flex items-center justify-center outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${
-              mobileMenuOpen
-                ? 'bg-[var(--accent-soft)] border-[var(--pastel-pink-border)] text-[var(--accent-primary-text)]'
-                : 'bg-white/80 hover:bg-white border-[var(--border-subtle)] text-[var(--ink-primary)]'
-            }`}
+            className="nav-control-minimal min-h-[44px] min-w-[44px]"
             aria-label={t('nav.toggleMenu')}
             aria-expanded={mobileMenuOpen}
           >
@@ -366,9 +346,9 @@ export default function Navbar() {
       <div className="lg:hidden absolute top-full inset-x-0 z-50 px-4 sm:px-6 pt-2 pointer-events-none">
         <MotionDropdownPanel
           isOpen={langDropdownOpen}
-          className="pointer-events-auto max-w-lg mx-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] shadow-[var(--shadow-workbench)] p-3.5 max-h-[calc(100dvh-5.5rem)] overflow-y-auto"
+          className="pointer-events-auto max-w-lg mx-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] shadow-[var(--shadow-workbench)] p-3 max-h-[calc(100dvh-5.5rem)] overflow-y-auto"
         >
-          <p className="text-[11px] font-bold text-[var(--ink-muted)] uppercase tracking-wider px-1 mb-2.5">
+          <p className="text-[11px] font-semibold text-[var(--ink-muted)] uppercase tracking-wider px-1.5 mb-2">
             {t('nav.selectLanguage')}
           </p>
           <div className="grid grid-cols-2 gap-2">
@@ -378,15 +358,12 @@ export default function Navbar() {
                 <button
                   key={item.code}
                   type="button"
+                  data-active={isSelected ? 'true' : undefined}
                   onClick={() => {
                     setLanguage(item.code);
                     closeAllDrawers();
                   }}
-                  className={`min-h-[44px] px-3 py-2 rounded-xl text-xs text-start flex items-center justify-between gap-2 border cursor-pointer transition-colors ${
-                    isSelected
-                      ? 'bg-[var(--pastel-blue)] border-[var(--pastel-blue-border)] text-[var(--accent-cyan-text)] font-semibold'
-                      : 'bg-[var(--surface-canvas)] border-[var(--border-subtle)] text-[var(--ink-primary)] hover:bg-[var(--pastel-blue)]/30'
-                  }`}
+                  className="nav-menu-item min-h-[44px] px-3 py-2 text-xs text-start flex items-center justify-between gap-2 border border-[var(--border-subtle)]"
                 >
                   <span className="truncate">
                     {item.name}{' '}
@@ -395,7 +372,7 @@ export default function Navbar() {
                     </span>
                   </span>
                   {isSelected && (
-                    <Check className="w-3.5 h-3.5 text-[var(--accent-cyan-text)] shrink-0" />
+                    <Check className="w-3.5 h-3.5 text-[var(--accent-primary)] shrink-0" />
                   )}
                 </button>
               );
@@ -408,16 +385,13 @@ export default function Navbar() {
       <div className="lg:hidden absolute top-full inset-x-0 z-50 px-4 sm:px-6 pt-2 pointer-events-none">
         <MotionDropdownPanel
           isOpen={mobileMenuOpen}
-          className="pointer-events-auto max-w-lg mx-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] shadow-[var(--shadow-workbench)] p-3 flex flex-col gap-1 max-h-[calc(100dvh-5.5rem)] overflow-y-auto"
+          className="pointer-events-auto max-w-lg mx-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] shadow-[var(--shadow-workbench)] p-2.5 flex flex-col gap-1 max-h-[calc(100dvh-5.5rem)] overflow-y-auto"
         >
           <Link
             href={localizeHref('/')}
             onClick={handleGoHome}
-            className={`min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between transition-colors ${
-              cleanPathname === '/'
-                ? 'bg-[var(--accent-soft)] text-[var(--accent-primary-text)]'
-                : 'text-[var(--ink-primary)] hover:bg-[var(--surface-canvas)]'
-            }`}
+            data-active={cleanPathname === '/' ? 'true' : undefined}
+            className="nav-menu-item min-h-[44px] px-3.5 py-2.5 text-sm font-medium flex items-center justify-between"
           >
             <span>{t('nav.home')}</span>
           </Link>
@@ -425,11 +399,8 @@ export default function Navbar() {
           <Link
             href={localizeHref('/about-us')}
             onClick={closeAllDrawers}
-            className={`min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between transition-colors ${
-              isAboutActive
-                ? 'bg-[var(--accent-soft)] text-[var(--accent-primary-text)]'
-                : 'text-[var(--ink-primary)] hover:bg-[var(--surface-canvas)]'
-            }`}
+            data-active={isAboutActive ? 'true' : undefined}
+            className="nav-menu-item min-h-[44px] px-3.5 py-2.5 text-sm font-medium flex items-center justify-between"
           >
             <span>{t('nav.about')}</span>
           </Link>
@@ -437,17 +408,14 @@ export default function Navbar() {
           <Link
             href={localizeHref('/how-to-use-tiktok-profile-viewer')}
             onClick={closeAllDrawers}
-            className={`min-h-[44px] px-3.5 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-between transition-colors ${
-              cleanPathname === '/how-to-use-tiktok-profile-viewer'
-                ? 'bg-[var(--accent-soft)] text-[var(--accent-primary-text)]'
-                : 'text-[var(--ink-primary)] hover:bg-[var(--surface-canvas)]'
-            }`}
+            data-active={cleanPathname === '/how-to-use-tiktok-profile-viewer' ? 'true' : undefined}
+            className="nav-menu-item min-h-[44px] px-3.5 py-2.5 text-sm font-medium flex items-center justify-between"
           >
             <span>{t('nav.howToUse')}</span>
           </Link>
 
-          <div className="pt-2.5 mt-1.5 border-t border-[var(--border-subtle)]">
-            <span className="text-[11px] font-bold text-[var(--ink-muted)] uppercase tracking-wider block px-3.5 mb-1.5">
+          <div className="pt-2.5 mt-1 border-t border-[var(--border-subtle)]">
+            <span className="text-[11px] font-semibold text-[var(--ink-muted)] uppercase tracking-wider block px-3.5 mb-1.5">
               {t('nav.tools')}
             </span>
             <div className="grid grid-cols-1 gap-1">
@@ -458,13 +426,10 @@ export default function Navbar() {
                     key={tool.href}
                     href={localizeHref(tool.href)}
                     onClick={closeAllDrawers}
-                    className={`min-h-[44px] px-3.5 py-2.5 rounded-xl transition-colors flex flex-col justify-center gap-0.5 ${
-                      isToolActive
-                        ? 'bg-[var(--pastel-blue)] text-[var(--accent-cyan-text)]'
-                        : 'text-[var(--ink-primary)] hover:bg-[var(--surface-canvas)]'
-                    }`}
+                    data-active={isToolActive ? 'true' : undefined}
+                    className="nav-menu-item min-h-[44px] px-3.5 py-2 flex flex-col justify-center gap-0.5"
                   >
-                    <span className="text-[13px] font-semibold leading-snug">
+                    <span className="text-[13px] font-semibold text-[var(--ink-primary)] leading-snug">
                       {t(`nav.tool.${tool.key}.label`)}
                     </span>
                     <span className="text-[11px] font-normal text-[var(--ink-muted)] leading-snug">

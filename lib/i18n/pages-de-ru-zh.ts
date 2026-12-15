@@ -249,6 +249,33 @@ export const DE_PAGES: TranslationMap = {
     'Geben Sie den Benutzernamen oder Link oben ein. Alle Folien werden einzeln zum HD-JPG-Download geladen.',
   'page.photoDl.q2': 'Welche Auflösung haben die heruntergeladenen Fotos?',
   'page.photoDl.a2': 'Alle Bilder werden in ihrer nativen Upload-Auflösung (meist 1080p HD oder höher) ohne Kompression geladen.',
+
+  'page.watermark.crumb': 'TikTok Wasserzeichen Entferner',
+  'page.watermark.title': 'Kostenloser TikTok Wasserzeichen Entferner - Saubere HD-MP4-Videos',
+  'page.watermark.subtitle':
+    'Entfernen Sie das TikTok-Logo und den Benutzernamen sauber, um kostenlose HD-MP4-Videos ohne Zuschneiden, Unschärfe oder Login zu speichern.',
+  'page.watermark.bandTitle': 'Saubere HD-Videos ohne jedes Wasserzeichen',
+  'page.watermark.bandSubtitle':
+    'Originalstreams direkt speichern ohne abgeschnittene Ränder oder weichgezeichnete Stellen.',
+  'page.watermark.f1Title': 'Kein Logo-Overlay',
+  'page.watermark.f1Desc':
+    'Lädt den sauberen Videostream, bevor das springende TikTok-Wasserzeichen hinzugefügt wird.',
+  'page.watermark.f2Title': 'Volle Originalauflösung',
+  'page.watermark.f2Desc':
+    'Bewahrt volle 1080p-HD-Schärfe und Bildrate ohne Zuschneiden oder Qualitätsverlust.',
+  'page.watermark.f3Title': 'Sofort im Browser speichern',
+  'page.watermark.f3Desc':
+    'Funktioniert direkt im Handy- oder Desktop-Browser ohne Zusatz-App oder Anmeldung.',
+  'page.watermark.faqHeading': 'FAQ zum Wasserzeichen-Entferner',
+  'page.watermark.q1': 'Wie entfernt Tik Profiles Viewer das TikTok-Wasserzeichen?',
+  'page.watermark.a1':
+    'Unser Tool lädt die saubere Quell-MP4-Datei direkt von öffentlichen Auslieferungsservern, bevor ein Logo eingeblendet wird.',
+  'page.watermark.q2': 'Wird das Video beim Entfernen beschnitten oder unscharf?',
+  'page.watermark.a2':
+    'Nein. Da der originale saubere Videostream gespeichert wird, bleibt jede Ecke scharf und unbeschnitten.',
+  'page.watermark.q3': 'Ist der TikTok Wasserzeichen Entferner auf Handy und PC kostenlos?',
+  'page.watermark.a3':
+    'Ja. Er ist in Safari, Chrome, Edge und Firefox auf iPhone, Android, Mac und Windows kostenlos nutzbar.',
 };
 
 export const RU_PAGES: TranslationMap = {
@@ -499,6 +526,33 @@ export const RU_PAGES: TranslationMap = {
     'Введите имя автора или ссылку в поиск выше. Все слайды откроются для прямой загрузки в HD JPG.',
   'page.photoDl.q2': 'Какое разрешение имеют скачанные фото?',
   'page.photoDl.a2': 'Все изображения загружаются в исходном разрешении (обычно 1080p HD или выше) без сжатия.',
+
+  'page.watermark.crumb': 'Удаление водяных знаков TikTok',
+  'page.watermark.title': 'Бесплатное удаление водяных знаков TikTok - чистое HD MP4 видео',
+  'page.watermark.subtitle':
+    'Удаляйте логотип и имя пользователя TikTok и сохраняйте бесплатные HD MP4 видео без обрезки, размытия и входа.',
+  'page.watermark.bandTitle': 'Чистые HD-видео без водяного знака',
+  'page.watermark.bandSubtitle':
+    'Сохраняйте оригинальные видеопотоки без обрезанных краев и размытых областей.',
+  'page.watermark.f1Title': 'Без наложения логотипа',
+  'page.watermark.f1Desc':
+    'Загружает чистый видеопоток напрямую до добавления логотипа TikTok и никнейма.',
+  'page.watermark.f2Title': 'Полное исходное разрешение',
+  'page.watermark.f2Desc':
+    'Сохраняет исходную четкость 1080p HD и частоту кадров без потери качества.',
+  'page.watermark.f3Title': 'Мгновенное сохранение в браузере',
+  'page.watermark.f3Desc':
+    'Работает прямо в браузере телефона или ПК без установки приложений и регистрации.',
+  'page.watermark.faqHeading': 'Вопросы об удалении водяного знака',
+  'page.watermark.q1': 'Как Tik Profiles Viewer убирает водяной знак TikTok?',
+  'page.watermark.a1':
+    'Инструмент загружает исходный чистый файл MP4 напрямую с публичных серверов до добавления логотипа.',
+  'page.watermark.q2': 'При удалении водяного знака видео обрезается или размывается?',
+  'page.watermark.a2':
+    'Нет. Поскольку сохраняется исходный чистый поток, все углы остаются четкими и целыми.',
+  'page.watermark.q3': 'Работает ли удаление водяного знака бесплатно на телефоне и ПК?',
+  'page.watermark.a3':
+    'Да. Сервис бесплатен в Safari, Chrome, Edge и Firefox на iPhone, Android, Mac и Windows.',
 };
 
 export const ZH_PAGES: TranslationMap = {
@@ -749,4 +803,24 @@ export const ZH_PAGES: TranslationMap = {
     '在上方搜索栏输入创作者用户名或粘贴链接，所有图片都会逐张加载供直接保存高清 JPG。',
   'page.photoDl.q2': '下载的图片是什么分辨率？',
   'page.photoDl.a2': '所有图片均以原始上传分辨率（通常为 1080p HD 或更高）无损获取。',
+
+  'page.watermark.crumb': 'TikTok 去水印工具',
+  'page.watermark.title': '免费 TikTok 去水印工具 - 保存无水印高清 MP4 视频',
+  'page.watermark.subtitle':
+    '干净去除跳动的 TikTok 标志与用户名水印，免裁剪、不模糊、免登录直接保存高清 MP4 视频。',
+  'page.watermark.bandTitle': '无任何水印的纯净高清视频',
+  'page.watermark.bandSubtitle': '直接保存原始视频流，画面不裁剪、角落无糊块。',
+  'page.watermark.f1Title': '零标志遮挡',
+  'page.watermark.f1Desc': '在平台叠加跳动水印和用户名标签前直接获取纯净视频流。',
+  'page.watermark.f2Title': '完整原生分辨率',
+  'page.watermark.f2Desc': '保留原生 1080p 高清画质与帧率，不裁剪也不压缩。',
+  'page.watermark.f3Title': '浏览器即时保存',
+  'page.watermark.f3Desc': '直接在手机或电脑浏览器中运行，无需额外应用或账号登录。',
+  'page.watermark.faqHeading': '去水印常见问题',
+  'page.watermark.q1': 'Tik Profiles Viewer 如何去除 TikTok 水印？',
+  'page.watermark.a1': '本工具在平台叠加跳动标志前，直接从公开分发服务器获取干净的源 MP4 文件。',
+  'page.watermark.q2': '去除水印会裁剪或模糊视频画面吗？',
+  'page.watermark.a2': '不会。由于直接保存原始纯净视频流，视频四个边角都保持清晰完整。',
+  'page.watermark.q3': '在手机和电脑上都能免费去水印吗？',
+  'page.watermark.a3': '是的，可在 iPhone、Android、Mac 和 Windows 上的 Safari、Chrome、Edge 与 Firefox 免费使用。',
 };

@@ -227,6 +227,33 @@ export const PT_PAGES: TranslationMap = {
   'page.photoDl.a1': 'Digite o usuário ou cole o link acima para salvar cada imagem JPG em HD.',
   'page.photoDl.q2': 'Qual é a resolução das fotos?',
   'page.photoDl.a2': 'Resolução nativa original (1080p HD ou superior) sem compressão.',
+
+  'page.watermark.crumb': 'Removedor de Marca d’Água TikTok',
+  'page.watermark.title': 'Removedor de Marca d’Água TikTok Grátis - Vídeos MP4 HD Limpos',
+  'page.watermark.subtitle':
+    'Remova o logotipo e o nome de usuário do TikTok para salvar vídeos MP4 HD grátis sem cortes, desfoque nem login.',
+  'page.watermark.bandTitle': 'Vídeos HD Limpos Sem Marca d’Água',
+  'page.watermark.bandSubtitle':
+    'Salve transmissões originais sem bordas cortadas nem manchas borradas.',
+  'page.watermark.f1Title': 'Zero Logotipo Sobreposto',
+  'page.watermark.f1Desc':
+    'Obtém o fluxo de vídeo limpo antes de o logotipo do TikTok ser aplicado.',
+  'page.watermark.f2Title': 'Resolução Original Completa',
+  'page.watermark.f2Desc':
+    'Mantém nitidez 1080p HD e taxa de quadros originais sem cortes ou perda.',
+  'page.watermark.f3Title': 'Salvamento Direto no Navegador',
+  'page.watermark.f3Desc':
+    'Funciona direto no navegador do celular ou PC sem app extra ou conta.',
+  'page.watermark.faqHeading': 'Perguntas sobre Remoção de Marca d’Água',
+  'page.watermark.q1': 'Como o Tik Profiles Viewer remove a marca d’água do TikTok?',
+  'page.watermark.a1':
+    'Nossa ferramenta busca o MP4 original limpo diretamente nos servidores públicos antes da adição do logotipo.',
+  'page.watermark.q2': 'Remover a marca d’água corta ou borra o vídeo?',
+  'page.watermark.a2':
+    'Não. Como salvamos o fluxo original limpo, todos os cantos permanecem nítidos e inteiros.',
+  'page.watermark.q3': 'O removedor de marca d’água é gratuito no celular e PC?',
+  'page.watermark.a3':
+    'Sim. Funciona de graça no Safari, Chrome, Edge e Firefox no iPhone, Android, Mac e Windows.',
 };
 
 export const HE_PAGES: TranslationMap = {
@@ -445,6 +472,28 @@ export const HE_PAGES: TranslationMap = {
   'page.photoDl.a1': 'הזן שם משתמש או קישור למעלה להורדת כל שקופית ב-HD.',
   'page.photoDl.q2': 'באיזו רזולוציה יורדות התמונות?',
   'page.photoDl.a2': 'רזולוציה מקורית (1080p HD ומעלה) ללא דחיסה.',
+
+  'page.watermark.crumb': 'מסיר סימן מים מטיקטוק',
+  'page.watermark.title': 'מסיר סימן מים מטיקטוק בחינם - שמור סרטוני MP4 HD נקיים',
+  'page.watermark.subtitle':
+    'הסר בצורה נקייה את לוגו הטיקטוק ושם המשתמש ושמור סרטוני MP4 HD בחינם ללא חיתוך, טשטוש או התחברות.',
+  'page.watermark.bandTitle': 'סרטוני HD נקיים ללא סימן מים',
+  'page.watermark.bandSubtitle': 'שמור זרמי וידאו מקוריים ללא קצוות חתוכים או אזורים מטושטשים.',
+  'page.watermark.f1Title': 'אפס לוגו מוטבע',
+  'page.watermark.f1Desc': 'מושך את קובץ הווידאו הנקי לפני הוספת הלוגו הקופץ ושם המשתמש.',
+  'page.watermark.f2Title': 'רזולוציה מקורית מלאה',
+  'page.watermark.f2Desc': 'שומר על חדות 1080p HD וקצב פריימים מלא ללא חיתוך או פגיעה באיכות.',
+  'page.watermark.f3Title': 'שמירה מיידית בדפדפן',
+  'page.watermark.f3Desc': 'פועל ישירות בדפדפן הנייד או המחשב ללא אפליקציה נוספת או חשבון.',
+  'page.watermark.faqHeading': 'שאלות נפוצות על הסרת סימן מים',
+  'page.watermark.q1': 'איך Tik Profiles Viewer מסיר את סימן המים מטיקטוק?',
+  'page.watermark.a1':
+    'הכלי מושך את קובץ ה-MP4 המקורי הנקי ישירות משרתי התוכן הציבוריים לפני הוספת הלוגו.',
+  'page.watermark.q2': 'האם הסרת סימן המים חותכת או מטשטשת את הסרטון?',
+  'page.watermark.a2': 'לא. מאחר שנשמר הקובץ המקורי הנקי, כל פינה נשארת חדה ומלאה.',
+  'page.watermark.q3': 'האם הכלי חינמי בנייד ובמחשב?',
+  'page.watermark.a3':
+    'כן. השירות חינמי ב-Safari, Chrome, Edge ו-Firefox ב-iPhone, Android, Mac ו-Windows.',
 };
 
 export const HI_PAGES: TranslationMap = {
@@ -662,4 +711,26 @@ export const HI_PAGES: TranslationMap = {
   'page.photoDl.a1': 'ऊपर यूज़रनेम या लिंक डालकर हर HD JPG सेव करें।',
   'page.photoDl.q2': 'फोटो का रेज़ोल्यूशन क्या होता है?',
   'page.photoDl.a2': 'मूल अपलोड रेज़ोल्यूशन (1080p HD या अधिक) बिना कम्प्रेशन के।',
+
+  'page.watermark.crumb': 'TikTok वॉटरमार्क रिमूवर',
+  'page.watermark.title': 'मुफ्त TikTok वॉटरमार्क रिमूवर - साफ HD MP4 वीडियो सेव करें',
+  'page.watermark.subtitle':
+    'बिना क्रॉप किए, बिना धुंधला किए और बिना लॉगिन साफ HD MP4 वीडियो सेव करने के लिए TikTok लोगो और यूज़रनेम हटाएं।',
+  'page.watermark.bandTitle': 'बिना किसी वॉटरमार्क के साफ HD वीडियो',
+  'page.watermark.bandSubtitle': 'किनारे काटे बिना और धुंधले पैच के बिना मूल वीडियो स्ट्रीम सेव करें।',
+  'page.watermark.f1Title': 'कोई लोगो ओवरले नहीं',
+  'page.watermark.f1Desc': 'प्लेटफॉर्म द्वारा लोगो और यूज़रनेम जोड़ने से पहले ही साफ वीडियो स्ट्रीम लाता है।',
+  'page.watermark.f2Title': 'पूरा मूल रेज़ोल्यूशन',
+  'page.watermark.f2Desc': 'बिना क्रॉप या गुणवत्ता खोए मूल 1080p HD स्पष्टता और फ्रेम दर बनाए रखता है।',
+  'page.watermark.f3Title': 'तुरंत ब्राउज़र सेव',
+  'page.watermark.f3Desc': 'बिना अतिरिक्त ऐप या अकाउंट साइन-इन सीधे फोन या कंप्यूटर ब्राउज़र में चलता है।',
+  'page.watermark.faqHeading': 'वॉटरमार्क रिमूवर प्रश्न',
+  'page.watermark.q1': 'Tik Profiles Viewer TikTok वॉटरमार्क कैसे हटाता है?',
+  'page.watermark.a1':
+    'हमारा टूल लोगो जुड़ने से पहले पब्लिक सर्वर से सीधे साफ स्रोत MP4 फ़ाइल प्राप्त करता है।',
+  'page.watermark.q2': 'क्या वॉटरमार्क हटाने से वीडियो क्रॉप या धुंधला होता है?',
+  'page.watermark.a2': 'नहीं। मूल साफ वीडियो स्ट्रीम सेव होने से हर कोना स्पष्ट और पूरा रहता है।',
+  'page.watermark.q3': 'क्या यह फोन और PC पर मुफ्त है?',
+  'page.watermark.a3':
+    'हाँ। यह iPhone, Android, Mac और Windows पर Safari, Chrome, Edge और Firefox में मुफ्त है।',
 };

@@ -249,6 +249,32 @@ export const AR_PAGES: TranslationMap = {
     'أدخل اسم مستخدم المبدع أو الصق رابط المنشور في شريط البحث أعلاه، وستظهر الشرائح لتنزيل كل صورة JPG بدقة HD مباشرة.',
   'page.photoDl.q2': 'ما هي دقة الصور التي يتم تنزيلها؟',
   'page.photoDl.a2': 'يتم جلب جميع الصور بدقتها الأصلية المرفوعة (عادة 1080p HD أو أعلى) بدون ضغط.',
+
+  'page.watermark.crumb': 'إزالة العلامة المائية تيك توك',
+  'page.watermark.title': 'أداة إزالة العلامة المائية من تيك توك مجاناً - حفظ فيديو MP4 HD',
+  'page.watermark.subtitle':
+    'أزل شعار تيك توك المتحرك واسم المستخدم بنقاء لحفظ فيديوهات MP4 عالية الدقة مجاناً بدون قص أو تشويش أو تسجيل دخول.',
+  'page.watermark.bandTitle': 'فيديوهات HD نقية بدون أي علامة مائية',
+  'page.watermark.bandSubtitle': 'احفظ بث الفيديو الأصلي دون قص الحواف أو تشويش اللقطات.',
+  'page.watermark.f1Title': 'بدون أي شعار',
+  'page.watermark.f1Desc':
+    'يجلب بث الفيديو النظيف مباشرة قبل إضافة شعار تيك توك المتحرك واسم المستخدم.',
+  'page.watermark.f2Title': 'الدقة الأصلية الكاملة',
+  'page.watermark.f2Desc':
+    'يحافظ على حدة 1080p HD ومعدل الإطارات الأصلي بدون قص أو فقدان للجودة.',
+  'page.watermark.f3Title': 'حفظ فوري عبر المتصفح',
+  'page.watermark.f3Desc':
+    'يعمل مباشرة من متصفح الهاتف أو الكمبيوتر بدون تطبيقات إضافية أو تسجيل حساب.',
+  'page.watermark.faqHeading': 'الأسئلة الشائعة حول إزالة العلامة المائية',
+  'page.watermark.q1': 'كيف يزيل عارض حسابات تيك توك العلامة المائية؟',
+  'page.watermark.a1':
+    'تجلب أداتنا ملف MP4 المصدري النظيف مباشرة من خوادم التوصيل العامة قبل أن تضيف المنصة الشعار المتحرك.',
+  'page.watermark.q2': 'هل تؤدي إزالة العلامة المائية إلى قص الفيديو أو تشويشه؟',
+  'page.watermark.a2':
+    'لا. لأننا نحفظ بث الفيديو الأصلي النظيف، تبقى جميع الزوايا واضحة وغير مقصوصة.',
+  'page.watermark.q3': 'هل أداة إزالة العلامة المائية مجانية على الجوال والكمبيوتر؟',
+  'page.watermark.a3':
+    'نعم. تعمل مجاناً في متصفحات Safari وChrome وEdge وFirefox على iPhone وAndroid وMac وWindows.',
 };
 
 export const FR_PAGES: TranslationMap = {
@@ -499,6 +525,33 @@ export const FR_PAGES: TranslationMap = {
     'Saisissez le pseudo du créateur ou collez le lien ci-dessus. Toutes les diapositives se chargent pour être enregistrées en JPG HD.',
   'page.photoDl.q2': 'Quelle est la résolution des photos téléchargées ?',
   'page.photoDl.a2': 'Les images sont téléchargées dans leur résolution native d’origine (généralement 1080p HD ou plus) sans compression.',
+
+  'page.watermark.crumb': 'Suppresseur de Filigrane TikTok',
+  'page.watermark.title': 'Suppresseur de Filigrane TikTok Gratuit - Vidéos MP4 HD Propres',
+  'page.watermark.subtitle':
+    'Supprimez proprement le logo et le pseudo TikTok pour enregistrer des vidéos MP4 HD gratuites sans recadrage, flou ni connexion.',
+  'page.watermark.bandTitle': 'Vidéos HD Propres Sans Aucun Filigrane',
+  'page.watermark.bandSubtitle':
+    'Enregistrez le flux vidéo original sans bords recadrés ni zones floutées.',
+  'page.watermark.f1Title': 'Zéro Logo Superposé',
+  'page.watermark.f1Desc':
+    'Récupère le flux vidéo propre avant l’ajout du logo rebondissant et du nom d’utilisateur.',
+  'page.watermark.f2Title': 'Pleine Résolution Originale',
+  'page.watermark.f2Desc':
+    'Conserve la netteté 1080p HD et la fluidité d’origine sans recadrage ni perte de qualité.',
+  'page.watermark.f3Title': 'Sauvegarde Instantanée',
+  'page.watermark.f3Desc':
+    'Fonctionne directement dans votre navigateur mobile ou ordinateur sans application ni compte.',
+  'page.watermark.faqHeading': 'FAQ Suppresseur de Filigrane',
+  'page.watermark.q1': 'Comment Tik Profiles Viewer supprime-t-il le filigrane TikTok ?',
+  'page.watermark.a1':
+    'Notre outil récupère directement la source MP4 propre depuis les serveurs publics avant l’ajout du logo.',
+  'page.watermark.q2': 'La suppression du filigrane recadre-t-elle ou floute-t-elle la vidéo ?',
+  'page.watermark.a2':
+    'Non. Comme le flux vidéo original propre est enregistré directement, chaque angle reste net et intact.',
+  'page.watermark.q3': 'Cet outil est-il gratuit sur mobile et PC ?',
+  'page.watermark.a3':
+    'Oui. Il est gratuit dans Safari, Chrome, Edge et Firefox sur iPhone, Android, Mac et Windows.',
 };
 
 export const ES_PAGES: TranslationMap = {
@@ -749,4 +802,31 @@ export const ES_PAGES: TranslationMap = {
     'Ingresa el usuario o pega el enlace arriba. Todas las diapositivas se cargan para descargar cada imagen JPG en HD.',
   'page.photoDl.q2': '¿Qué resolución tienen las fotos descargadas?',
   'page.photoDl.a2': 'Todas las imágenes se descargan en su resolución nativa original (1080p HD o superior) sin compresión.',
+
+  'page.watermark.crumb': 'Quitamarcas de TikTok',
+  'page.watermark.title': 'Quitamarcas de TikTok Gratis - Guarda Videos MP4 HD Limpios',
+  'page.watermark.subtitle':
+    'Elimina de forma limpia el logo y usuario de TikTok para guardar videos MP4 HD gratis sin recortes, desenfoque ni registro.',
+  'page.watermark.bandTitle': 'Videos HD Limpios Sin Marca de Agua',
+  'page.watermark.bandSubtitle':
+    'Guarda transmisiones originales sin bordes recortados ni zonas borrosas.',
+  'page.watermark.f1Title': 'Cero Logos Superpuestos',
+  'page.watermark.f1Desc':
+    'Obtiene el flujo de video limpio antes de que la plataforma agregue el logo rebotando y el usuario.',
+  'page.watermark.f2Title': 'Resolución Original Completa',
+  'page.watermark.f2Desc':
+    'Conserva la nitidez 1080p HD y fluidez originales sin recortar ni perder calidad.',
+  'page.watermark.f3Title': 'Guardado Directo en Navegador',
+  'page.watermark.f3Desc':
+    'Funciona directo en el navegador de tu móvil o PC sin instalar apps ni crear cuenta.',
+  'page.watermark.faqHeading': 'Preguntas sobre el Quitamarcas',
+  'page.watermark.q1': '¿Cómo elimina Tik Profiles Viewer la marca de agua de TikTok?',
+  'page.watermark.a1':
+    'Nuestra herramienta obtiene el archivo MP4 original limpio directo de servidores públicos antes de que se añada el logo.',
+  'page.watermark.q2': '¿Quitar la marca de agua recorta o desenfoca el video?',
+  'page.watermark.a2':
+    'No. Como se guarda el video original limpio, todas las esquinas quedan nítidas y completas.',
+  'page.watermark.q3': '¿El quitamarcas de TikTok es gratis en móvil y PC?',
+  'page.watermark.a3':
+    'Sí. Es gratuito en Safari, Chrome, Edge y Firefox para iPhone, Android, Mac y Windows.',
 };
