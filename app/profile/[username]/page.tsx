@@ -8,6 +8,7 @@ import ProfileFaqBand from '@/components/ProfileFaqBand';
 import { getCreatorByUsername, getRelatedCreators } from '@/lib/creators-data';
 import { UI_DICTIONARIES } from '@/lib/i18n/dictionaries-ui';
 import { PAGE_DICTIONARIES } from '@/lib/i18n/dictionaries-pages';
+import { getLocalizedCreatorMeta } from '@/lib/i18n/creators-localized';
 import { SUPPORTED_LANGUAGES, localizeHref } from '@/lib/i18n/types';
 import {
   buildAlternates,
@@ -30,6 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const lang = await getRequestLanguage();
   const uiDict = UI_DICTIONARIES[lang] || UI_DICTIONARIES.en;
   const pageDict = PAGE_DICTIONARIES[lang] || PAGE_DICTIONARIES.en;
+  const localizedMeta = creator ? getLocalizedCreatorMeta(creator, lang) : null;
 
   const rawTitle = creator
     ? interpolateTemplate(
@@ -48,7 +50,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const title = `${rawTitle} - ${uiDict['brand.name']}`;
 
-  const description = creator
+  const knownDesc = creator
     ? interpolateTemplate(
         pageDict['page.profile.metaDescKnown'] ||
           'Watch and download @{username} TikTok videos in free HD MP4 without watermark. View {followers} followers and extract MP3 audio on TikProfilesViewer.com.',
@@ -57,6 +59,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
           followers: creator.followers,
         }
       )
+    : '';
+
+  const description = creator
+    ? localizedMeta?.bio
+      ? `${knownDesc} ${localizedMeta.bio}`
+      : knownDesc
     : interpolateTemplate(
         pageDict['page.profile.heroSubtitleFallback'] ||
           'Watch and download @{username} public TikTok videos anonymously in free HD MP4 without watermark and MP3 audio.',
@@ -100,6 +108,7 @@ export default async function CreatorProfilePage({ params }: Props) {
 
   const lang = await getRequestLanguage();
   const pageDict = PAGE_DICTIONARIES[lang] || PAGE_DICTIONARIES.en;
+  const localizedMeta = creator ? getLocalizedCreatorMeta(creator, lang) : null;
   const baseUrl = getBaseUrl();
   const routePath = `/profile/${encodeURIComponent(decodedUsername)}`;
   const canonicalUrl = `${baseUrl}${localizeHref(routePath, lang)}`;
@@ -139,14 +148,24 @@ export default async function CreatorProfilePage({ params }: Props) {
     name: localizedPageName,
     url: canonicalUrl,
     inLanguage: lang,
-    description: localizedDescription,
+    description: localizedMeta?.bio
+      ? `${localizedDescription} ${localizedMeta.bio}`
+      : localizedDescription,
     mainEntity: {
       '@type': 'Person',
       name: creator ? creator.displayName : decodedUsername,
       alternateName: `@${decodedUsername}`,
       identifier: decodedUsername,
       url: canonicalUrl,
-      description: creator?.bio || localizedDescription,
+      description: localizedMeta?.bio || localizedDescription,
+      ...(localizedMeta?.country
+        ? {
+            nationality: {
+              '@type': 'Country',
+              name: localizedMeta.country,
+            },
+          }
+        : {}),
       interactionStatistic: [
         {
           '@type': 'InteractionCounter',
@@ -179,7 +198,7 @@ export default async function CreatorProfilePage({ params }: Props) {
     ? `${creator.displayName} (@${creator.username})`
     : undefined;
 
-  const heroSubtitle = creator?.bio ? creator.bio : undefined;
+  const heroSubtitle = localizedMeta?.bio ? localizedMeta.bio : undefined;
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--surface-canvas)] text-[var(--ink-primary)]">

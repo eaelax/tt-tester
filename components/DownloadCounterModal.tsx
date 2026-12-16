@@ -219,7 +219,7 @@ function ModalContent({
                         : mediaType === 'avatar'
                         ? t('dl.btnAvatar')
                         : mediaType === 'photo'
-                        ? 'Download HD Photo'
+                        ? t('dl.btnPhoto')
                         : t('dl.btnVideo')}
                     </span>
                   </>

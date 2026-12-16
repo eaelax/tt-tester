@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ChevronRight, Globe, Film, Music, UserCheck, Users } from 'lucide-react';
 import type { CreatorData } from '@/lib/creators-data';
 import { useI18n } from '@/lib/i18n/context';
+import { getLocalizedCreatorMeta } from '@/lib/i18n/creators-localized';
 
 const CATEGORY_TRANSLATION_MAP: Record<string, string> = {
   comedy: 'niches.c1',
@@ -29,7 +30,11 @@ export default function ProfileSeoSection({
   creator,
   relatedCreators,
 }: ProfileSeoSectionProps) {
-  const { t, localizeHref } = useI18n();
+  const { lang, t, localizeHref } = useI18n();
+
+  const localizedCreatorMeta = creator
+    ? getLocalizedCreatorMeta(creator, lang)
+    : null;
 
   const categoryLabel = creator
     ? CATEGORY_TRANSLATION_MAP[creator.categorySlug]
@@ -59,14 +64,14 @@ export default function ProfileSeoSection({
                 {creator?.country && (
                   <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[var(--surface-elevated)] border border-[var(--border-subtle)] text-[var(--ink-secondary)]">
                     <Globe className="w-3 h-3 text-[var(--accent-cyan-text)]" />
-                    <span>{creator.country}</span>
+                    <span>{localizedCreatorMeta?.country || creator.country}</span>
                   </span>
                 )}
               </div>
 
               {creator ? (
                 <p className="text-xs sm:text-sm text-[var(--ink-secondary)] leading-relaxed">
-                  {creator.bio}
+                  {localizedCreatorMeta?.bio || creator.bio}
                 </p>
               ) : (
                 <p className="text-xs sm:text-sm text-[var(--ink-secondary)] leading-relaxed">

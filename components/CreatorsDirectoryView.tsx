@@ -6,6 +6,7 @@ import { Search, ChevronRight } from 'lucide-react';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { CREATORS, CATEGORIES } from '@/lib/creators-data';
 import { useI18n } from '@/lib/i18n/context';
+import { getLocalizedCreatorMeta } from '@/lib/i18n/creators-localized';
 
 const CATEGORY_TRANSLATION_MAP: Record<string, string> = {
   comedy: 'niches.c1',
@@ -21,17 +22,22 @@ const CATEGORY_TRANSLATION_MAP: Record<string, string> = {
 };
 
 export default function CreatorsDirectoryView() {
-  const { t, localizeHref } = useI18n();
+  const { lang, t, localizeHref } = useI18n();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
+  const queryLower = searchQuery.toLowerCase();
   const filteredCreators = CREATORS.filter((c) => {
     const matchesCategory =
       selectedCategory === 'all' || c.categorySlug === selectedCategory;
+    const localizedMeta = getLocalizedCreatorMeta(c, lang);
     const matchesSearch =
-      c.displayName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      c.username.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      c.bio.toLowerCase().includes(searchQuery.toLowerCase());
+      !queryLower ||
+      c.displayName.toLowerCase().includes(queryLower) ||
+      c.username.toLowerCase().includes(queryLower) ||
+      c.bio.toLowerCase().includes(queryLower) ||
+      localizedMeta.bio.toLowerCase().includes(queryLower) ||
+      localizedMeta.country.toLowerCase().includes(queryLower);
     return matchesCategory && matchesSearch;
   });
 
@@ -40,6 +46,7 @@ export default function CreatorsDirectoryView() {
     '@type': 'CollectionPage',
     name: t('page.creators.title'),
     description: t('page.creators.subtitle'),
+    inLanguage: lang,
     url: `https://tikprofilesviewer.com${localizeHref('/creators')}`,
   };
 
@@ -101,13 +108,13 @@ export default function CreatorsDirectoryView() {
                   key={cat.slug}
                   type="button"
                   onClick={() => setSelectedCategory(cat.slug)}
-                  className={`h-8 px-3 rounded-full text-xs font-bold shrink-0 transition-colors cursor-pointer border ${
+                  className={`h-8 px-3 rounded-full text-xs font-bold shrink-0 whitespace-nowrap transition-colors cursor-pointer border ${
                     selectedCategory === cat.slug
                       ? 'bg-[var(--accent-cyan)] border-[var(--accent-cyan)] text-[var(--accent-contrast)] shadow-xs'
                       : 'bg-[var(--surface-canvas)] border-[var(--border-subtle)] text-[var(--ink-primary)] hover:bg-[var(--accent-cyan-soft)] hover:border-[var(--accent-cyan)]'
                   }`}
                 >
-                  {label.split(' ')[0]}
+                  {label}
                 </button>
               );
             })}
@@ -116,93 +123,98 @@ export default function CreatorsDirectoryView() {
 
         {/* Compact Creators Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4 mb-10">
-          {filteredCreators.map((creator, index) => (
-            <Link
-              key={creator.username}
-              href={localizeHref(`/profile/${creator.username}`)}
-              className="group p-4 rounded-xl bg-[var(--surface-elevated)] hover:bg-[var(--pastel-blue)] border border-[var(--border-subtle)] hover:border-[var(--accent-cyan)] shadow-[var(--shadow-card)] transition-colors duration-150 flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-start gap-3">
-                  <div className="relative w-12 h-12 rounded-full overflow-hidden bg-[var(--surface-sunken)] shrink-0 border border-[var(--border-strong)]">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={
-                        creator.avatar ||
-                        `/api/avatar?username=${encodeURIComponent(creator.username)}`
-                      }
-                      alt={creator.displayName}
-                      referrerPolicy="no-referrer"
-                      loading="lazy"
-                      className="w-full h-full object-cover"
-                      onError={(e) => {
-                        const target = e.currentTarget as HTMLImageElement;
-                        target.src = `/api/avatar?username=${encodeURIComponent(
-                          creator.username
-                        )}`;
-                      }}
-                    />
-                  </div>
+          {filteredCreators.map((creator, index) => {
+            const { country: localizedCountry, bio: localizedBio } =
+              getLocalizedCreatorMeta(creator, lang);
 
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span
-                        dir="ltr"
-                        className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-[var(--pastel-blue)] text-[var(--accent-cyan-text)] border border-[var(--pastel-blue-border)] tabular-nums"
-                      >
-                        #{index + 1}
-                      </span>
-                      <span className="text-[11px] text-[var(--ink-muted)] font-semibold truncate">
-                        {creator.country}
-                      </span>
+            return (
+              <Link
+                key={creator.username}
+                href={localizeHref(`/profile/${creator.username}`)}
+                className="group p-4 rounded-xl bg-[var(--surface-elevated)] hover:bg-[var(--pastel-blue)] border border-[var(--border-subtle)] hover:border-[var(--accent-cyan)] shadow-[var(--shadow-card)] transition-colors duration-150 flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-start gap-3">
+                    <div className="relative w-12 h-12 rounded-full overflow-hidden bg-[var(--surface-sunken)] shrink-0 border border-[var(--border-strong)]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={
+                          creator.avatar ||
+                          `/api/avatar?username=${encodeURIComponent(creator.username)}`
+                        }
+                        alt={creator.displayName}
+                        referrerPolicy="no-referrer"
+                        loading="lazy"
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                          const target = e.currentTarget as HTMLImageElement;
+                          target.src = `/api/avatar?username=${encodeURIComponent(
+                            creator.username
+                          )}`;
+                        }}
+                      />
                     </div>
-                    <h2
-                      data-no-translate="true"
-                      className="text-sm font-bold text-[var(--ink-primary)] group-hover:text-[var(--accent-cyan-text)] transition-colors truncate mt-1"
-                    >
-                      {creator.displayName}
-                    </h2>
-                    <p
-                      dir="ltr"
-                      data-no-translate="true"
-                      className="text-[11px] font-mono font-semibold text-[var(--ink-muted)] truncate w-fit"
-                    >
-                      @{creator.username}
-                    </p>
+
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span
+                          dir="ltr"
+                          className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-[var(--pastel-blue)] text-[var(--accent-cyan-text)] border border-[var(--pastel-blue-border)] tabular-nums"
+                        >
+                          #{index + 1}
+                        </span>
+                        <span className="text-[11px] text-[var(--ink-muted)] font-semibold truncate">
+                          {localizedCountry}
+                        </span>
+                      </div>
+                      <h2
+                        data-no-translate="true"
+                        className="text-sm font-bold text-[var(--ink-primary)] group-hover:text-[var(--accent-cyan-text)] transition-colors truncate mt-1"
+                      >
+                        {creator.displayName}
+                      </h2>
+                      <p
+                        dir="ltr"
+                        data-no-translate="true"
+                        className="text-[11px] font-mono font-semibold text-[var(--ink-muted)] truncate w-fit"
+                      >
+                        @{creator.username}
+                      </p>
+                    </div>
                   </div>
+
+                  <p className="text-xs text-[var(--ink-secondary)] mt-2.5 line-clamp-2 leading-relaxed">
+                    {localizedBio}
+                  </p>
                 </div>
 
-                <p className="text-xs text-[var(--ink-secondary)] mt-2.5 line-clamp-2 leading-relaxed">
-                  {creator.bio}
-                </p>
-              </div>
-
-              <div className="mt-3.5 pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs">
-                <div className="flex items-center gap-4">
-                  <div>
-                    <span className="text-[var(--ink-muted)] block text-[10px] font-semibold">
-                      {t('page.creators.followers')}
-                    </span>
-                    <strong className="text-[var(--ink-primary)] font-mono tabular-nums">
-                      {creator.followers}
-                    </strong>
+                <div className="mt-3.5 pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs">
+                  <div className="flex items-center gap-4">
+                    <div>
+                      <span className="text-[var(--ink-muted)] block text-[10px] font-semibold">
+                        {t('page.creators.followers')}
+                      </span>
+                      <strong className="text-[var(--ink-primary)] font-mono tabular-nums">
+                        {creator.followers}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="text-[var(--ink-muted)] block text-[10px] font-semibold">
+                        {t('page.creators.likes')}
+                      </span>
+                      <strong className="text-[var(--ink-primary)] font-mono tabular-nums">
+                        {creator.likes}
+                      </strong>
+                    </div>
                   </div>
-                  <div>
-                    <span className="text-[var(--ink-muted)] block text-[10px] font-semibold">
-                      {t('page.creators.likes')}
-                    </span>
-                    <strong className="text-[var(--ink-primary)] font-mono tabular-nums">
-                      {creator.likes}
-                    </strong>
+                  <div className="flex items-center gap-1 text-[var(--ink-primary)] group-hover:text-[var(--accent-cyan-text)] font-bold transition-colors">
+                    <span>{t('page.creators.view')}</span>
+                    <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" />
                   </div>
                 </div>
-                <div className="flex items-center gap-1 text-[var(--ink-primary)] group-hover:text-[var(--accent-cyan-text)] font-bold transition-colors">
-                  <span>{t('page.creators.view')}</span>
-                  <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" />
-                </div>
-              </div>
-            </Link>
-          ))}
+              </Link>
+            );
+          })}
         </div>
 
         {filteredCreators.length === 0 && (

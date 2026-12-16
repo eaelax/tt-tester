@@ -22,15 +22,17 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const category = getCategoryBySlug(slug);
+  const lang = await getRequestLanguage();
+  const uiDict = UI_DICTIONARIES[lang] || UI_DICTIONARIES.en;
 
   if (!category) {
+    const notFoundTitle =
+      uiDict['page.category.notFoundTitle'] || 'Category Not Found';
     return {
-      title: 'Category Not Found - Tik Profiles Viewer',
+      title: `${notFoundTitle} - ${uiDict['brand.name']}`,
     };
   }
 
-  const lang = await getRequestLanguage();
-  const uiDict = UI_DICTIONARIES[lang] || UI_DICTIONARIES.en;
   const bundle = getLocalizedCategoryBundle(category, lang);
 
   const title = `${bundle.metaTitle} - ${uiDict['brand.name']}`;
@@ -70,6 +72,7 @@ export default async function CategoryDetailPage({ params }: Props) {
   }
 
   const lang = await getRequestLanguage();
+  const uiDict = UI_DICTIONARIES[lang] || UI_DICTIONARIES.en;
   const bundle = getLocalizedCategoryBundle(category, lang);
   const creatorsInNiche = getCreatorsByCategory(category.slug);
   const baseUrl = getBaseUrl();
@@ -85,6 +88,29 @@ export default async function CategoryDetailPage({ params }: Props) {
     description: bundle.metaDesc,
     url: canonicalUrl,
     inLanguage: lang,
+    breadcrumb: {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: uiDict['breadcrumb.home'] || 'Home',
+          item: `${baseUrl}${localizeHref('/', lang)}`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: uiDict['breadcrumb.categories'] || 'Categories',
+          item: `${baseUrl}${localizeHref('/categories', lang)}`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: bundle.name,
+          item: canonicalUrl,
+        },
+      ],
+    },
   };
 
   const faqSchema = {

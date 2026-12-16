@@ -1,7 +1,8 @@
 'use client';
 
-import { useSiteSettings, AdPlacement } from '@/lib/settings-store';
 import { useEffect, useRef } from 'react';
+import { useSiteSettings, AdPlacement } from '@/lib/settings-store';
+import { useI18n } from '@/lib/i18n/context';
 
 interface AdSlotProps {
   placement: AdPlacement['placement'];
@@ -10,6 +11,7 @@ interface AdSlotProps {
 
 export default function AdSlot({ placement, className = '' }: AdSlotProps) {
   const [settings] = useSiteSettings();
+  const { t } = useI18n();
   const containerRef = useRef<HTMLDivElement>(null);
 
   const ad = settings.ads?.find((a) => a.placement === placement && a.enabled);
@@ -56,9 +58,11 @@ export default function AdSlot({ placement, className = '' }: AdSlotProps) {
   return (
     <div className={`flex flex-col items-center justify-center my-5 select-none ${className}`}>
       <div className="flex items-center gap-1.5 text-[10px] uppercase font-semibold text-[var(--ink-muted)] tracking-wider mb-1.5">
-        <span>Advertisement</span>
+        <span>{t('ad.label')}</span>
         <span className="text-[var(--border-strong)]">•</span>
-        <span className="font-mono text-[9px] text-[var(--ink-muted)]">{ad.dimension}</span>
+        <span dir="ltr" className="font-mono text-[9px] text-[var(--ink-muted)]">
+          {ad.dimension}
+        </span>
       </div>
 
       <div
@@ -73,7 +77,7 @@ export default function AdSlot({ placement, className = '' }: AdSlotProps) {
           <div className="flex flex-col items-center justify-center p-3 text-center">
             <span className="text-[11px] font-semibold text-[var(--ink-primary)]">{ad.name}</span>
             <span className="text-[10px] text-[var(--ink-muted)] mt-0.5">
-              Configure this ad in <strong className="text-[var(--ink-primary)]">/admintiktok</strong>
+              {t('ad.configureHint')}
             </span>
           </div>
         )}
