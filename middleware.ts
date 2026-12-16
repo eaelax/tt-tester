@@ -16,6 +16,9 @@ const CANONICAL_REDIRECTS: Record<string, string> = {
 
 const BYPASS_PREFIXES = ['/_next', '/assets', '/sitemaps'];
 
+const STATIC_FILE_EXTENSION_RE =
+  /\.(?:png|jpe?g|gif|webp|svg|ico|css|js|mjs|map|txt|xml|json|woff2?|ttf|eot|otf|avif|pdf)$/i;
+
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -25,6 +28,15 @@ export function middleware(request: NextRequest) {
     return response;
   }
 
+  const detectedLang = extractLangFromPathname(pathname);
+  const activeLang = detectedLang ?? DEFAULT_LANGUAGE;
+  const unprefixedPath = detectedLang ? stripLangPrefix(pathname) : pathname;
+  const normalizedPath =
+    unprefixedPath === '/' ? '/' : unprefixedPath.replace(/\/+$/, '') || '/';
+
+  const isProfileRoute =
+    normalizedPath === '/profile' || normalizedPath.startsWith('/profile/');
+
   if (
     BYPASS_PREFIXES.some(
       (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
@@ -33,16 +45,10 @@ export function middleware(request: NextRequest) {
     pathname === '/icon.png' ||
     pathname === '/robots.txt' ||
     pathname === '/sitemap.xml' ||
-    /\/[^/]+\.[a-zA-Z0-9]+$/.test(pathname)
+    (!isProfileRoute && STATIC_FILE_EXTENSION_RE.test(pathname))
   ) {
     return NextResponse.next();
   }
-
-  const detectedLang = extractLangFromPathname(pathname);
-  const activeLang = detectedLang ?? DEFAULT_LANGUAGE;
-  const unprefixedPath = detectedLang ? stripLangPrefix(pathname) : pathname;
-  const normalizedPath =
-    unprefixedPath === '/' ? '/' : unprefixedPath.replace(/\/+$/, '') || '/';
 
   if (
     normalizedPath === '/admintiktok' ||
