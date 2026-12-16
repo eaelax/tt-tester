@@ -7,6 +7,7 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import { useI18n } from '@/lib/i18n/context';
+import { getLocalizedLegalReviewDate } from '@/lib/i18n/legal-registry';
 
 export const LEGAL_PAGES = [
   { href: '/terms-of-service', key: 'terms', title: 'Terms of Service' },
@@ -55,12 +56,13 @@ interface LegalLayoutProps {
 export default function LegalLayout({
   title,
   subtitle,
-  lastUpdated = 'November 6, 2026',
+  lastUpdated,
   summary,
   currentPath,
   children,
 }: LegalLayoutProps) {
-  const { t, translateText, localizeHref } = useI18n();
+  const { lang, t, translateText, localizeHref } = useI18n();
+  const resolvedDate = lastUpdated || getLocalizedLegalReviewDate(lang);
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--surface-canvas)] text-[var(--ink-primary)]">
@@ -92,7 +94,7 @@ export default function LegalLayout({
             <div className="flex items-center gap-3 mt-3 text-[11px] text-[var(--ink-muted)] font-mono font-semibold flex-wrap">
               <span>{t('legal.effective')}</span>
               <span>•</span>
-              <span>{t('legal.lastReviewed', { date: lastUpdated })}</span>
+              <span>{t('legal.lastReviewed', { date: resolvedDate })}</span>
             </div>
           </header>
 
@@ -111,10 +113,7 @@ export default function LegalLayout({
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
           {/* Main Legal Document */}
-          <article
-            data-auto-translate="true"
-            className="legal-prose lg:col-span-8 bg-[var(--surface-elevated)] p-6 sm:p-8 rounded-xl border border-[var(--border-subtle)] shadow-[var(--shadow-card)] space-y-6 text-xs sm:text-sm leading-relaxed text-[var(--ink-secondary)]"
-          >
+          <article className="legal-prose lg:col-span-8 bg-[var(--surface-elevated)] p-6 sm:p-8 rounded-xl border border-[var(--border-subtle)] shadow-[var(--shadow-card)] space-y-6 text-xs sm:text-sm leading-relaxed text-[var(--ink-secondary)]">
             {children}
 
             <div className="pt-6 border-t border-[var(--border-subtle)] mt-8">
