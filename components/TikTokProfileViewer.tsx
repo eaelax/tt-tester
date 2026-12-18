@@ -120,6 +120,7 @@ interface TikTokProfileViewerProps {
   titleVars?: Record<string, string | number>;
   subtitleVars?: Record<string, string | number>;
   heroVariant?: 'default' | 'workbench';
+  heroSize?: 'default' | 'tall';
   breadcrumbs?: React.ReactNode;
   children?: React.ReactNode;
 }
@@ -134,6 +135,7 @@ export default function TikTokProfileViewer({
   titleVars,
   subtitleVars,
   heroVariant = 'default',
+  heroSize = 'default',
   breadcrumbs,
   children,
 }: TikTokProfileViewerProps) {
@@ -911,11 +913,17 @@ export default function TikTokProfileViewer({
     ) : null;
 
   const isWorkbench = heroVariant === 'workbench';
+  const workbenchPaddingClass =
+    heroSize === 'tall'
+      ? '-mt-16 pt-28 pb-16 sm:pt-36 sm:pb-24 lg:pt-40 lg:pb-28'
+      : '-mt-16 pt-22 pb-12 sm:pt-26 sm:pb-14';
 
   return (
     <div className="w-full flex flex-col items-center">
       {isWorkbench ? (
-        <section className="w-full hero-studio-backdrop border-b border-[var(--border-subtle)] -mt-16 pt-22 pb-12 sm:pt-26 sm:pb-14">
+        <section
+          className={`w-full hero-studio-backdrop border-b border-[var(--border-subtle)] ${workbenchPaddingClass}`}
+        >
           <MotionFadeIn className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col items-center text-center">
             {breadcrumbs && (
               <div className="w-full text-start mb-3">{breadcrumbs}</div>
@@ -1209,17 +1217,14 @@ export default function TikTokProfileViewer({
                         onClick={() => void openModal(video, videoKey)}
                         role="button"
                         tabIndex={0}
+                        data-highlighted={isHighlighted ? 'true' : undefined}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter' || e.key === ' ') {
                             e.preventDefault();
                             void openModal(video, videoKey);
                           }
                         }}
-                        className={`group relative aspect-[9/16] rounded-xl overflow-hidden bg-zinc-950 border cursor-pointer shadow-[var(--shadow-card)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
-                          isHighlighted
-                            ? 'border-[var(--accent-primary)] ring-2 ring-[var(--accent-primary)]/30'
-                            : 'border-[var(--border-subtle)] hover:border-[var(--accent-primary)]'
-                        }`}
+                        className="video-grid-card group relative aspect-[9/16] rounded-xl overflow-hidden bg-zinc-950 cursor-pointer"
                       >
                         {coverImg ? (
                           /* eslint-disable-next-line @next/next/no-img-element */

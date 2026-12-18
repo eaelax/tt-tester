@@ -453,7 +453,7 @@ export default function AdminTikTokPage() {
               <div className="w-7 h-7 rounded-lg overflow-hidden shrink-0 bg-[var(--surface-sunken)] border border-[var(--border-subtle)] flex items-center justify-center">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/assets/aistudio/tik-profiles-viewer-logo_c4487561.png"
+                  src="/logo.svg"
                   alt="Logo"
                   className="w-full h-full object-contain"
                 />
@@ -557,7 +557,7 @@ export default function AdminTikTokPage() {
             <div className="md:hidden w-8 h-8 rounded-lg bg-[var(--surface-sunken)] border border-[var(--border-subtle)] flex items-center justify-center shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/assets/aistudio/tik-profiles-viewer-logo_c4487561.png"
+                src="/logo.svg"
                 alt="Logo"
                 className="w-6 h-6 object-contain"
               />

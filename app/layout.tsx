@@ -33,8 +33,8 @@ export const metadata: Metadata = {
       'View any TikTok profile anonymously, watch videos, and download watermark-free HD videos and MP3 audio for free on TikProfilesViewer.com.',
   },
   icons: {
-    icon: '/assets/aistudio/tik-profiles-viewer-logo_c4487561.png',
-    shortcut: '/assets/aistudio/tik-profiles-viewer-logo_c4487561.png',
+    icon: '/logo.svg',
+    shortcut: '/logo.svg',
     apple: '/assets/aistudio/tik-profiles-viewer-logo_c4487561.png',
   },
 };
@@ -80,8 +80,8 @@ export default async function RootLayout({
         />
         <link
           rel="icon"
-          type="image/png"
-          href="/assets/aistudio/tik-profiles-viewer-logo_c4487561.png"
+          type="image/svg+xml"
+          href="/logo.svg"
         />
         <link
           rel="apple-touch-icon"

@@ -118,6 +118,7 @@ export default async function HomePage() {
           initialUsername=""
           autoSearch={false}
           heroVariant="workbench"
+          heroSize="tall"
           titleKey="hero.homeTitle"
           subtitleKey="hero.homeSubtitle"
           title={dict['hero.homeTitle']}

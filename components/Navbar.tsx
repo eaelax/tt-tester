@@ -121,6 +121,7 @@ export default function Navbar() {
     cleanPathname === '/about-us' ||
     cleanPathname === '/about-tiktok-profile-viewer';
   const isToolsRoute = TOOL_ITEMS.some((tool) => cleanPathname === tool.href);
+  const isToolsActive = toolsDropdownOpen || isToolsRoute;
   const hasMobileOverlay = mobileMenuOpen || langDropdownOpen;
 
   return (
@@ -128,7 +129,7 @@ export default function Navbar() {
       ref={headerRef}
       className={`sticky top-0 z-40 w-full transition-colors duration-200 ${
         isScrolled
-          ? 'bg-[var(--surface-elevated)]/90 backdrop-blur-md border-b border-[var(--border-subtle)]/80'
+          ? 'bg-[var(--surface-elevated)]/92 backdrop-blur-md border-b border-[var(--border-subtle)]/80'
           : hasMobileOverlay
           ? 'bg-[var(--surface-elevated)]/95 lg:bg-transparent backdrop-blur-md lg:backdrop-blur-none border-b border-[var(--border-subtle)]/80 lg:border-transparent'
           : 'bg-transparent border-b border-transparent'
@@ -139,11 +140,11 @@ export default function Navbar() {
         <Link
           href={localizeHref('/')}
           onClick={handleGoHome}
-          className="flex items-center gap-2.5 text-[var(--ink-primary)] select-none shrink-0 rounded-lg py-1 px-1 -ms-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+          className="flex items-center gap-2.5 text-[var(--ink-primary)] select-none shrink-0 rounded-xl py-1 px-1.5 -ms-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/assets/aistudio/tik-profiles-viewer-logo_c4487561.png"
+            src="/logo.svg"
             alt={t('brand.name')}
             className="w-8 h-8 object-contain shrink-0"
           />
@@ -160,8 +161,8 @@ export default function Navbar() {
           </div>
         </Link>
 
-        {/* Desktop Nav Links */}
-        <nav aria-label="Main Navigation" className="hidden lg:flex items-center gap-1 shrink-0">
+        {/* Desktop Nav Buttons */}
+        <nav aria-label="Main Navigation" className="hidden lg:flex items-center gap-2 shrink-0">
           <Link
             href={localizeHref('/')}
             onClick={handleGoHome}
@@ -187,12 +188,12 @@ export default function Navbar() {
             {t('nav.howToUse')}
           </Link>
 
-          {/* Tools Dropdown */}
+          {/* Tools Dropdown Button */}
           <div className="relative" ref={toolsRef}>
             <button
               type="button"
               aria-expanded={toolsDropdownOpen}
-              data-active={toolsDropdownOpen || isToolsRoute ? 'true' : undefined}
+              data-active={isToolsActive ? 'true' : undefined}
               onClick={() =>
                 setDrawerState({
                   open: toolsDropdownOpen ? null : 'tools',
@@ -203,9 +204,9 @@ export default function Navbar() {
             >
               <span>{t('nav.tools')}</span>
               <ChevronDown
-                className={`w-3.5 h-3.5 text-[var(--ink-muted)] transition-transform duration-150 ${
-                  toolsDropdownOpen ? 'rotate-180 text-[var(--ink-primary)]' : ''
-                }`}
+                className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                  isToolsActive ? 'text-current' : 'text-[var(--ink-muted)]'
+                } ${toolsDropdownOpen ? 'rotate-180' : ''}`}
               />
             </button>
 
@@ -223,7 +224,7 @@ export default function Navbar() {
                     data-active={isToolActive ? 'true' : undefined}
                     className="nav-menu-item px-3 py-2.5 flex flex-col justify-center"
                   >
-                    <div className="font-semibold text-xs text-[var(--ink-primary)]">
+                    <div className="font-semibold text-xs text-current">
                       {t(`nav.tool.${tool.key}.label`)}
                     </div>
                     <div className="text-[11px] text-[var(--ink-muted)] mt-0.5 line-clamp-1">
@@ -235,7 +236,7 @@ export default function Navbar() {
             </MotionDropdownPanel>
           </div>
 
-          <div className="w-px h-5 bg-[var(--border-subtle)] mx-2" aria-hidden="true" />
+          <div className="w-px h-5 bg-[var(--border-subtle)] mx-1.5" aria-hidden="true" />
 
           {/* Languages Button */}
           <div className="relative" ref={langRef}>
@@ -249,15 +250,26 @@ export default function Navbar() {
                   pathname: activePathname,
                 })
               }
-              className="nav-control-minimal h-9 px-3 text-[13px] font-medium"
+              className="nav-lang-btn h-[38px] px-3.5 text-[13px]"
             >
-              <Globe className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0" />
-              <span className="font-semibold tracking-wide leading-none">
+              <Globe
+                className={`w-3.5 h-3.5 shrink-0 ${
+                  langDropdownOpen ? 'text-current' : 'text-[var(--accent-cyan-text)]'
+                }`}
+              />
+              <span className="leading-none">{languageInfo.native}</span>
+              <span
+                className={`text-[10px] font-mono uppercase px-1.5 py-0.5 rounded-full leading-none ${
+                  langDropdownOpen
+                    ? 'bg-white/20 text-current'
+                    : 'bg-[var(--accent-cyan-soft)] text-[var(--accent-cyan-text)]'
+                }`}
+              >
                 {currentShortCode}
               </span>
               <ChevronDown
-                className={`w-3.5 h-3.5 text-[var(--ink-muted)] transition-transform duration-150 ${
-                  langDropdownOpen ? 'rotate-180 text-[var(--ink-primary)]' : ''
+                className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                  langDropdownOpen ? 'rotate-180 text-current' : 'text-[var(--ink-muted)]'
                 }`}
               />
             </button>
@@ -305,13 +317,17 @@ export default function Navbar() {
                 pathname: activePathname,
               })
             }
-            className="nav-control-minimal min-h-[44px] min-w-[44px] px-3 text-[13px] font-medium"
+            className="nav-lang-btn min-h-[44px] min-w-[44px] px-3.5 text-[13px]"
           >
-            <Globe className="w-3.5 h-3.5 text-[var(--ink-muted)] shrink-0" />
+            <Globe
+              className={`w-3.5 h-3.5 shrink-0 ${
+                langDropdownOpen ? 'text-current' : 'text-[var(--accent-cyan-text)]'
+              }`}
+            />
             <span className="font-semibold leading-none">{currentShortCode}</span>
             <ChevronDown
-              className={`w-3.5 h-3.5 text-[var(--ink-muted)] transition-transform duration-150 ${
-                langDropdownOpen ? 'rotate-180 text-[var(--ink-primary)]' : ''
+              className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                langDropdownOpen ? 'rotate-180 text-current' : 'text-[var(--ink-muted)]'
               }`}
             />
           </button>
@@ -429,7 +445,7 @@ export default function Navbar() {
                     data-active={isToolActive ? 'true' : undefined}
                     className="nav-menu-item min-h-[44px] px-3.5 py-2 flex flex-col justify-center gap-0.5"
                   >
-                    <span className="text-[13px] font-semibold text-[var(--ink-primary)] leading-snug">
+                    <span className="text-[13px] font-semibold text-current leading-snug">
                       {t(`nav.tool.${tool.key}.label`)}
                     </span>
                     <span className="text-[11px] font-normal text-[var(--ink-muted)] leading-snug">

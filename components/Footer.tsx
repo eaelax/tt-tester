@@ -24,7 +24,7 @@ export default function Footer() {
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/assets/aistudio/tik-profiles-viewer-logo_c4487561.png"
+              src="/logo.svg"
               alt={t('brand.name')}
               className="w-8 h-8 object-contain shrink-0"
             />
