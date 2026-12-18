@@ -656,6 +656,20 @@ export default function TikTokProfileViewer({
         resolved?.play || resolved?.wmplay || selectedVideo.wmplay || '';
       if (candidate && candidate !== activePlayUrl) {
         setActivePlayUrl(candidate);
+        setSelectedVideo((prev) =>
+          prev
+            ? {
+                ...prev,
+                play: resolved?.play || prev.play,
+                wmplay: resolved?.wmplay || prev.wmplay,
+                music: resolved?.music || prev.music,
+                music_info: {
+                  ...prev.music_info,
+                  play: resolved?.music || prev.music_info?.play,
+                },
+              }
+            : prev
+        );
         return;
       }
     }
@@ -681,7 +695,8 @@ export default function TikTokProfileViewer({
     );
     const filename = `${authorUser || 'tiktok'}-${videoId}.mp4`;
 
-    let directVideoUrl = selectedVideo.play || selectedVideo.wmplay || '';
+    let directVideoUrl =
+      selectedVideo.play || activePlayUrl || selectedVideo.wmplay || '';
 
     if (!directVideoUrl) {
       const resolved = await resolveVideoStreamDirect(videoId, authorUser);

@@ -1,10 +1,14 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { X, CheckCircle2, Download, Loader2 } from 'lucide-react';
 import { useSiteSettings, SiteSettings, DEFAULT_SETTINGS } from '@/lib/settings-store';
-import { executeDirectCdnDownload } from '@/lib/tiktok-client';
+import {
+  normalizeMediaUrl,
+  triggerSameOriginBlobDownload,
+  tryFetchDirectBlobUrl,
+} from '@/lib/tiktok-client';
 import { useI18n } from '@/lib/i18n/context';
 import { MotionModalBackdrop, MotionModalPanel, MotionFadeIn } from './MotionPrimitives';
 import AdSlot from './AdSlot';
@@ -17,6 +21,12 @@ interface DownloadCounterModalProps {
   mediaType: 'video' | 'audio' | 'avatar' | 'photo';
   title?: string;
 }
+
+type BlobFetchState =
+  | { status: 'idle'; blobUrl: null }
+  | { status: 'fetching'; blobUrl: null }
+  | { status: 'ready'; blobUrl: string }
+  | { status: 'cors_blocked'; blobUrl: null };
 
 function ModalContent({
   initialSeconds,
@@ -36,31 +46,22 @@ function ModalContent({
   settings: SiteSettings;
 }) {
   const { t } = useI18n();
+  const resolvedUrl = downloadUrl
+    ? downloadUrl.startsWith('/')
+      ? downloadUrl
+      : normalizeMediaUrl(downloadUrl)
+    : '';
+
   const [counter, setCounter] = useState(initialSeconds);
   const [isReady, setIsReady] = useState(false);
-  const [isDownloading, setIsDownloading] = useState(false);
+  const [blobState, setBlobState] = useState<BlobFetchState>(() =>
+    resolvedUrl ? { status: 'fetching', blobUrl: null } : { status: 'idle', blobUrl: null }
+  );
   const [hasTriggeredDownload, setHasTriggeredDownload] = useState(false);
-  const [downloadError, setDownloadError] = useState<string | null>(null);
 
-  const runDownload = useCallback(async () => {
-    if (!downloadUrl) return;
-    setIsDownloading(true);
-    setDownloadError(null);
-    try {
-      await executeDirectCdnDownload(downloadUrl, fileName);
-      setHasTriggeredDownload(true);
-    } catch (err: unknown) {
-      setDownloadError(
-        err instanceof Error ? err.message : t('modal.videoUnavailable')
-      );
-    } finally {
-      setIsDownloading(false);
-    }
-  }, [downloadUrl, fileName, t]);
-
-  const handleManualDownloadClick = async () => {
-    await runDownload();
-  };
+  const isReadyRef = useRef(false);
+  const blobUrlRef = useRef<string | null>(null);
+  const autoTriggeredRef = useRef(false);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -74,21 +75,74 @@ function ModalContent({
 
   useEffect(() => {
     let current = initialSeconds;
+    isReadyRef.current = false;
+
     const timer = setInterval(() => {
       current -= 1;
       setCounter(current);
 
       if (current <= 0) {
         clearInterval(timer);
+        isReadyRef.current = true;
         setIsReady(true);
-        if (downloadUrl) {
-          void runDownload();
+
+        if (blobUrlRef.current && !autoTriggeredRef.current) {
+          autoTriggeredRef.current = true;
+          triggerSameOriginBlobDownload(blobUrlRef.current, fileName);
+          setHasTriggeredDownload(true);
         }
       }
     }, 1000);
 
-    return () => clearInterval(timer);
-  }, [initialSeconds, downloadUrl, runDownload]);
+    return () => {
+      clearInterval(timer);
+      isReadyRef.current = false;
+    };
+  }, [initialSeconds, fileName]);
+
+  useEffect(() => {
+    if (!resolvedUrl) return;
+
+    const controller = new AbortController();
+    let createdObjectUrl: string | null = null;
+
+    void (async () => {
+      const objectUrl = await tryFetchDirectBlobUrl(
+        resolvedUrl,
+        controller.signal
+      );
+
+      if (controller.signal.aborted) {
+        if (objectUrl) {
+          window.URL.revokeObjectURL(objectUrl);
+        }
+        return;
+      }
+
+      if (objectUrl) {
+        createdObjectUrl = objectUrl;
+        blobUrlRef.current = objectUrl;
+        setBlobState({ status: 'ready', blobUrl: objectUrl });
+
+        if (isReadyRef.current && !autoTriggeredRef.current) {
+          autoTriggeredRef.current = true;
+          triggerSameOriginBlobDownload(objectUrl, fileName);
+          setHasTriggeredDownload(true);
+        }
+      } else {
+        blobUrlRef.current = null;
+        setBlobState({ status: 'cors_blocked', blobUrl: null });
+      }
+    })();
+
+    return () => {
+      controller.abort();
+      blobUrlRef.current = null;
+      if (createdObjectUrl) {
+        window.URL.revokeObjectURL(createdObjectUrl);
+      }
+    };
+  }, [resolvedUrl, fileName]);
 
   const progressPercent = Math.min(
     100,
@@ -103,6 +157,27 @@ function ModalContent({
     settings.downloadPreparingText !== DEFAULT_SETTINGS.downloadPreparingText
       ? settings.downloadPreparingText
       : t('dl.preparingDefault');
+
+  const isDownloading = Boolean(resolvedUrl) && blobState.status === 'fetching';
+
+  const actionButtonLabel = hasTriggeredDownload
+    ? t('dl.downloadAgain')
+    : mediaType === 'audio'
+    ? t('dl.btnAudio')
+    : mediaType === 'avatar'
+    ? t('dl.btnAvatar')
+    : mediaType === 'photo'
+    ? t('dl.btnPhoto')
+    : t('dl.btnVideo');
+
+  const statusDescription = isDownloading
+    ? t('dl.downloadingMsg')
+    : hasTriggeredDownload
+    ? t('dl.startedMsg')
+    : t('dl.clickMsg');
+
+  const ctaClassName =
+    'w-full min-h-[44px] px-4 rounded-lg bg-[var(--accent-primary)] hover:bg-[#F43F5E] text-[var(--accent-contrast)] font-bold text-xs flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]';
 
   return (
     <MotionModalPanel
@@ -119,7 +194,7 @@ function ModalContent({
         <button
           type="button"
           onClick={onClose}
-          className="w-8 h-8 rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-subtle)] hover:bg-[var(--pastel-pink)] hover:border-[var(--pastel-pink-border)] text-[var(--ink-secondary)] hover:text-[var(--accent-primary-text)] flex items-center justify-center transition-colors duration-150 cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+          className="w-9 h-9 rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-subtle)] hover:bg-[var(--pastel-pink)] hover:border-[var(--pastel-pink-border)] text-[var(--ink-secondary)] hover:text-[var(--accent-primary-text)] flex items-center justify-center transition-colors duration-150 cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
           aria-label={t('modal.close')}
           title={t('modal.close')}
         >
@@ -187,49 +262,57 @@ function ModalContent({
             </h3>
 
             <p className="text-xs text-[var(--ink-secondary)] mt-1.5 leading-relaxed">
-              {downloadError
-                ? downloadError
-                : isDownloading
-                ? t('dl.downloadingMsg')
-                : hasTriggeredDownload
-                ? t('dl.startedMsg')
-                : t('dl.clickMsg')}
+              {statusDescription}
             </p>
 
             <div className="mt-5 w-full flex flex-col gap-2">
-              <button
-                type="button"
-                disabled={isDownloading || !downloadUrl}
-                onClick={handleManualDownloadClick}
-                className="w-full h-10 px-4 rounded-lg bg-[var(--accent-primary)] hover:bg-[#F43F5E] disabled:bg-[var(--state-disabled-bg)] disabled:text-[var(--state-disabled-ink)] disabled:cursor-not-allowed text-[var(--accent-contrast)] font-bold text-xs flex items-center justify-center gap-2 transition-colors duration-150 cursor-pointer"
-              >
-                {isDownloading ? (
-                  <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin text-current shrink-0" />
-                    <span>{t('dl.savingFile')}</span>
-                  </>
-                ) : (
-                  <>
-                    <Download className="w-3.5 h-3.5 text-current shrink-0" />
-                    <span>
-                      {hasTriggeredDownload
-                        ? t('dl.downloadAgain')
-                        : mediaType === 'audio'
-                        ? t('dl.btnAudio')
-                        : mediaType === 'avatar'
-                        ? t('dl.btnAvatar')
-                        : mediaType === 'photo'
-                        ? t('dl.btnPhoto')
-                        : t('dl.btnVideo')}
-                    </span>
-                  </>
-                )}
-              </button>
+              {!resolvedUrl || isDownloading ? (
+                <button
+                  type="button"
+                  disabled
+                  className="w-full min-h-[44px] px-4 rounded-lg bg-[var(--state-disabled-bg)] text-[var(--state-disabled-ink)] cursor-not-allowed font-bold text-xs flex items-center justify-center gap-2"
+                >
+                  {isDownloading ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin text-current shrink-0" />
+                      <span>{t('dl.savingFile')}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Download className="w-3.5 h-3.5 text-current shrink-0" />
+                      <span>{actionButtonLabel}</span>
+                    </>
+                  )}
+                </button>
+              ) : blobState.status === 'ready' ? (
+                <a
+                  href={blobState.blobUrl}
+                  download={fileName || 'tiktok_clean_media'}
+                  onClick={() => setHasTriggeredDownload(true)}
+                  className={ctaClassName}
+                >
+                  <Download className="w-3.5 h-3.5 text-current shrink-0" />
+                  <span>{actionButtonLabel}</span>
+                </a>
+              ) : (
+                <a
+                  href={resolvedUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  referrerPolicy="no-referrer"
+                  download={fileName || undefined}
+                  onClick={() => setHasTriggeredDownload(true)}
+                  className={ctaClassName}
+                >
+                  <Download className="w-3.5 h-3.5 text-current shrink-0" />
+                  <span>{actionButtonLabel}</span>
+                </a>
+              )}
 
               <button
                 type="button"
                 onClick={onClose}
-                className="w-full h-10 px-4 rounded-lg bg-[var(--surface-elevated)] hover:bg-[var(--pastel-blue)] border border-[var(--border-strong)] hover:border-[var(--accent-cyan)] text-[var(--ink-primary)] hover:text-[var(--accent-cyan-text)] font-semibold text-xs transition-colors duration-150 cursor-pointer"
+                className="w-full min-h-[44px] px-4 rounded-lg bg-[var(--surface-elevated)] hover:bg-[var(--pastel-blue)] border border-[var(--border-strong)] hover:border-[var(--accent-cyan)] text-[var(--ink-primary)] hover:text-[var(--accent-cyan-text)] font-semibold text-xs transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
               >
                 {t('dl.backToVideos')}
               </button>
@@ -275,6 +358,7 @@ export default function DownloadCounterModal({
           className="fixed inset-0 z-50 bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-4"
         >
           <ModalContent
+            key={`${downloadUrl}|${fileName}|${mediaType}`}
             initialSeconds={initialSeconds}
             downloadUrl={downloadUrl}
             fileName={fileName}

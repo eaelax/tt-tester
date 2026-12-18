@@ -107,6 +107,8 @@ export type ParsedTikTokTarget =
 
 type JsonRecord = Record<string, unknown>;
 
+const MAX_CLIENT_BLOB_BYTES = 200 * 1024 * 1024;
+
 const profileCache = new Map<
   string,
   { data: TikTokProfileApiResponse; expiresAt: number }
@@ -737,13 +739,19 @@ export async function resolveVideoStreamDirect(
   return null;
 }
 
-function triggerBlobSave(blob: Blob, filename: string): void {
-  const objectUrl = window.URL.createObjectURL(blob);
+/**
+ * Triggers a same-origin Blob download without opening a new tab or popup window.
+ */
+export function triggerSameOriginBlobDownload(
+  blobUrl: string,
+  filename: string
+): void {
+  if (!blobUrl || typeof document === 'undefined') return;
+
   const tempLink = document.createElement('a');
   tempLink.style.display = 'none';
-  tempLink.href = objectUrl;
+  tempLink.href = blobUrl;
   tempLink.download = filename;
-  tempLink.rel = 'noreferrer noopener';
   document.body.appendChild(tempLink);
   tempLink.click();
 
@@ -751,81 +759,98 @@ function triggerBlobSave(blob: Blob, filename: string): void {
     if (tempLink.parentNode) {
       tempLink.parentNode.removeChild(tempLink);
     }
-    window.URL.revokeObjectURL(objectUrl);
-  }, 2000);
-}
-
-function triggerDirectLink(url: string, filename: string): void {
-  const tempLink = document.createElement('a');
-  tempLink.style.display = 'none';
-  tempLink.href = url;
-  tempLink.download = filename;
-  tempLink.target = '_blank';
-  tempLink.rel = 'noreferrer noopener';
-  document.body.appendChild(tempLink);
-  tempLink.click();
-
-  setTimeout(() => {
-    if (tempLink.parentNode) {
-      tempLink.parentNode.removeChild(tempLink);
-    }
-  }, 1500);
+  }, 1000);
 }
 
 /**
- * Executes direct client-side Blob/link download from CDN ($0 server media bandwidth).
- * Zero /api/proxy fallback.
+ * Attempts to fetch media directly in the browser via CORS and return a Blob URL.
+ * Returns null if the remote CDN blocks CORS or returns an unusable response.
+ * Caller is responsible for revoking the returned Object URL via URL.revokeObjectURL().
+ */
+export async function tryFetchDirectBlobUrl(
+  cdnUrl: string,
+  signal?: AbortSignal
+): Promise<string | null> {
+  if (!cdnUrl || typeof window === 'undefined') return null;
+
+  if (cdnUrl.startsWith('/')) {
+    try {
+      const res = await fetch(cdnUrl, { signal });
+      if (!res.ok) return null;
+      const contentType = (res.headers.get('content-type') || '').toLowerCase();
+      if (contentType.includes('text/html')) return null;
+      const blob = await res.blob();
+      if (signal?.aborted || blob.size <= 0) return null;
+      return window.URL.createObjectURL(blob);
+    } catch {
+      return null;
+    }
+  }
+
+  const normalizedUrl = normalizeMediaUrl(cdnUrl);
+  if (!normalizedUrl) return null;
+
+  const candidates: string[] = [];
+  if (normalizedUrl.includes('p16-va-default.akamaized.net')) {
+    candidates.push(
+      normalizedUrl.replace('p16-va-default.akamaized.net', 'p16.tiktokcdn.com')
+    );
+  }
+  candidates.push(normalizedUrl);
+
+  for (const candidate of candidates) {
+    if (signal?.aborted) return null;
+    try {
+      const res = await fetch(candidate, {
+        method: 'GET',
+        mode: 'cors',
+        referrerPolicy: 'no-referrer',
+        credentials: 'omit',
+        signal,
+      });
+
+      if (!res.ok) continue;
+      const contentType = (res.headers.get('content-type') || '').toLowerCase();
+      if (contentType.includes('text/html')) continue;
+
+      const contentLength = Number(res.headers.get('content-length') || 0);
+      if (
+        Number.isFinite(contentLength) &&
+        contentLength > MAX_CLIENT_BLOB_BYTES
+      ) {
+        return null;
+      }
+
+      const blob = await res.blob();
+      if (signal?.aborted || blob.size <= 0) continue;
+      return window.URL.createObjectURL(blob);
+    } catch {
+      if (signal?.aborted) return null;
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Executes direct client-side Blob download from CDN ($0 server media bandwidth).
+ * Never opens programmatic target="_blank" pop-ups. Throws if CORS blocks direct Blob fetching.
  */
 export async function executeDirectCdnDownload(
   cdnUrl: string,
   filename: string
 ): Promise<void> {
-  const normalizedUrl = normalizeMediaUrl(cdnUrl);
-  if (!normalizedUrl) {
-    throw new Error('Media URL is unavailable for download.');
+  const blobUrl = await tryFetchDirectBlobUrl(cdnUrl);
+  if (!blobUrl) {
+    throw new Error(
+      'Direct background download was blocked by the media host. Click the download link below to open and save directly.'
+    );
   }
 
-  // Handle local SVG avatar endpoint (/api/avatar?username=...)
-  if (cdnUrl.startsWith('/')) {
-    const res = await fetch(cdnUrl);
-    if (res.ok) {
-      const blob = await res.blob();
-      if (blob.size > 0) {
-        triggerBlobSave(blob, filename);
-        return;
-      }
-    }
-    triggerDirectLink(cdnUrl, filename);
-    return;
-  }
-
-  const corsFriendlyUrl = normalizedUrl.includes('p16-va-default.akamaized.net')
-    ? normalizedUrl.replace(
-        'p16-va-default.akamaized.net',
-        'p16.tiktokcdn.com'
-      )
-    : normalizedUrl;
-
-  try {
-    const res = await fetch(corsFriendlyUrl, {
-      method: 'GET',
-      mode: 'cors',
-      referrerPolicy: 'no-referrer',
-      credentials: 'omit',
-    });
-
-    if (res.ok) {
-      const blob = await res.blob();
-      if (blob.size > 0) {
-        triggerBlobSave(blob, filename);
-        return;
-      }
-    }
-  } catch {
-    // Direct browser download fallback ($0 server bandwidth)
-  }
-
-  triggerDirectLink(normalizedUrl, filename);
+  triggerSameOriginBlobDownload(blobUrl, filename);
+  setTimeout(() => {
+    window.URL.revokeObjectURL(blobUrl);
+  }, 5000);
 }
 
 /**
