@@ -161,8 +161,8 @@ export default function Navbar() {
           </div>
         </Link>
 
-        {/* Desktop Nav Buttons */}
-        <nav aria-label="Main Navigation" className="hidden lg:flex items-center gap-2 shrink-0">
+        {/* Desktop Nav Links */}
+        <nav aria-label="Main Navigation" className="hidden lg:flex items-center gap-5 shrink-0">
           <Link
             href={localizeHref('/')}
             onClick={handleGoHome}
@@ -188,7 +188,7 @@ export default function Navbar() {
             {t('nav.howToUse')}
           </Link>
 
-          {/* Tools Dropdown Button */}
+          {/* Tools Dropdown Link */}
           <div className="relative" ref={toolsRef}>
             <button
               type="button"
@@ -236,9 +236,9 @@ export default function Navbar() {
             </MotionDropdownPanel>
           </div>
 
-          <div className="w-px h-5 bg-[var(--border-subtle)] mx-1.5" aria-hidden="true" />
+          <div className="w-px h-4 bg-[var(--border-subtle)]" aria-hidden="true" />
 
-          {/* Languages Button */}
+          {/* Compact Language Selector */}
           <div className="relative" ref={langRef}>
             <button
               type="button"
@@ -250,25 +250,16 @@ export default function Navbar() {
                   pathname: activePathname,
                 })
               }
-              className="nav-lang-btn h-[38px] px-3.5 text-[13px]"
+              className="nav-lang-btn h-9 px-2.5 text-xs"
             >
               <Globe
                 className={`w-3.5 h-3.5 shrink-0 ${
                   langDropdownOpen ? 'text-current' : 'text-[var(--accent-cyan-text)]'
                 }`}
               />
-              <span className="leading-none">{languageInfo.native}</span>
-              <span
-                className={`text-[10px] font-mono uppercase px-1.5 py-0.5 rounded-full leading-none ${
-                  langDropdownOpen
-                    ? 'bg-white/20 text-current'
-                    : 'bg-[var(--accent-cyan-soft)] text-[var(--accent-cyan-text)]'
-                }`}
-              >
-                {currentShortCode}
-              </span>
+              <span className="font-mono uppercase leading-none">{currentShortCode}</span>
               <ChevronDown
-                className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                className={`w-3 h-3 transition-transform duration-150 ${
                   langDropdownOpen ? 'rotate-180 text-current' : 'text-[var(--ink-muted)]'
                 }`}
               />
@@ -317,16 +308,16 @@ export default function Navbar() {
                 pathname: activePathname,
               })
             }
-            className="nav-lang-btn min-h-[44px] min-w-[44px] px-3.5 text-[13px]"
+            className="nav-lang-btn min-h-[44px] min-w-[44px] px-2.5 text-xs"
           >
             <Globe
               className={`w-3.5 h-3.5 shrink-0 ${
                 langDropdownOpen ? 'text-current' : 'text-[var(--accent-cyan-text)]'
               }`}
             />
-            <span className="font-semibold leading-none">{currentShortCode}</span>
+            <span className="font-mono uppercase leading-none">{currentShortCode}</span>
             <ChevronDown
-              className={`w-3.5 h-3.5 transition-transform duration-150 ${
+              className={`w-3 h-3 transition-transform duration-150 ${
                 langDropdownOpen ? 'rotate-180 text-current' : 'text-[var(--ink-muted)]'
               }`}
             />
