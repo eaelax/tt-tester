@@ -129,6 +129,33 @@ html[lang="ar"] body {
   background-repeat: no-repeat;
 }
 
+/* Uniform Main Header Sizing Matching Home Hero Height */
+.hero-header-uniform {
+  margin-top: -4rem;
+  padding-top: 7rem;
+  padding-bottom: 4rem;
+  min-height: 600px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+@media (min-width: 640px) {
+  .hero-header-uniform {
+    padding-top: 9rem;
+    padding-bottom: 6rem;
+    min-height: 620px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-header-uniform {
+    padding-top: 10rem;
+    padding-bottom: 7rem;
+    min-height: 640px;
+  }
+}
+
 /* Solid Canvas Surface for Lower Sections */
 .pastel-mesh-band {
   background-color: var(--surface-canvas);

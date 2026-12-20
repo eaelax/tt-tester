@@ -135,10 +135,11 @@ export default function TikTokProfileViewer({
   titleVars,
   subtitleVars,
   heroVariant = 'default',
-  heroSize = 'default',
+  heroSize: _heroSize = 'tall',
   breadcrumbs,
   children,
 }: TikTokProfileViewerProps) {
+  void _heroSize;
   const { t, translateText, localizeHref } = useI18n();
 
   const [usernameInput, setUsernameInput] = useState(initialUsername);
@@ -913,18 +914,12 @@ export default function TikTokProfileViewer({
     ) : null;
 
   const isWorkbench = heroVariant === 'workbench';
-  const workbenchPaddingClass =
-    heroSize === 'tall'
-      ? '-mt-16 pt-28 pb-16 sm:pt-36 sm:pb-24 lg:pt-40 lg:pb-28'
-      : '-mt-16 pt-22 pb-12 sm:pt-26 sm:pb-14';
 
   return (
     <div className="w-full flex flex-col items-center">
       {isWorkbench ? (
-        <section
-          className={`w-full hero-studio-backdrop border-b border-[var(--border-subtle)] ${workbenchPaddingClass}`}
-        >
-          <MotionFadeIn className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col items-center text-center">
+        <section className="w-full hero-studio-backdrop hero-header-uniform border-b border-[var(--border-subtle)]">
+          <MotionFadeIn className="w-full max-w-6xl mx-auto px-4 sm:px-6 flex flex-col items-center text-center">
             {breadcrumbs && (
               <div className="w-full text-start mb-3">{breadcrumbs}</div>
             )}

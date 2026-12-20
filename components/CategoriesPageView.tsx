@@ -38,8 +38,8 @@ export default function CategoriesPageView() {
       />
 
       {/* Unified Gradient Header Band */}
-      <section className="w-full hero-studio-backdrop border-b border-[var(--border-subtle)] -mt-16 pt-22 pb-8 sm:pt-26 sm:pb-10">
-        <div className="max-w-[980px] mx-auto px-4 sm:px-6">
+      <section className="w-full hero-studio-backdrop hero-header-uniform border-b border-[var(--border-subtle)]">
+        <div className="w-full max-w-[980px] mx-auto px-4 sm:px-6">
           <Breadcrumbs items={[{ label: t('breadcrumb.categories') }]} />
 
           <div className="text-center max-w-2xl mx-auto mt-3">

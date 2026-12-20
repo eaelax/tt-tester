@@ -69,8 +69,8 @@ export default function LegalLayout({
       <Navbar />
 
       {/* Unified Blurred Gradient Header */}
-      <div className="w-full hero-studio-backdrop border-b border-[var(--border-subtle)] -mt-16 pt-22 pb-8 sm:pt-26 sm:pb-10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+      <div className="w-full hero-studio-backdrop hero-header-uniform border-b border-[var(--border-subtle)]">
+        <div className="w-full max-w-6xl mx-auto px-4 sm:px-6">
           <Breadcrumbs
             items={[
               {

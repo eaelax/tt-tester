@@ -9,14 +9,7 @@ import AdSlot from '@/components/AdSlot';
 import { MotionFadeIn } from '@/components/MotionPrimitives';
 import { useI18n } from '@/lib/i18n/context';
 
-const SUPPORTED_FORMATS = [
-  { href: '/tiktok-video-downloader', key: 'f1' },
-  { href: '/tiktok-mp3-downloader', key: 'f2' },
-  { href: '/tiktok-story-downloader', key: 'f3' },
-  { href: '/tiktok-photo-downloader', key: 'f4' },
-  { href: '/tiktok-profile-viewer', key: 'f5' },
-] as const;
-
+const SHOWCASE_POINTS = ['b1', 'b2', 'b3'] as const;
 const PRIVACY_POINTS = ['p1', 'p2', 'p3'] as const;
 const DEVICE_PLATFORMS = ['d1', 'd2', 'd3', 'd4'] as const;
 
@@ -61,57 +54,68 @@ export default function HomeLowerSections() {
         </MotionFadeIn>
       </section>
 
-      {/* Band 2: Supported Media & Formats */}
+      {/* Band 2: Showcase Text & Rounded Image */}
       <section className="w-full bg-[var(--surface-elevated)] border-b border-[var(--border-subtle)] py-12 sm:py-16">
         <MotionFadeIn inView className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
-            <div className="max-w-2xl">
-              <h2 className="text-2xl sm:text-3xl font-bold text-[var(--ink-primary)] tracking-tight leading-tight">
-                {t('formats.title')}
-              </h2>
-              <p className="text-sm text-[var(--ink-secondary)] mt-2 leading-relaxed">
-                {t('formats.subtitle')}
-              </p>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <div className="lg:col-span-6 flex flex-col items-start text-start gap-5">
+              <div className="space-y-3">
+                <h2 className="text-2xl sm:text-3xl font-bold text-[var(--ink-primary)] tracking-tight leading-tight">
+                  {t('showcase.title')}
+                </h2>
+                <p className="text-sm sm:text-base text-[var(--ink-secondary)] leading-relaxed max-w-xl">
+                  {t('showcase.subtitle')}
+                </p>
+              </div>
+
+              <div className="w-full divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
+                {SHOWCASE_POINTS.map((point, index) => (
+                  <div key={point} className="py-3.5 flex items-start gap-3.5">
+                    <span className="text-xs font-mono font-bold text-[var(--accent-cyan-text)] bg-[var(--accent-cyan-soft)] border border-[var(--pastel-blue-border)] rounded-md px-2 py-0.5 tabular-nums shrink-0 mt-0.5">
+                      0{index + 1}
+                    </span>
+                    <div className="space-y-1">
+                      <h3 className="text-sm font-bold text-[var(--ink-primary)]">
+                        {t(`showcase.${point}Title`)}
+                      </h3>
+                      <p className="text-xs sm:text-[13px] text-[var(--ink-secondary)] leading-relaxed">
+                        {t(`showcase.${point}Desc`)}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="pt-1 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={scrollToSearch}
+                  className="min-h-[44px] inline-flex items-center gap-2 px-5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-[var(--accent-contrast)] text-xs sm:text-sm font-bold transition-colors duration-150 cursor-pointer shrink-0 shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                >
+                  <span>{t('showcase.ctaPrimary')}</span>
+                  <ArrowRight className="w-4 h-4 rtl:rotate-180" />
+                </button>
+
+                <Link
+                  href={localizeHref('/how-to-use-tiktok-profile-viewer')}
+                  className="min-h-[44px] px-4 rounded-lg bg-[var(--surface-canvas)] border border-[var(--border-strong)] hover:bg-[var(--pastel-blue)] hover:border-[var(--accent-cyan)] text-xs sm:text-sm font-semibold text-[var(--ink-primary)] inline-flex items-center gap-1.5 transition-colors duration-150 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+                >
+                  <span>{t('showcase.ctaSecondary')}</span>
+                  <ChevronRight className="w-4 h-4 text-[var(--accent-cyan-text)] rtl:rotate-180" />
+                </Link>
+              </div>
             </div>
 
-            <button
-              type="button"
-              onClick={scrollToSearch}
-              className="min-h-[44px] inline-flex items-center gap-2 px-5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-[var(--accent-contrast)] text-xs sm:text-sm font-bold transition-colors duration-150 cursor-pointer shrink-0 w-fit"
-            >
-              <span>{t('formats.cta')}</span>
-              <ArrowRight className="w-4 h-4 rtl:rotate-180" />
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-            {SUPPORTED_FORMATS.map((item) => (
-              <Link
-                key={item.key}
-                href={localizeHref(item.href)}
-                className="group p-4 rounded-xl bg-[var(--surface-canvas)] hover:bg-[var(--pastel-blue)] border border-[var(--border-subtle)] hover:border-[var(--accent-cyan)] transition-colors duration-150 flex flex-col justify-between gap-3"
-              >
-                <div className="flex flex-col gap-1.5">
-                  <span
-                    dir="ltr"
-                    className="text-[11px] font-mono font-bold tracking-wider uppercase text-[var(--accent-cyan-text)] w-fit"
-                  >
-                    {t(`formats.${item.key}Code`)}
-                  </span>
-                  <h3 className="text-sm font-bold text-[var(--ink-primary)] group-hover:text-[var(--accent-cyan-text)] transition-colors duration-150">
-                    {t(`formats.${item.key}Title`)}
-                  </h3>
-                  <p className="text-xs text-[var(--ink-secondary)] leading-relaxed">
-                    {t(`formats.${item.key}Desc`)}
-                  </p>
-                </div>
-
-                <div className="pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs font-semibold text-[var(--ink-primary)] group-hover:text-[var(--accent-cyan-text)] transition-colors duration-150">
-                  <span>{t('tools.openTool')}</span>
-                  <ChevronRight className="w-3.5 h-3.5 text-[var(--ink-muted)] group-hover:text-[var(--accent-cyan-text)] rtl:rotate-180" />
-                </div>
-              </Link>
-            ))}
+            <div className="lg:col-span-6">
+              <div className="rounded-2xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--surface-canvas)] shadow-[var(--shadow-workbench)]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/tik-profiles-showcase.png"
+                  alt={t('showcase.imageAlt')}
+                  className="w-full h-auto block rounded-2xl object-cover"
+                />
+              </div>
+            </div>
           </div>
         </MotionFadeIn>
       </section>
