@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
+import Link from 'next/link';
 import { AnimatePresence } from 'motion/react';
 import {
   Search,
@@ -135,11 +136,11 @@ export default function TikTokProfileViewer({
   titleVars,
   subtitleVars,
   heroVariant = 'default',
-  heroSize: _heroSize = 'tall',
-  breadcrumbs,
+  heroSize = 'default',
+  breadcrumbs: _breadcrumbs,
   children,
 }: TikTokProfileViewerProps) {
-  void _heroSize;
+  void _breadcrumbs;
   const { t, translateText, localizeHref } = useI18n();
 
   const [usernameInput, setUsernameInput] = useState(initialUsername);
@@ -914,16 +915,16 @@ export default function TikTokProfileViewer({
     ) : null;
 
   const isWorkbench = heroVariant === 'workbench';
+  const heroHeightClass =
+    heroSize === 'tall' ? 'hero-header-tall' : 'hero-header-uniform';
 
   return (
     <div className="w-full flex flex-col items-center">
       {isWorkbench ? (
-        <section className="w-full hero-studio-backdrop hero-header-uniform border-b border-[var(--border-subtle)]">
+        <section
+          className={`w-full hero-studio-backdrop ${heroHeightClass} border-b border-[var(--border-subtle)]`}
+        >
           <MotionFadeIn className="w-full max-w-6xl mx-auto px-4 sm:px-6 flex flex-col items-center text-center">
-            {breadcrumbs && (
-              <div className="w-full text-start mb-3">{breadcrumbs}</div>
-            )}
-
             {resolvedTitle && (
               <h1 className="text-[length:var(--h1-size)] font-bold tracking-tight text-[var(--ink-primary)] leading-[1.2] max-w-3xl">
                 {resolvedTitle}
@@ -936,7 +937,7 @@ export default function TikTokProfileViewer({
             )}
 
             {/* Search field */}
-            <div className="w-full max-w-2xl mt-7 text-start">
+            <div className="w-full max-w-2xl mt-6 text-start">
               <div className="flex items-center justify-between gap-2 mb-2 px-1">
                 <span className="text-xs font-semibold text-[var(--ink-primary)]">
                   {t('search.label')}
@@ -951,8 +952,27 @@ export default function TikTokProfileViewer({
               {renderErrorNotice()}
             </div>
 
+            {heroSize !== 'tall' && (
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+                <Link
+                  href={localizeHref('/creators')}
+                  className="min-h-[40px] px-4 rounded-lg bg-[var(--surface-elevated)] hover:bg-[var(--pastel-blue)] border border-[var(--border-strong)] hover:border-[var(--accent-cyan)] text-xs font-semibold text-[var(--ink-primary)] inline-flex items-center gap-1.5 transition-colors shadow-xs"
+                >
+                  <span>{t('hero.ctaCreators')}</span>
+                  <ChevronRight className="w-3.5 h-3.5 text-[var(--accent-cyan-text)] rtl:rotate-180" />
+                </Link>
+                <Link
+                  href={localizeHref('/how-to-use-tiktok-profile-viewer')}
+                  className="min-h-[40px] px-4 rounded-lg bg-[var(--surface-elevated)] hover:bg-[var(--pastel-blue)] border border-[var(--border-strong)] hover:border-[var(--accent-cyan)] text-xs font-semibold text-[var(--ink-primary)] inline-flex items-center gap-1.5 transition-colors shadow-xs"
+                >
+                  <span>{t('hero.ctaHowItWorks')}</span>
+                  <ChevronRight className="w-3.5 h-3.5 text-[var(--accent-cyan-text)] rtl:rotate-180" />
+                </Link>
+              </div>
+            )}
+
             {/* Clean Simple Capability Highlights */}
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-semibold text-[var(--ink-primary)]/85">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-semibold text-[var(--ink-primary)]/85">
               <span className="inline-flex items-center gap-1.5">
                 <Check className="w-3.5 h-3.5 text-[var(--accent-cyan-text)] shrink-0 stroke-[2.5]" />
                 <span>{t('cap.hdVideo')}</span>
@@ -972,10 +992,6 @@ export default function TikTokProfileViewer({
         </section>
       ) : (
         <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-4 flex flex-col items-center text-center">
-          {breadcrumbs && (
-            <div className="w-full text-start mb-3">{breadcrumbs}</div>
-          )}
-
           {(resolvedTitle || resolvedSubtitle) && (
             <div className="text-center max-w-2xl mx-auto mb-6">
               {resolvedTitle && (
@@ -1229,7 +1245,7 @@ export default function TikTokProfileViewer({
                             referrerPolicy="no-referrer"
                             loading="lazy"
                             data-step="0"
-                            className="w-full h-full object-cover bg-zinc-950 pointer-events-none"
+                            className="w-full h-full object-cover bg-zinc-950 pointer-events-none transition-transform duration-200 ease-out group-hover:scale-[1.03]"
                             onError={(e) => {
                               const target = e.currentTarget as HTMLImageElement;
                               const step = target.getAttribute('data-step') || '0';
@@ -1249,17 +1265,27 @@ export default function TikTokProfileViewer({
                           />
                         ) : null}
 
-                        <div className="absolute inset-0 flex items-center justify-center bg-zinc-950/15 group-hover:bg-zinc-950/35 transition-colors duration-200 pointer-events-none">
-                          <div className="w-12 h-12 rounded-2xl bg-zinc-950/60 backdrop-blur-sm border border-white/35 text-white flex items-center justify-center shadow-lg transition-all duration-200 group-hover:bg-[var(--accent-primary)] group-hover:border-[var(--accent-primary)] group-hover:text-white group-hover:scale-110 group-hover:shadow-[0_6px_20px_rgba(225,29,72,0.45)]">
+                        {/* Crisp Pink Inner Border Overlay on Hover/Focus/Highlight */}
+                        <div
+                          aria-hidden="true"
+                          className={`pointer-events-none absolute inset-0 rounded-[10px] border-2 border-[#ff3d6c] transition-opacity duration-150 z-20 ${
+                            isHighlighted
+                              ? 'opacity-100'
+                              : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'
+                          }`}
+                        />
+
+                        <div className="absolute inset-0 flex items-center justify-center bg-zinc-950/10 group-hover:bg-zinc-950/25 transition-colors duration-200 pointer-events-none z-10">
+                          <div className="w-11 h-11 rounded-full bg-zinc-950/65 backdrop-blur-xs border border-white/45 text-white flex items-center justify-center transition-colors duration-150 group-hover:bg-[#ff3d6c] group-hover:border-[#ff3d6c] group-focus-visible:bg-[#ff3d6c] group-focus-visible:border-[#ff3d6c]">
                             {slideCount > 0 ? (
-                              <ImageIcon className="w-5 h-5" />
+                              <ImageIcon className="w-4 h-4" />
                             ) : (
-                              <Play className="w-5 h-5 fill-current translate-x-0.5" />
+                              <Play className="w-4 h-4 fill-current translate-x-0.5" />
                             )}
                           </div>
                         </div>
 
-                        <div className="absolute inset-x-0 top-0 p-2.5 flex justify-between items-start bg-gradient-to-b from-zinc-950/75 via-zinc-950/20 to-transparent pointer-events-none">
+                        <div className="absolute inset-x-0 top-0 p-2.5 flex justify-between items-start bg-gradient-to-b from-zinc-950/75 via-zinc-950/20 to-transparent pointer-events-none z-10">
                           <span
                             dir="ltr"
                             className="text-[11px] font-mono tabular-nums font-semibold px-2 py-0.5 rounded-md bg-zinc-950/75 text-white"
@@ -1284,7 +1310,7 @@ export default function TikTokProfileViewer({
                           ) : null}
                         </div>
 
-                        <div className="absolute inset-x-0 bottom-0 px-3 py-3 bg-gradient-to-t from-zinc-950/95 via-zinc-950/80 to-transparent flex flex-col gap-2 pointer-events-none text-start">
+                        <div className="absolute inset-x-0 bottom-0 px-3 py-3 bg-gradient-to-t from-zinc-950/95 via-zinc-950/80 to-transparent flex flex-col gap-2 pointer-events-none text-start z-10">
                           <p className="text-xs text-white/95 line-clamp-2 font-medium leading-snug">
                             {video.title || t('profile.watchVideo')}
                           </p>

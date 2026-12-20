@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import Breadcrumbs from '@/components/Breadcrumbs';
 import TikTokProfileViewer from '@/components/TikTokProfileViewer';
 import ProfileSeoSection from '@/components/ProfileSeoSection';
 import ProfileFaqBand from '@/components/ProfileFaqBand';
@@ -224,14 +223,6 @@ export default async function CreatorProfilePage({ params }: Props) {
           subtitleKey={heroSubtitle ? undefined : 'page.profile.heroSubtitleFallback'}
           titleVars={{ username: decodedUsername }}
           subtitleVars={{ username: decodedUsername }}
-          breadcrumbs={
-            <Breadcrumbs
-              items={[
-                { label: 'Creators', href: '/creators', translationKey: 'breadcrumb.creators' },
-                { label: `@${decodedUsername}` },
-              ]}
-            />
-          }
         />
 
         <ProfileSeoSection

@@ -15,7 +15,6 @@ import {
   Image as ImageIcon,
   Eraser,
 } from 'lucide-react';
-import Breadcrumbs from '@/components/Breadcrumbs';
 import TikTokProfileViewer from '@/components/TikTokProfileViewer';
 import CreatorToolsSection from '@/components/CreatorToolsSection';
 import AdSlot from '@/components/AdSlot';
@@ -133,9 +132,6 @@ export default function LocalizedToolView({
         subtitleKey={`page.${toolKey}.subtitle`}
         title={t(`page.${toolKey}.title`)}
         subtitle={t(`page.${toolKey}.subtitle`)}
-        breadcrumbs={
-          <Breadcrumbs items={[{ label: t(`page.${toolKey}.crumb`) }]} />
-        }
       >
         <div className="w-full flex flex-col">
           {/* Band 1: Key Features */}

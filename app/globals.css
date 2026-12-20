@@ -129,8 +129,8 @@ html[lang="ar"] body {
   background-repeat: no-repeat;
 }
 
-/* Uniform Main Header Sizing Matching Home Hero Height */
-.hero-header-uniform {
+/* Tall Home Hero Header Sizing */
+.hero-header-tall {
   margin-top: -4rem;
   padding-top: 7rem;
   padding-bottom: 4rem;
@@ -141,7 +141,7 @@ html[lang="ar"] body {
 }
 
 @media (min-width: 640px) {
-  .hero-header-uniform {
+  .hero-header-tall {
     padding-top: 9rem;
     padding-bottom: 6rem;
     min-height: 620px;
@@ -149,10 +149,37 @@ html[lang="ar"] body {
 }
 
 @media (min-width: 1024px) {
-  .hero-header-uniform {
+  .hero-header-tall {
     padding-top: 10rem;
     padding-bottom: 7rem;
     min-height: 640px;
+  }
+}
+
+/* Balanced Subpage Header Sizing */
+.hero-header-uniform {
+  margin-top: -4rem;
+  padding-top: 6rem;
+  padding-bottom: 3rem;
+  min-height: 340px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+@media (min-width: 640px) {
+  .hero-header-uniform {
+    padding-top: 7.25rem;
+    padding-bottom: 3.75rem;
+    min-height: 380px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-header-uniform {
+    padding-top: 7.75rem;
+    padding-bottom: 4.25rem;
+    min-height: 410px;
   }
 }
 
@@ -323,30 +350,32 @@ html[lang="ar"] body {
   background-color: var(--surface-sunken);
 }
 
-/* Profile Video Grid Card with #ff3d6c Border on Hover & Focus */
+/* Profile Video Grid Card with Crisp #ff3d6c Border on Hover & Focus */
 .video-grid-card {
+  position: relative;
   border: 2px solid var(--border-subtle);
   box-shadow: var(--shadow-card);
   transition:
     border-color var(--motion-fast) var(--ease-out),
-    box-shadow var(--motion-base) var(--ease-out);
+    box-shadow var(--motion-fast) var(--ease-out),
+    transform var(--motion-fast) var(--ease-out);
 }
 
 .video-grid-card[data-highlighted="true"] {
   border-color: #ff3d6c;
-  box-shadow: 0 0 0 3px rgba(255, 61, 108, 0.34);
+  box-shadow: 0 0 0 2px #ff3d6c, 0 8px 18px -6px rgba(15, 23, 42, 0.22);
 }
 
 .video-grid-card:focus-visible {
   border-color: #ff3d6c;
-  box-shadow: 0 0 0 3px rgba(255, 61, 108, 0.34);
+  box-shadow: 0 0 0 2px #ff3d6c, 0 8px 18px -6px rgba(15, 23, 42, 0.22);
   outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
 .video-grid-card:active {
   border-color: #ff3d6c;
-  box-shadow: 0 0 0 3px rgba(255, 61, 108, 0.28);
+  box-shadow: 0 0 0 2px #ff3d6c;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -388,7 +417,7 @@ html[lang="ar"] body {
 
   .video-grid-card:hover {
     border-color: #ff3d6c;
-    box-shadow: 0 0 0 3px rgba(255, 61, 108, 0.34), 0 10px 22px -6px rgba(255, 61, 108, 0.28);
+    box-shadow: 0 0 0 2px #ff3d6c, 0 10px 20px -6px rgba(15, 23, 42, 0.24);
   }
 }
 

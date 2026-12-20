@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Search, ChevronRight } from 'lucide-react';
-import Breadcrumbs from '@/components/Breadcrumbs';
+import SubpageHeader from '@/components/SubpageHeader';
 import { CREATORS, CATEGORIES } from '@/lib/creators-data';
 import { useI18n } from '@/lib/i18n/context';
 import { getLocalizedCreatorMeta } from '@/lib/i18n/creators-localized';
@@ -57,21 +57,24 @@ export default function CreatorsDirectoryView() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }}
       />
 
-      {/* Unified Gradient Header Band */}
-      <section className="w-full hero-studio-backdrop hero-header-uniform border-b border-[var(--border-subtle)]">
-        <div className="w-full max-w-[980px] mx-auto px-4 sm:px-6">
-          <Breadcrumbs items={[{ label: t('page.creators.title') }]} />
-
-          <div className="text-center max-w-2xl mx-auto mt-3">
-            <h1 className="text-[length:var(--h1-size)] font-bold text-[var(--ink-primary)] tracking-tight leading-tight">
-              {t('page.creators.title')}
-            </h1>
-            <p className="text-xs sm:text-sm text-[var(--ink-secondary)] mt-2 leading-relaxed">
-              {t('page.creators.subtitle')}
-            </p>
-          </div>
-        </div>
-      </section>
+      <SubpageHeader
+        title={t('page.creators.title')}
+        subtitle={t('page.creators.subtitle')}
+        primaryCta={{
+          label: t('page.about.ctaPrimary'),
+          href: '/',
+        }}
+        secondaryCta={{
+          label: t('nav.categories'),
+          href: '/categories',
+        }}
+        keywords={[
+          { label: t('niches.c1'), href: '/category/comedy' },
+          { label: t('niches.c2'), href: '/category/food-cooking' },
+          { label: t('niches.c3'), href: '/category/tech-ai' },
+          { label: t('niches.c6'), href: '/category/dance-music' },
+        ]}
+      />
 
       <div className="max-w-[980px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
         {/* Filter & Search Bar */}

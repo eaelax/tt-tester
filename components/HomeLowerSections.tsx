@@ -54,11 +54,11 @@ export default function HomeLowerSections() {
         </MotionFadeIn>
       </section>
 
-      {/* Band 2: Showcase Text & Rounded Image */}
+      {/* Band 2: Showcase Text & Compact Rounded Image */}
       <section className="w-full bg-[var(--surface-elevated)] border-b border-[var(--border-subtle)] py-12 sm:py-16">
         <MotionFadeIn inView className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <div className="lg:col-span-6 flex flex-col items-start text-start gap-5">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <div className="lg:col-span-7 flex flex-col items-start text-start gap-5">
               <div className="space-y-3">
                 <h2 className="text-2xl sm:text-3xl font-bold text-[var(--ink-primary)] tracking-tight leading-tight">
                   {t('showcase.title')}
@@ -106,13 +106,13 @@ export default function HomeLowerSections() {
               </div>
             </div>
 
-            <div className="lg:col-span-6">
-              <div className="rounded-2xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--surface-canvas)] shadow-[var(--shadow-workbench)]">
+            <div className="lg:col-span-5 flex justify-center lg:justify-end">
+              <div className="w-full max-w-[260px] sm:max-w-[275px] rounded-2xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--surface-canvas)] shadow-[var(--shadow-workbench)]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/tik-profiles-showcase.png"
                   alt={t('showcase.imageAlt')}
-                  className="w-full h-auto block rounded-2xl object-cover"
+                  className="w-full h-auto max-h-[420px] block rounded-2xl object-cover"
                 />
               </div>
             </div>

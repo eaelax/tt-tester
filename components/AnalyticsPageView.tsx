@@ -14,7 +14,7 @@ import {
   AlertCircle,
   Play,
 } from 'lucide-react';
-import Breadcrumbs from '@/components/Breadcrumbs';
+import SubpageHeader from '@/components/SubpageHeader';
 import AdSlot from '@/components/AdSlot';
 import { fetchProfileDirect, sanitizeUsername } from '@/lib/tiktok-client';
 import { useI18n } from '@/lib/i18n/context';
@@ -167,53 +167,55 @@ export default function AnalyticsPageView() {
 
   return (
     <main className="flex-1 w-full flex flex-col">
-      {/* Unified Gradient Header Band */}
-      <section className="w-full hero-studio-backdrop hero-header-uniform border-b border-[var(--border-subtle)]">
-        <div className="w-full max-w-[980px] mx-auto px-4 sm:px-6">
-          <Breadcrumbs items={[{ label: t('page.analytics.crumb') }]} />
-
-          <div className="text-center max-w-xl mx-auto mt-3 mb-5">
-            <h1 className="text-[length:var(--h1-size)] font-bold text-[var(--ink-primary)] tracking-tight leading-tight">
-              {t('page.analytics.title')}
-            </h1>
-            <p className="text-xs sm:text-sm text-[var(--ink-secondary)] mt-2 leading-relaxed">
-              {t('page.analytics.subtitle')}
-            </p>
+      <SubpageHeader
+        title={t('page.analytics.title')}
+        subtitle={t('page.analytics.subtitle')}
+        primaryCta={{
+          label: t('page.about.ctaPrimary'),
+          href: '/',
+        }}
+        secondaryCta={{
+          label: t('hero.ctaCreators'),
+          href: '/creators',
+        }}
+        keywords={[
+          { label: t('page.engageCalc.crumb'), href: '/tiktok-engagement-calculator' },
+          { label: t('page.moneyCalc.crumb'), href: '/tiktok-money-calculator' },
+          { label: t('nav.tool.viewer.label'), href: '/tiktok-profile-viewer' },
+          { label: t('nav.tool.video.label'), href: '/tiktok-video-downloader' },
+        ]}
+      >
+        <form onSubmit={(e) => void handleAnalyze(e)} className="max-w-lg mx-auto">
+          <div className="relative flex items-center">
+            <Search className="w-4 h-4 text-[var(--ink-muted)] absolute start-3.5 pointer-events-none" />
+            <input
+              type="text"
+              aria-label={t('search.label')}
+              placeholder={t('search.placeholder')}
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              disabled={loading}
+              className="w-full h-11 ps-10 pe-28 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-elevated)] text-[var(--ink-primary)] text-xs sm:text-sm font-medium focus:outline-none focus:border-[var(--accent-cyan)] focus:ring-2 focus:ring-[var(--accent-cyan)]/20 transition-colors disabled:opacity-60 shadow-xs"
+            />
+            <button
+              type="submit"
+              disabled={loading || !username.trim()}
+              className="absolute end-1.5 h-8 px-4 rounded-lg bg-[var(--accent-cyan)] hover:bg-[var(--accent-cyan-hover)] disabled:bg-[var(--state-disabled-bg)] disabled:text-[var(--state-disabled-ink)] disabled:cursor-not-allowed text-[var(--accent-contrast)] font-bold text-xs transition-colors cursor-pointer shadow-xs"
+            >
+              {loading ? t('search.searching') : t('search.btn')}
+            </button>
           </div>
-
-          {/* Search Input */}
-          <form onSubmit={(e) => void handleAnalyze(e)} className="max-w-lg mx-auto">
-            <div className="relative flex items-center">
-              <Search className="w-4 h-4 text-[var(--ink-muted)] absolute start-3.5 pointer-events-none" />
-              <input
-                type="text"
-                aria-label={t('search.label')}
-                placeholder={t('search.placeholder')}
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                disabled={loading}
-                className="w-full h-11 ps-10 pe-28 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-elevated)] text-[var(--ink-primary)] text-xs sm:text-sm font-medium focus:outline-none focus:border-[var(--accent-cyan)] focus:ring-2 focus:ring-[var(--accent-cyan)]/20 transition-colors disabled:opacity-60 shadow-xs"
-              />
-              <button
-                type="submit"
-                disabled={loading || !username.trim()}
-                className="absolute end-1.5 h-8 px-4 rounded-lg bg-[var(--accent-cyan)] hover:bg-[var(--accent-cyan-hover)] disabled:bg-[var(--state-disabled-bg)] disabled:text-[var(--state-disabled-ink)] disabled:cursor-not-allowed text-[var(--accent-contrast)] font-bold text-xs transition-colors cursor-pointer shadow-xs"
-              >
-                {loading ? t('search.searching') : t('search.btn')}
-              </button>
+          {error && (
+            <div
+              role="alert"
+              className="mt-2.5 p-2.5 rounded-lg bg-[var(--status-danger-bg)] border border-[var(--status-danger-border)] text-[var(--ink-primary)] text-xs font-semibold flex items-center gap-2"
+            >
+              <AlertCircle className="w-4 h-4 text-[var(--status-danger)] shrink-0" />
+              <span>{error}</span>
             </div>
-            {error && (
-              <div
-                role="alert"
-                className="mt-2.5 p-2.5 rounded-lg bg-[var(--status-danger-bg)] border border-[var(--status-danger-border)] text-[var(--ink-primary)] text-xs font-semibold flex items-center gap-2"
-              >
-                <AlertCircle className="w-4 h-4 text-[var(--status-danger)] shrink-0" />
-                <span>{error}</span>
-              </div>
-            )}
-          </form>
-        </div>
-      </section>
+          )}
+        </form>
+      </SubpageHeader>
 
       <div className="max-w-[980px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
         <AdSlot placement="header" />

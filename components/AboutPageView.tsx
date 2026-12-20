@@ -11,7 +11,7 @@ import {
   Music,
   ArrowRight,
 } from 'lucide-react';
-import Breadcrumbs from '@/components/Breadcrumbs';
+import SubpageHeader from '@/components/SubpageHeader';
 import { useI18n } from '@/lib/i18n/context';
 
 export default function AboutPageView() {
@@ -32,21 +32,24 @@ export default function AboutPageView() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
       />
 
-      {/* Unified Gradient Header Band */}
-      <section className="w-full hero-studio-backdrop hero-header-uniform border-b border-[var(--border-subtle)]">
-        <div className="w-full max-w-[980px] mx-auto px-4 sm:px-6">
-          <Breadcrumbs items={[{ label: t('page.about.crumb') }]} />
-
-          <div className="text-center max-w-2xl mx-auto mt-3">
-            <h1 className="text-[length:var(--h1-size)] font-bold text-[var(--ink-primary)] tracking-tight leading-tight">
-              {t('page.about.title')}
-            </h1>
-            <p className="text-xs sm:text-sm text-[var(--ink-secondary)] mt-2.5 leading-relaxed">
-              {t('page.about.subtitle')}
-            </p>
-          </div>
-        </div>
-      </section>
+      <SubpageHeader
+        title={t('page.about.title')}
+        subtitle={t('page.about.subtitle')}
+        primaryCta={{
+          label: t('page.about.ctaPrimary'),
+          href: '/',
+        }}
+        secondaryCta={{
+          label: t('hero.ctaHowItWorks'),
+          href: '/how-to-use-tiktok-profile-viewer',
+        }}
+        keywords={[
+          { label: t('nav.tool.video.label'), href: '/tiktok-video-downloader' },
+          { label: t('nav.tool.mp3.label'), href: '/tiktok-mp3-downloader' },
+          { label: t('nav.tool.viewer.label'), href: '/tiktok-profile-viewer' },
+          { label: t('nav.tool.story.label'), href: '/tiktok-story-downloader' },
+        ]}
+      />
 
       <div className="max-w-[980px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
         {/* Core Pillars */}

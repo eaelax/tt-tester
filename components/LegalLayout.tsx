@@ -2,10 +2,9 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ChevronRight } from 'lucide-react';
+import { ArrowRight, ChevronRight } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import Breadcrumbs from '@/components/Breadcrumbs';
 import { useI18n } from '@/lib/i18n/context';
 import { getLocalizedLegalReviewDate } from '@/lib/i18n/legal-registry';
 
@@ -64,6 +63,11 @@ export default function LegalLayout({
   const { lang, t, translateText, localizeHref } = useI18n();
   const resolvedDate = lastUpdated || getLocalizedLegalReviewDate(lang);
 
+  const secondaryLegalLink =
+    currentPath === '/content-removal-policy'
+      ? { label: t('legal.nav.privacy'), href: '/privacy-policy' }
+      : { label: t('legal.nav.removal'), href: '/content-removal-policy' };
+
   return (
     <div className="min-h-screen flex flex-col bg-[var(--surface-canvas)] text-[var(--ink-primary)]">
       <Navbar />
@@ -71,23 +75,12 @@ export default function LegalLayout({
       {/* Unified Blurred Gradient Header */}
       <div className="w-full hero-studio-backdrop hero-header-uniform border-b border-[var(--border-subtle)]">
         <div className="w-full max-w-6xl mx-auto px-4 sm:px-6">
-          <Breadcrumbs
-            items={[
-              {
-                label: 'Legal Center',
-                href: '/terms-of-service',
-                translationKey: 'breadcrumb.legalCenter',
-              },
-              { label: title },
-            ]}
-          />
-
-          <header className="mt-2">
+          <header>
             <h1 className="text-[length:var(--h1-size)] font-bold text-[var(--ink-primary)] tracking-tight leading-tight">
               {translateText(title)}
             </h1>
 
-            <p className="text-xs sm:text-sm text-[var(--ink-secondary)] mt-2 leading-relaxed max-w-2xl">
+            <p className="text-xs sm:text-sm text-[var(--ink-secondary)] mt-2.5 leading-relaxed max-w-2xl">
               {translateText(subtitle)}
             </p>
 
@@ -95,6 +88,24 @@ export default function LegalLayout({
               <span>{t('legal.effective')}</span>
               <span>•</span>
               <span>{t('legal.lastReviewed', { date: resolvedDate })}</span>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center gap-2.5">
+              <Link
+                href={localizeHref('/')}
+                className="min-h-[40px] px-4 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-[var(--accent-contrast)] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shadow-xs"
+              >
+                <span>{t('page.about.ctaPrimary')}</span>
+                <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
+              </Link>
+
+              <Link
+                href={localizeHref(secondaryLegalLink.href)}
+                className="min-h-[40px] px-4 rounded-xl bg-[var(--surface-elevated)] hover:bg-[var(--pastel-blue)] border border-[var(--border-strong)] hover:border-[var(--accent-cyan)] text-[var(--ink-primary)] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shadow-xs"
+              >
+                <span>{secondaryLegalLink.label}</span>
+                <ChevronRight className="w-3.5 h-3.5 text-[var(--accent-cyan-text)] rtl:rotate-180" />
+              </Link>
             </div>
           </header>
 

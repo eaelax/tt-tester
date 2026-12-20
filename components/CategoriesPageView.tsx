@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { Play, ChevronRight } from 'lucide-react';
-import Breadcrumbs from '@/components/Breadcrumbs';
+import SubpageHeader from '@/components/SubpageHeader';
 import { CATEGORIES } from '@/lib/creators-data';
 import { useI18n } from '@/lib/i18n/context';
 
@@ -37,21 +37,24 @@ export default function CategoriesPageView() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }}
       />
 
-      {/* Unified Gradient Header Band */}
-      <section className="w-full hero-studio-backdrop hero-header-uniform border-b border-[var(--border-subtle)]">
-        <div className="w-full max-w-[980px] mx-auto px-4 sm:px-6">
-          <Breadcrumbs items={[{ label: t('breadcrumb.categories') }]} />
-
-          <div className="text-center max-w-2xl mx-auto mt-3">
-            <h1 className="text-[length:var(--h1-size)] font-bold text-[var(--ink-primary)] tracking-tight leading-tight">
-              {t('page.categories.title')}
-            </h1>
-            <p className="text-xs sm:text-sm text-[var(--ink-secondary)] mt-2 leading-relaxed">
-              {t('page.categories.subtitle')}
-            </p>
-          </div>
-        </div>
-      </section>
+      <SubpageHeader
+        title={t('page.categories.title')}
+        subtitle={t('page.categories.subtitle')}
+        primaryCta={{
+          label: t('hero.ctaCreators'),
+          href: '/creators',
+        }}
+        secondaryCta={{
+          label: t('page.about.ctaPrimary'),
+          href: '/',
+        }}
+        keywords={[
+          { label: t('nav.tool.video.label'), href: '/tiktok-video-downloader' },
+          { label: t('nav.tool.mp3.label'), href: '/tiktok-mp3-downloader' },
+          { label: t('nav.tool.viewer.label'), href: '/tiktok-profile-viewer' },
+          { label: t('nav.tool.photo.label'), href: '/tiktok-photo-downloader' },
+        ]}
+      />
 
       <div className="max-w-[980px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
         {/* Categories Grid */}

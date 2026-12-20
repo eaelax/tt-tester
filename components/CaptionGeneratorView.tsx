@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Copy, Check, Sparkles, RefreshCw } from 'lucide-react';
-import Breadcrumbs from '@/components/Breadcrumbs';
+import SubpageHeader from '@/components/SubpageHeader';
 import AdSlot from '@/components/AdSlot';
 import { useI18n } from '@/lib/i18n/context';
 
@@ -52,21 +52,24 @@ export default function CaptionGeneratorView() {
 
   return (
     <main className="flex-1 w-full flex flex-col">
-      {/* Unified Gradient Header Band */}
-      <section className="w-full hero-studio-backdrop hero-header-uniform border-b border-[var(--border-subtle)]">
-        <div className="w-full max-w-[980px] mx-auto px-4 sm:px-6">
-          <Breadcrumbs items={[{ label: t('page.captionGen.crumb') }]} />
-
-          <div className="text-center max-w-2xl mx-auto mt-3">
-            <h1 className="text-[length:var(--h1-size)] font-bold text-[var(--ink-primary)] tracking-tight leading-tight">
-              {t('page.captionGen.title')}
-            </h1>
-            <p className="text-xs sm:text-sm text-[var(--ink-secondary)] mt-2 leading-relaxed">
-              {t('page.captionGen.subtitle')}
-            </p>
-          </div>
-        </div>
-      </section>
+      <SubpageHeader
+        title={t('page.captionGen.title')}
+        subtitle={t('page.captionGen.subtitle')}
+        primaryCta={{
+          label: t('page.about.ctaPrimary'),
+          href: '/',
+        }}
+        secondaryCta={{
+          label: t('page.analytics.crumb'),
+          href: '/tiktok-analytics',
+        }}
+        keywords={[
+          { label: t('page.engageCalc.crumb'), href: '/tiktok-engagement-calculator' },
+          { label: t('page.moneyCalc.crumb'), href: '/tiktok-money-calculator' },
+          { label: t('nav.tool.video.label'), href: '/tiktok-video-downloader' },
+          { label: t('nav.tool.mp3.label'), href: '/tiktok-mp3-downloader' },
+        ]}
+      />
 
       <div className="max-w-[980px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
         <AdSlot placement="header" />
