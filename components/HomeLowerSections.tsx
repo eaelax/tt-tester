@@ -54,10 +54,10 @@ export default function HomeLowerSections() {
         </MotionFadeIn>
       </section>
 
-      {/* Band 2: Showcase Text & Compact Rounded Image */}
+      {/* Band 2: Showcase Text & Full-Height Rounded Image */}
       <section className="w-full bg-[var(--surface-elevated)] border-b border-[var(--border-subtle)] py-12 sm:py-16">
         <MotionFadeIn inView className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
             <div className="lg:col-span-7 flex flex-col items-start text-start gap-5">
               <div className="space-y-3">
                 <h2 className="text-2xl sm:text-3xl font-bold text-[var(--ink-primary)] tracking-tight leading-tight">
@@ -70,7 +70,7 @@ export default function HomeLowerSections() {
 
               <div className="w-full divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
                 {SHOWCASE_POINTS.map((point, index) => (
-                  <div key={point} className="py-3.5 flex items-start gap-3.5">
+                  <div key={point} className="py-4 flex items-start gap-3.5">
                     <span className="text-xs font-mono font-bold text-[var(--accent-cyan-text)] bg-[var(--accent-cyan-soft)] border border-[var(--pastel-blue-border)] rounded-md px-2 py-0.5 tabular-nums shrink-0 mt-0.5">
                       0{index + 1}
                     </span>
@@ -106,13 +106,13 @@ export default function HomeLowerSections() {
               </div>
             </div>
 
-            <div className="lg:col-span-5 flex justify-center lg:justify-end">
-              <div className="w-full max-w-[260px] sm:max-w-[275px] rounded-2xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--surface-canvas)] shadow-[var(--shadow-workbench)]">
+            <div className="lg:col-span-5 relative flex justify-center lg:block">
+              <div className="w-full max-w-[340px] sm:max-w-[380px] lg:w-full lg:max-w-[360px] xl:max-w-[385px] lg:absolute lg:inset-y-0 lg:end-0 rounded-2xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--surface-canvas)] shadow-[var(--shadow-workbench)]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/tik-profiles-showcase.png"
                   alt={t('showcase.imageAlt')}
-                  className="w-full h-auto max-h-[420px] block rounded-2xl object-cover"
+                  className="w-full h-auto lg:h-full block rounded-2xl object-cover object-[50%_62%]"
                 />
               </div>
             </div>

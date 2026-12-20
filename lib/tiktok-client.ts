@@ -108,11 +108,14 @@ export type ParsedTikTokTarget =
 type JsonRecord = Record<string, unknown>;
 
 const MAX_CLIENT_BLOB_BYTES = 200 * 1024 * 1024;
+const PROFILE_CACHE_TTL_MS = 120_000;
 
 const profileCache = new Map<
   string,
   { data: TikTokProfileApiResponse; expiresAt: number }
 >();
+
+let pendingScrollUsername = '';
 
 function asObj(val: unknown): JsonRecord {
   return val && typeof val === 'object' ? (val as JsonRecord) : {};
@@ -131,6 +134,52 @@ function asNum(val: unknown, fallback = 0): number {
     if (Number.isFinite(parsed)) return parsed;
   }
   return fallback;
+}
+
+function storeProfileCache(
+  requestedKey: string,
+  payload: TikTokProfileApiResponse
+): void {
+  const expiresAt = Date.now() + PROFILE_CACHE_TTL_MS;
+  const cleanReq = requestedKey.replace(/^@+/, '').trim().toLowerCase();
+  if (cleanReq) {
+    profileCache.set(cleanReq, { data: payload, expiresAt });
+  }
+  const resolvedUniqueId = payload.data?.user?.unique_id
+    ?.replace(/^@+/, '')
+    .trim()
+    .toLowerCase();
+  if (resolvedUniqueId && resolvedUniqueId !== cleanReq) {
+    profileCache.set(resolvedUniqueId, { data: payload, expiresAt });
+  }
+}
+
+export function getCachedProfileSync(
+  username: string
+): TikTokProfileApiResponse | null {
+  const clean = sanitizeUsername(username);
+  if (!clean) return null;
+  const entry = profileCache.get(clean);
+  if (!entry) return null;
+  if (entry.expiresAt <= Date.now()) {
+    profileCache.delete(clean);
+    return null;
+  }
+  return entry.data;
+}
+
+export function markPendingResultsScroll(username: string): void {
+  pendingScrollUsername = sanitizeUsername(username);
+}
+
+export function consumePendingResultsScroll(username: string): boolean {
+  const clean = sanitizeUsername(username);
+  if (!clean || !pendingScrollUsername) return false;
+  if (pendingScrollUsername === clean) {
+    pendingScrollUsername = '';
+    return true;
+  }
+  return false;
 }
 
 export function normalizeMediaUrl(
@@ -422,17 +471,14 @@ export async function fetchProfileDirect(
     throw new Error('Please enter a valid TikTok username.');
   }
 
-  const cached = profileCache.get(clean);
-  if (cached && cached.expiresAt > Date.now()) {
-    return cached.data;
+  const cached = getCachedProfileSync(clean);
+  if (cached) {
+    return cached;
   }
 
   const directResult = await tryBrowserDirectProfileFetch(clean);
   if (directResult && directResult.code === 0 && directResult.data) {
-    profileCache.set(clean, {
-      data: directResult,
-      expiresAt: Date.now() + 120_000,
-    });
+    storeProfileCache(clean, directResult);
     return directResult;
   }
 
@@ -452,12 +498,9 @@ export async function fetchProfileDirect(
   if (
     serverJson.code === 0 &&
     serverJson.data &&
-    serverJson.data.videos.length > 0
+    (serverJson.data.videos.length > 0 || serverJson.data.user?.status === 'private')
   ) {
-    profileCache.set(clean, {
-      data: serverJson,
-      expiresAt: Date.now() + 120_000,
-    });
+    storeProfileCache(clean, serverJson);
   }
 
   return serverJson;

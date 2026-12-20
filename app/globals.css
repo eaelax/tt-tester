@@ -350,32 +350,31 @@ html[lang="ar"] body {
   background-color: var(--surface-sunken);
 }
 
-/* Profile Video Grid Card with Crisp #ff3d6c Border on Hover & Focus */
+/* Profile Video Grid Card: Color, Shade, and Shadow Feedback Only (No Zoom or Resize) */
 .video-grid-card {
   position: relative;
-  border: 2px solid var(--border-subtle);
+  border: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-card);
   transition:
     border-color var(--motion-fast) var(--ease-out),
-    box-shadow var(--motion-fast) var(--ease-out),
-    transform var(--motion-fast) var(--ease-out);
+    box-shadow var(--motion-base) var(--ease-out);
 }
 
 .video-grid-card[data-highlighted="true"] {
-  border-color: #ff3d6c;
-  box-shadow: 0 0 0 2px #ff3d6c, 0 8px 18px -6px rgba(15, 23, 42, 0.22);
+  border-color: var(--accent-primary);
+  box-shadow: 0 10px 22px -6px rgba(225, 29, 72, 0.28);
 }
 
 .video-grid-card:focus-visible {
-  border-color: #ff3d6c;
-  box-shadow: 0 0 0 2px #ff3d6c, 0 8px 18px -6px rgba(15, 23, 42, 0.22);
+  border-color: var(--focus-ring);
+  box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.28);
   outline: 2px solid var(--focus-ring);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
 .video-grid-card:active {
-  border-color: #ff3d6c;
-  box-shadow: 0 0 0 2px #ff3d6c;
+  border-color: rgba(225, 29, 72, 0.65);
+  box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.24);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -416,8 +415,10 @@ html[lang="ar"] body {
   }
 
   .video-grid-card:hover {
-    border-color: #ff3d6c;
-    box-shadow: 0 0 0 2px #ff3d6c, 0 10px 20px -6px rgba(15, 23, 42, 0.24);
+    border-color: rgba(225, 29, 72, 0.45);
+    box-shadow:
+      0 12px 24px -8px rgba(15, 23, 42, 0.3),
+      0 4px 10px -4px rgba(15, 23, 42, 0.16);
   }
 }
 

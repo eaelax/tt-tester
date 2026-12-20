@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import { AnimatePresence } from 'motion/react';
 import {
   Search,
@@ -34,8 +35,13 @@ import {
   resolvePostByUrlDirect,
   parseTikTokTarget,
   sanitizeUsername,
+  getCachedProfileSync,
+  markPendingResultsScroll,
+  consumePendingResultsScroll,
+  type TikTokProfileApiResponse,
 } from '@/lib/tiktok-client';
 import { useI18n } from '@/lib/i18n/context';
+import { stripLangPrefix } from '@/lib/i18n/types';
 
 export interface Author {
   unique_id: string;
@@ -111,6 +117,63 @@ function formatDuration(seconds?: number): string {
   return `${mins}:${secs.toString().padStart(2, '0')}`;
 }
 
+function buildProfileHydration(
+  result: TikTokProfileApiResponse | null,
+  fallbackUser: string
+): {
+  author: Author | null;
+  stats: ProfileStats | null;
+  videos: TikTokVideo[];
+  cursor: string | null;
+  hasMore: boolean;
+} {
+  if (!result || result.code !== 0 || !result.data) {
+    return {
+      author: null,
+      stats: null,
+      videos: [],
+      cursor: null,
+      hasMore: false,
+    };
+  }
+
+  const postVideos: TikTokVideo[] = result.data.videos || [];
+  const userObj = result.data.user;
+  const statsObj = result.data.stats;
+
+  const author: Author = {
+    unique_id: userObj?.unique_id || fallbackUser,
+    nickname: userObj?.nickname || fallbackUser,
+    avatar: userObj?.avatar || '',
+    secUid: userObj?.secUid || '',
+    signature: userObj?.signature || '',
+    verified: Boolean(userObj?.verified),
+    status: userObj?.status || 'active',
+  };
+
+  const stats: ProfileStats = {
+    followerCount: statsObj?.followerCount ?? null,
+    followingCount: statsObj?.followingCount ?? null,
+    heartCount: statsObj?.heartCount ?? null,
+    videoCount: statsObj?.videoCount ?? postVideos.length,
+  };
+
+  if (stats.heartCount === null && postVideos.length > 0) {
+    stats.heartCount = postVideos.reduce(
+      (acc, v) => acc + (Number(v.digg_count) || 0),
+      0
+    );
+  }
+
+  return {
+    author,
+    stats,
+    videos: postVideos,
+    cursor: result.data.cursor || null,
+    hasMore: Boolean(result.data.hasMore && result.data.cursor),
+  };
+}
+
 interface TikTokProfileViewerProps {
   initialUsername?: string;
   autoSearch?: boolean;
@@ -142,18 +205,59 @@ export default function TikTokProfileViewer({
 }: TikTokProfileViewerProps) {
   void _breadcrumbs;
   const { t, translateText, localizeHref } = useI18n();
+  const router = useRouter();
+  const pathname = usePathname() || '/';
+
+  const [initialHydration] = useState(() => {
+    if (!autoSearch || !initialUsername) {
+      return {
+        author: null as Author | null,
+        stats: null as ProfileStats | null,
+        videos: [] as TikTokVideo[],
+        cursor: null as string | null,
+        hasMore: false,
+        hydratedKey: '',
+      };
+    }
+    const cleanInit = sanitizeUsername(initialUsername);
+    const cached = getCachedProfileSync(cleanInit);
+    const parsed = buildProfileHydration(cached, cleanInit);
+    return {
+      ...parsed,
+      hydratedKey: parsed.author ? cleanInit : '',
+    };
+  });
 
   const [usernameInput, setUsernameInput] = useState(initialUsername);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(() => {
+    if (!initialHydration.author) return null;
+    if (initialHydration.author.status === 'private') {
+      return t('search.errorPrivate', {
+        username: initialHydration.author.unique_id,
+      });
+    }
+    if (initialHydration.videos.length === 0) {
+      return t('search.errorNoVideos', {
+        username: initialHydration.author.unique_id,
+      });
+    }
+    return null;
+  });
   const [canRetry, setCanRetry] = useState(false);
 
-  const [authorProfile, setAuthorProfile] = useState<Author | null>(null);
-  const [profileStats, setProfileStats] = useState<ProfileStats | null>(null);
-  const [videos, setVideos] = useState<TikTokVideo[]>([]);
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
-  const [hasMore, setHasMore] = useState(false);
+  const [authorProfile, setAuthorProfile] = useState<Author | null>(
+    initialHydration.author
+  );
+  const [profileStats, setProfileStats] = useState<ProfileStats | null>(
+    initialHydration.stats
+  );
+  const [videos, setVideos] = useState<TikTokVideo[]>(initialHydration.videos);
+  const [nextCursor, setNextCursor] = useState<string | null>(
+    initialHydration.cursor
+  );
+  const [hasMore, setHasMore] = useState(initialHydration.hasMore);
 
   const [selectedVideo, setSelectedVideo] = useState<TikTokVideo | null>(null);
   const [activePlayUrl, setActivePlayUrl] = useState<string>('');
@@ -185,6 +289,7 @@ export default function TikTokProfileViewer({
   const activeCardKeyRef = useRef<string>('');
   const lastDownloadedKeyRef = useRef<string>('');
   const videoCardRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const lastAutoSearchedRef = useRef<string>(initialHydration.hydratedKey);
   const hasActiveResult = Boolean(authorProfile || videos.length > 0 || loading);
 
   const resolvedTitle = titleKey
@@ -429,7 +534,11 @@ export default function TikTokProfileViewer({
         // Direct single video, photo slideshow, or short URL lookup
         if (parsedTarget.kind === 'post') {
           const resolved = await resolvePostByUrlDirect(parsedTarget.url);
-          if (!resolved || resolved.rateLimited || (!resolved.play && !resolved.images?.length && !resolved.music)) {
+          if (
+            !resolved ||
+            resolved.rateLimited ||
+            (!resolved.play && !resolved.images?.length && !resolved.music)
+          ) {
             setErrorMsg(
               resolved?.rateLimited
                 ? t('search.rateLimited')
@@ -450,7 +559,8 @@ export default function TikTokProfileViewer({
             id: postId,
             video_id: postId,
             title: resolved.title || t('modal.defaultVideoTitle'),
-            cover: resolved.cover || resolved.origin_cover || resolved.images?.[0] || '',
+            cover:
+              resolved.cover || resolved.origin_cover || resolved.images?.[0] || '',
             origin_cover: resolved.origin_cover || resolved.cover || '',
             play: resolved.play,
             wmplay: resolved.wmplay,
@@ -506,46 +616,54 @@ export default function TikTokProfileViewer({
           return;
         }
 
-        const postVideos: TikTokVideo[] = result.data.videos || [];
-        const userObj = result.data.user;
-        const statsObj = result.data.stats;
-
-        const authorInfo: Author = {
-          unique_id: userObj?.unique_id || targetUser,
-          nickname: userObj?.nickname || targetUser,
-          avatar: userObj?.avatar || '',
-          secUid: userObj?.secUid || '',
-          signature: userObj?.signature || '',
-          verified: Boolean(userObj?.verified),
-          status: userObj?.status || 'active',
-        };
-
-        const stats: ProfileStats = {
-          followerCount: statsObj?.followerCount ?? null,
-          followingCount: statsObj?.followingCount ?? null,
-          heartCount: statsObj?.heartCount ?? null,
-          videoCount: statsObj?.videoCount ?? postVideos.length,
-        };
-
-        if (stats.heartCount === null && postVideos.length > 0) {
-          stats.heartCount = postVideos.reduce(
-            (acc, v) => acc + (Number(v.digg_count) || 0),
-            0
-          );
+        const hydrated = buildProfileHydration(result, targetUser);
+        if (!hydrated.author) {
+          setErrorMsg(t('search.errorNotFound', { username: targetUser }));
+          setCanRetry(false);
+          setAuthorProfile(null);
+          setProfileStats(null);
+          setVideos([]);
+          return;
         }
 
-        setAuthorProfile(authorInfo);
-        setProfileStats(stats);
-        setVideos(postVideos);
-        setNextCursor(result.data.cursor || null);
-        setHasMore(Boolean(result.data.hasMore && result.data.cursor));
+        const resolvedHandle = hydrated.author.unique_id
+          .replace(/^@+/, '')
+          .trim()
+          .toLowerCase();
+        const targetProfileRoute = `/profile/${encodeURIComponent(
+          resolvedHandle || targetUser
+        )}`;
 
-        if (authorInfo.status === 'private') {
+        let currentCleanPath = stripLangPrefix(pathname);
+        try {
+          currentCleanPath = decodeURIComponent(currentCleanPath);
+        } catch {
+          // Keep raw stripped path if decoding fails
+        }
+        const expectedDecodedRoute = `/profile/${resolvedHandle || targetUser}`;
+        const isAlreadyOnProfileRoute =
+          currentCleanPath.toLowerCase() === expectedDecodedRoute.toLowerCase();
+
+        setAuthorProfile(hydrated.author);
+        setProfileStats(hydrated.stats);
+        setVideos(hydrated.videos);
+        setNextCursor(hydrated.cursor);
+        setHasMore(hydrated.hasMore);
+
+        if (hydrated.author.status === 'private') {
           setErrorMsg(t('search.errorPrivate', { username: targetUser }));
           setCanRetry(false);
-        } else if (postVideos.length === 0) {
+        } else if (hydrated.videos.length === 0) {
           setErrorMsg(t('search.errorNoVideos', { username: targetUser }));
           setCanRetry(true);
+        }
+
+        if (!isAlreadyOnProfileRoute) {
+          if (shouldScroll) {
+            markPendingResultsScroll(resolvedHandle || targetUser);
+          }
+          router.push(localizeHref(targetProfileRoute));
+          return;
         }
 
         if (shouldScroll) {
@@ -563,7 +681,7 @@ export default function TikTokProfileViewer({
         setLoading(false);
       }
     },
-    [usernameInput, scrollToResults, openModal, t]
+    [usernameInput, scrollToResults, openModal, t, pathname, router, localizeHref]
   );
 
   useEffect(() => {
@@ -582,16 +700,26 @@ export default function TikTokProfileViewer({
     };
   }, [handleSearch]);
 
-  const searchedRef = useRef(false);
   useEffect(() => {
-    if (autoSearch && initialUsername && !searchedRef.current) {
-      searchedRef.current = true;
-      const timer = setTimeout(() => {
-        void handleSearch(initialUsername, false);
-      }, 0);
-      return () => clearTimeout(timer);
+    if (!autoSearch || !initialUsername) return;
+    const cleanInit = sanitizeUsername(initialUsername);
+    if (!cleanInit) return;
+
+    if (lastAutoSearchedRef.current === cleanInit) {
+      if (consumePendingResultsScroll(cleanInit)) {
+        scrollToResults();
+      }
+      return;
     }
-  }, [autoSearch, initialUsername, handleSearch]);
+
+    lastAutoSearchedRef.current = cleanInit;
+    const shouldScroll = consumePendingResultsScroll(cleanInit);
+    const timer = setTimeout(() => {
+      setUsernameInput(initialUsername);
+      void handleSearch(initialUsername, shouldScroll);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [autoSearch, initialUsername, handleSearch, scrollToResults]);
 
   const handleShowMoreVideos = async () => {
     if (!authorProfile?.unique_id || !nextCursor || loadingMore) return;
@@ -1245,7 +1373,7 @@ export default function TikTokProfileViewer({
                             referrerPolicy="no-referrer"
                             loading="lazy"
                             data-step="0"
-                            className="w-full h-full object-cover bg-zinc-950 pointer-events-none transition-transform duration-200 ease-out group-hover:scale-[1.03]"
+                            className="w-full h-full object-cover bg-zinc-950 pointer-events-none"
                             onError={(e) => {
                               const target = e.currentTarget as HTMLImageElement;
                               const step = target.getAttribute('data-step') || '0';
@@ -1265,18 +1393,8 @@ export default function TikTokProfileViewer({
                           />
                         ) : null}
 
-                        {/* Crisp Pink Inner Border Overlay on Hover/Focus/Highlight */}
-                        <div
-                          aria-hidden="true"
-                          className={`pointer-events-none absolute inset-0 rounded-[10px] border-2 border-[#ff3d6c] transition-opacity duration-150 z-20 ${
-                            isHighlighted
-                              ? 'opacity-100'
-                              : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'
-                          }`}
-                        />
-
-                        <div className="absolute inset-0 flex items-center justify-center bg-zinc-950/10 group-hover:bg-zinc-950/25 transition-colors duration-200 pointer-events-none z-10">
-                          <div className="w-11 h-11 rounded-full bg-zinc-950/65 backdrop-blur-xs border border-white/45 text-white flex items-center justify-center transition-colors duration-150 group-hover:bg-[#ff3d6c] group-hover:border-[#ff3d6c] group-focus-visible:bg-[#ff3d6c] group-focus-visible:border-[#ff3d6c]">
+                        <div className="absolute inset-0 flex items-center justify-center bg-zinc-950/10 group-hover:bg-zinc-950/30 transition-colors duration-200 pointer-events-none z-10">
+                          <div className="w-11 h-11 rounded-full bg-zinc-950/65 backdrop-blur-xs border border-white/45 text-white flex items-center justify-center transition-colors duration-150 group-hover:bg-[var(--accent-primary)] group-hover:border-[var(--accent-primary)] group-focus-visible:bg-[var(--accent-primary)] group-focus-visible:border-[var(--accent-primary)]">
                             {slideCount > 0 ? (
                               <ImageIcon className="w-4 h-4" />
                             ) : (
@@ -1502,7 +1620,7 @@ export default function TikTokProfileViewer({
                         type="button"
                         onClick={handleCustomPlayClick}
                         aria-label={t('modal.playVideo')}
-                        className="absolute inset-0 m-auto z-20 w-14 h-14 rounded-full bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white border-2 border-white/90 shadow-[var(--shadow-workbench)] flex items-center justify-center transition-transform duration-150 hover:scale-105 active:scale-95 cursor-pointer"
+                        className="absolute inset-0 m-auto z-20 w-14 h-14 rounded-full bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white border-2 border-white/90 shadow-[var(--shadow-workbench)] flex items-center justify-center transition-colors duration-150 cursor-pointer"
                       >
                         <Play className="w-6 h-6 fill-white text-white translate-x-0.5" />
                       </button>
