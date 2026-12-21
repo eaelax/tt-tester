@@ -7,13 +7,17 @@ import {
   getLanguageInfo,
   isSupportedLanguage,
 } from '@/lib/i18n/types';
+import { DEFAULT_OG_IMAGE_PATH } from '@/lib/seo/metadata';
 import { getBaseUrl } from '@/lib/seo/sitemap';
 import { getServerSettings } from '@/lib/server-settings';
 import CustomHeadScripts from '@/components/CustomHeadScripts';
 import './globals.css';
 
+const baseUrl = getBaseUrl();
+const defaultOgImageUrl = `${baseUrl}${DEFAULT_OG_IMAGE_PATH}`;
+
 export const metadata: Metadata = {
-  metadataBase: new URL(getBaseUrl()),
+  metadataBase: new URL(baseUrl),
   title: 'Tik Profiles Viewer - Free TikTok Profile Viewer & HD Downloader',
   description:
     'View any TikTok profile anonymously, watch videos, and download watermark-free HD videos and MP3 audio for free on TikProfilesViewer.com.',
@@ -22,15 +26,22 @@ export const metadata: Metadata = {
     title: 'Tik Profiles Viewer - Free TikTok Profile Viewer & HD Downloader',
     description:
       'View any TikTok profile anonymously, watch videos, and download watermark-free HD videos and MP3 audio for free on TikProfilesViewer.com.',
-    url: 'https://tikprofilesviewer.com',
+    url: baseUrl,
     siteName: 'Tik Profiles Viewer',
     type: 'website',
+    images: [
+      {
+        url: defaultOgImageUrl,
+        alt: 'Tik Profiles Viewer',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Tik Profiles Viewer - Free TikTok Profile Viewer & HD Downloader',
     description:
       'View any TikTok profile anonymously, watch videos, and download watermark-free HD videos and MP3 audio for free on TikProfilesViewer.com.',
+    images: [defaultOgImageUrl],
   },
   icons: {
     icon: '/logo.svg',

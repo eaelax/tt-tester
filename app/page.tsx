@@ -4,16 +4,39 @@ import Footer from '@/components/Footer';
 import TikTokProfileViewer from '@/components/TikTokProfileViewer';
 import HomeLowerSections from '@/components/HomeLowerSections';
 import { UI_DICTIONARIES } from '@/lib/i18n/dictionaries-ui';
-import { SUPPORTED_LANGUAGES, localizeHref } from '@/lib/i18n/types';
-import { buildAlternates, getRequestLanguage } from '@/lib/seo/metadata';
+import {
+  LanguageCode,
+  SUPPORTED_LANGUAGES,
+  localizeHref,
+} from '@/lib/i18n/types';
+import {
+  buildAlternates,
+  getDefaultOgImages,
+  getRequestLanguage,
+  truncateDescription,
+} from '@/lib/seo/metadata';
 import { getBaseUrl } from '@/lib/seo/sitemap';
+
+const HOME_SEO_TITLES: Record<LanguageCode, string> = {
+  en: 'Tik Profiles Viewer - Free TikTok Viewer & HD Downloader',
+  ar: 'عارض حسابات تيك توك - تصفح سري وتنزيل فيديو HD مجاناً',
+  fr: 'Tik Profiles Viewer - Visionneuse TikTok & Vidéos HD Gratuites',
+  es: 'Tik Profiles Viewer - Visor TikTok Gratis y Descargador HD',
+  de: 'Tik Profiles Viewer - Anonymer TikTok Viewer & HD Downloader',
+  ru: 'Tik Profiles Viewer - Просмотр TikTok и скачивание HD видео',
+  zh: 'Tik Profiles Viewer - 免费 TikTok 主页查看与无水印高清下载',
+  pt: 'Tik Profiles Viewer - Visualizador TikTok Grátis e Vídeos HD',
+  he: 'צפייה בפרופילי טיקטוק - צפייה אנונימית והורדת HD בחינם',
+  hi: 'Tik Profiles Viewer - मुफ्त TikTok व्यूअर और HD डाउनलोडर',
+};
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getRequestLanguage();
   const dict = UI_DICTIONARIES[lang] || UI_DICTIONARIES.en;
-  const pageTitle = `${dict['brand.name']} - ${dict['hero.homeTitle']}`;
-  const pageDesc = dict['hero.homeSubtitle'];
+  const pageTitle = HOME_SEO_TITLES[lang] || HOME_SEO_TITLES.en;
+  const pageDesc = truncateDescription(dict['hero.homeSubtitle']);
   const alternates = buildAlternates('/', lang);
+  const ogImages = getDefaultOgImages(dict['brand.name']);
 
   return {
     title: pageTitle,
@@ -28,11 +51,13 @@ export async function generateMetadata(): Promise<Metadata> {
         (item) => item.code
       ),
       type: 'website',
+      images: ogImages,
     },
     twitter: {
       card: 'summary_large_image',
       title: pageTitle,
       description: pageDesc,
+      images: ogImages.map((img) => img.url),
     },
     alternates,
   };

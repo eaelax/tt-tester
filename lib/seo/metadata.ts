@@ -15,6 +15,13 @@ import { getBaseUrl } from '@/lib/seo/sitemap';
 
 export { interpolateTemplate, type TemplateVars };
 
+export const DEFAULT_OG_IMAGE_PATH = '/tik-profiles-showcase.png';
+
+interface OgImageEntry {
+  url: string;
+  alt?: string;
+}
+
 interface BuildLocalizedMetadataOptions {
   path: string;
   titleKey?: string;
@@ -25,8 +32,61 @@ interface BuildLocalizedMetadataOptions {
   rawDescription?: string;
   vars?: TemplateVars;
   type?: 'website' | 'article' | 'profile';
-  images?: { url: string; alt?: string }[];
+  images?: OgImageEntry[];
   appendBrand?: boolean;
+  robots?: Metadata['robots'];
+}
+
+export function truncateDescription(text: string, maxLength = 160): string {
+  const normalized = text.replace(/\s+/g, ' ').trim();
+  if (normalized.length <= maxLength) {
+    return normalized;
+  }
+
+  const sliceLimit = Math.max(20, maxLength - 1);
+  const sliced = normalized.slice(0, sliceLimit);
+  const lastSpace = sliced.lastIndexOf(' ');
+  const cutoff =
+    lastSpace > Math.floor(sliceLimit * 0.6) ? sliced.slice(0, lastSpace) : sliced;
+
+  return `${cutoff.replace(/[,.;:!?-]+$/, '').trim()}…`;
+}
+
+export function resolveRasterOgImageUrl(candidate?: string): string {
+  const baseUrl = getBaseUrl();
+  const fallbackUrl = `${baseUrl}${DEFAULT_OG_IMAGE_PATH}`;
+
+  if (!candidate) {
+    return fallbackUrl;
+  }
+
+  const trimmed = candidate.trim();
+  if (
+    !trimmed ||
+    trimmed.startsWith('/api/avatar') ||
+    trimmed.toLowerCase().endsWith('.svg')
+  ) {
+    return fallbackUrl;
+  }
+
+  if (trimmed.startsWith('https://') || trimmed.startsWith('http://')) {
+    return trimmed;
+  }
+
+  if (trimmed.startsWith('/')) {
+    return `${baseUrl}${trimmed}`;
+  }
+
+  return fallbackUrl;
+}
+
+export function getDefaultOgImages(alt?: string): OgImageEntry[] {
+  return [
+    {
+      url: `${getBaseUrl()}${DEFAULT_OG_IMAGE_PATH}`,
+      alt: alt || 'Tik Profiles Viewer',
+    },
+  ];
 }
 
 export async function getRequestLanguage(): Promise<LanguageCode> {
@@ -69,6 +129,7 @@ export async function buildLocalizedMetadata({
   type = 'website',
   images,
   appendBrand = true,
+  robots,
 }: BuildLocalizedMetadataOptions): Promise<Metadata> {
   const lang = await getRequestLanguage();
   const uiDict = UI_DICTIONARIES[lang] || UI_DICTIONARIES.en;
@@ -91,12 +152,21 @@ export async function buildLocalizedMetadata({
     fallbackDescription ??
     uiDict['hero.homeSubtitle'];
 
-  const pageDesc = interpolateTemplate(descTemplate, vars);
+  const pageDesc = truncateDescription(interpolateTemplate(descTemplate, vars));
   const alternates = buildAlternates(path, lang);
+
+  const resolvedImages =
+    images && images.length > 0
+      ? images.map((img) => ({
+          url: resolveRasterOgImageUrl(img.url),
+          alt: img.alt || uiDict['brand.name'],
+        }))
+      : getDefaultOgImages(uiDict['brand.name']);
 
   return {
     title: pageTitle,
     description: pageDesc,
+    ...(robots ? { robots } : {}),
     openGraph: {
       title: pageTitle,
       description: pageDesc,
@@ -107,12 +177,13 @@ export async function buildLocalizedMetadata({
         (item) => item.code
       ),
       type,
-      ...(images && images.length > 0 ? { images } : {}),
+      images: resolvedImages,
     },
     twitter: {
       card: 'summary_large_image',
       title: pageTitle,
       description: pageDesc,
+      images: resolvedImages.map((img) => img.url),
     },
     alternates,
   };

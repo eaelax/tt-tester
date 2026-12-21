@@ -13,6 +13,8 @@ import {
   buildAlternates,
   getRequestLanguage,
   interpolateTemplate,
+  resolveRasterOgImageUrl,
+  truncateDescription,
 } from '@/lib/seo/metadata';
 import { getBaseUrl } from '@/lib/seo/sitemap';
 
@@ -60,7 +62,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       )
     : '';
 
-  const description = creator
+  const combinedDesc = creator
     ? localizedMeta?.bio
       ? `${knownDesc} ${localizedMeta.bio}`
       : knownDesc
@@ -70,8 +72,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         { username: decodedUsername }
       );
 
+  const description = truncateDescription(combinedDesc, 160);
   const routePath = `/profile/${encodeURIComponent(decodedUsername)}`;
   const alternates = buildAlternates(routePath, lang);
+  const ogImageUrl = resolveRasterOgImageUrl(creator?.avatar);
+  const ogImageAlt = creator ? creator.displayName : `@${decodedUsername}`;
 
   return {
     title,
@@ -86,14 +91,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       alternateLocale: SUPPORTED_LANGUAGES.filter((item) => item.code !== lang).map(
         (item) => item.code
       ),
-      images: creator?.avatar
-        ? [{ url: creator.avatar, alt: creator.displayName }]
-        : undefined,
+      images: [{ url: ogImageUrl, alt: ogImageAlt }],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
+      images: [ogImageUrl],
     },
     alternates,
   };
@@ -111,6 +115,7 @@ export default async function CreatorProfilePage({ params }: Props) {
   const baseUrl = getBaseUrl();
   const routePath = `/profile/${encodeURIComponent(decodedUsername)}`;
   const canonicalUrl = `${baseUrl}${localizeHref(routePath, lang)}`;
+  const personImageUrl = resolveRasterOgImageUrl(creator?.avatar);
 
   const localizedDescription = creator
     ? interpolateTemplate(
@@ -156,6 +161,7 @@ export default async function CreatorProfilePage({ params }: Props) {
       alternateName: `@${decodedUsername}`,
       identifier: decodedUsername,
       url: canonicalUrl,
+      image: personImageUrl,
       description: localizedMeta?.bio || localizedDescription,
       ...(localizedMeta?.country
         ? {
