@@ -1,3 +1,4 @@
+// components/CategoriesPageView.tsx
 'use client';
 
 import Link from 'next/link';
@@ -26,21 +27,8 @@ interface CategoriesPageViewProps {
 export default function CategoriesPageView({ baseUrl }: CategoriesPageViewProps) {
   const { t, localizeHref } = useI18n();
 
-  const collectionSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'CollectionPage',
-    name: t('page.categories.title'),
-    description: t('page.categories.subtitle'),
-    url: `https://tikprofilesviewer.com${localizeHref('/categories')}`,
-  };
-
   return (
     <main className="flex-1 w-full flex flex-col">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }}
-      />
-
       <SubpageHeader
         title={t('page.categories.title')}
         subtitle={t('page.categories.subtitle')}

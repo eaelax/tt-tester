@@ -1,3 +1,4 @@
+// components/CreatorsDirectoryView.tsx
 'use client';
 
 import { useState } from 'react';
@@ -45,22 +46,8 @@ export default function CreatorsDirectoryView({ baseUrl }: CreatorsDirectoryView
     return matchesCategory && matchesSearch;
   });
 
-  const collectionSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'CollectionPage',
-    name: t('page.creators.title'),
-    description: t('page.creators.subtitle'),
-    inLanguage: lang,
-    url: `https://tikprofilesviewer.com${localizeHref('/creators')}`,
-  };
-
   return (
     <main className="flex-1 w-full flex flex-col">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }}
-      />
-
       <SubpageHeader
         title={t('page.creators.title')}
         subtitle={t('page.creators.subtitle')}

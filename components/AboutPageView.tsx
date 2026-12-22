@@ -1,3 +1,4 @@
+// components/AboutPageView.tsx
 'use client';
 
 import Link from 'next/link';
@@ -21,21 +22,8 @@ interface AboutPageViewProps {
 export default function AboutPageView({ baseUrl }: AboutPageViewProps) {
   const { t, localizeHref } = useI18n();
 
-  const articleSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'AboutPage',
-    name: t('page.about.title'),
-    description: t('page.about.subtitle'),
-    url: `https://tikprofilesviewer.com${localizeHref('/about-us')}`,
-  };
-
   return (
     <main className="flex-1 w-full flex flex-col">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
-      />
-
       <SubpageHeader
         title={t('page.about.title')}
         subtitle={t('page.about.subtitle')}

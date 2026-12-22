@@ -1,8 +1,10 @@
+// app/tiktok-caption-generator/page.tsx
 import type { Metadata } from 'next';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import CaptionGeneratorView from '@/components/CaptionGeneratorView';
 import { buildLocalizedMetadata } from '@/lib/seo/metadata';
+import { getBaseUrl } from '@/lib/seo/sitemap';
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildLocalizedMetadata({
@@ -19,7 +21,7 @@ export default function CaptionGeneratorPage() {
   return (
     <div className="min-h-screen flex flex-col bg-[var(--surface-canvas)] text-[var(--ink-primary)]">
       <Navbar />
-      <CaptionGeneratorView />
+      <CaptionGeneratorView baseUrl={getBaseUrl()} />
       <Footer />
     </div>
   );

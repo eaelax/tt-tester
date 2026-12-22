@@ -1,3 +1,4 @@
+// components/LegalPageRenderer.tsx
 import Link from 'next/link';
 import LegalLayout from '@/components/LegalLayout';
 import {
@@ -11,6 +12,7 @@ import type {
   LegalPageSlug,
 } from '@/lib/i18n/legal-types';
 import { localizeHref, type LanguageCode } from '@/lib/i18n/types';
+import { getBaseUrl } from '@/lib/seo/sitemap';
 
 function renderInlineRun(
   run: LegalInlineRun,
@@ -183,6 +185,7 @@ export default function LegalPageRenderer({
       summary={doc.summary}
       lastUpdated={reviewDate}
       currentPath={`/${slug}`}
+      baseUrl={getBaseUrl()}
     >
       {doc.sections.map((section, idx) => (
         <section key={idx} className="space-y-3">

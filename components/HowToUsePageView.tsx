@@ -1,3 +1,4 @@
+// components/HowToUsePageView.tsx
 'use client';
 
 import Link from 'next/link';
@@ -21,52 +22,8 @@ interface HowToUsePageViewProps {
 export default function HowToUsePageView({ baseUrl }: HowToUsePageViewProps) {
   const { t, localizeHref } = useI18n();
 
-  const howToSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'HowTo',
-    name: t('page.howto.title'),
-    description: t('page.howto.subtitle'),
-    step: [
-      {
-        '@type': 'HowToStep',
-        name: t('page.howto.s1Title'),
-        text: t('page.howto.s1Desc'),
-        url: `https://tikprofilesviewer.com${localizeHref('/how-to-use-tiktok-profile-viewer')}#step-1`,
-      },
-      {
-        '@type': 'HowToStep',
-        name: t('page.howto.s2Title'),
-        text: t('page.howto.s2Desc'),
-        url: `https://tikprofilesviewer.com${localizeHref('/how-to-use-tiktok-profile-viewer')}#step-2`,
-      },
-      {
-        '@type': 'HowToStep',
-        name: t('page.howto.s3Title'),
-        text: t('page.howto.s3Desc'),
-        url: `https://tikprofilesviewer.com${localizeHref('/how-to-use-tiktok-profile-viewer')}#step-3`,
-      },
-      {
-        '@type': 'HowToStep',
-        name: t('page.howto.s4Title'),
-        text: t('page.howto.s4Desc'),
-        url: `https://tikprofilesviewer.com${localizeHref('/how-to-use-tiktok-profile-viewer')}#step-4`,
-      },
-      {
-        '@type': 'HowToStep',
-        name: t('page.howto.s5Title'),
-        text: t('page.howto.s5Desc'),
-        url: `https://tikprofilesviewer.com${localizeHref('/how-to-use-tiktok-profile-viewer')}#step-5`,
-      },
-    ],
-  };
-
   return (
     <main className="flex-1 w-full flex flex-col">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }}
-      />
-
       <SubpageHeader
         title={t('page.howto.title')}
         subtitle={t('page.howto.subtitle')}

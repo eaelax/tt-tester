@@ -1,3 +1,4 @@
+// components/LocalizedToolView.tsx
 'use client';
 
 import {
@@ -104,29 +105,10 @@ export default function LocalizedToolView({
   showAdSlot = false,
   baseUrl,
 }: LocalizedToolViewProps) {
-  const { lang, t } = useI18n();
-
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    inLanguage: lang,
-    mainEntity: faqs.map((faq) => ({
-      '@type': 'Question',
-      name: t(faq.qKey),
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: t(faq.aKey),
-      },
-    })),
-  };
+  const { t } = useI18n();
 
   return (
     <main className="flex-1 w-full flex flex-col">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
-
       <TikTokProfileViewer
         initialUsername=""
         autoSearch={false}

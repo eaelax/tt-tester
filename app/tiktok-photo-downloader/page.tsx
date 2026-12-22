@@ -1,8 +1,11 @@
+// app/tiktok-photo-downloader/page.tsx
 import type { Metadata } from 'next';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import LocalizedToolView from '@/components/LocalizedToolView';
-import { buildLocalizedMetadata } from '@/lib/seo/metadata';
+import { PAGE_DICTIONARIES } from '@/lib/i18n/dictionaries-pages';
+import { buildLocalizedMetadata, getRequestLanguage } from '@/lib/seo/metadata';
+import { getBaseUrl } from '@/lib/seo/sitemap';
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildLocalizedMetadata({
@@ -15,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default function PhotoDownloaderPage() {
+export default async function PhotoDownloaderPage() {
   const features = [
     {
       titleKey: 'page.photoDl.f1Title',
@@ -47,10 +50,38 @@ export default function PhotoDownloaderPage() {
     { qKey: 'page.photoDl.q2', aKey: 'page.photoDl.a2' },
   ];
 
+  const lang = await getRequestLanguage();
+  const pageDict = PAGE_DICTIONARIES[lang] || PAGE_DICTIONARIES.en;
+  const baseUrl = getBaseUrl();
+
+  const faqSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    inLanguage: lang,
+    mainEntity: faqs.map((faq) => ({
+      '@type': 'Question',
+      name: pageDict[faq.qKey] || PAGE_DICTIONARIES.en[faq.qKey],
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: pageDict[faq.aKey] || PAGE_DICTIONARIES.en[faq.aKey],
+      },
+    })),
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-[var(--surface-canvas)] text-[var(--ink-primary)]">
       <Navbar />
-      <LocalizedToolView toolKey="photoDl" features={features} faqs={faqs} showAdSlot />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+      />
+      <LocalizedToolView
+        toolKey="photoDl"
+        features={features}
+        faqs={faqs}
+        showAdSlot
+        baseUrl={baseUrl}
+      />
       <Footer />
     </div>
   );
