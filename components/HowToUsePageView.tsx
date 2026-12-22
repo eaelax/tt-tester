@@ -14,7 +14,11 @@ import SubpageHeader from '@/components/SubpageHeader';
 import HowToUseSteps from '@/components/HowToUseSteps';
 import { useI18n } from '@/lib/i18n/context';
 
-export default function HowToUsePageView() {
+interface HowToUsePageViewProps {
+  baseUrl?: string;
+}
+
+export default function HowToUsePageView({ baseUrl }: HowToUsePageViewProps) {
   const { t, localizeHref } = useI18n();
 
   const howToSchema = {
@@ -66,6 +70,13 @@ export default function HowToUsePageView() {
       <SubpageHeader
         title={t('page.howto.title')}
         subtitle={t('page.howto.subtitle')}
+        baseUrl={baseUrl}
+        breadcrumbs={[
+          {
+            label: t('page.howto.crumb'),
+            translationKey: 'page.howto.crumb',
+          },
+        ]}
         primaryCta={{
           label: t('page.howto.ctaPrimary'),
           href: '/',

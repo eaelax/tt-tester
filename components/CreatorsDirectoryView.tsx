@@ -21,7 +21,11 @@ const CATEGORY_TRANSLATION_MAP: Record<string, string> = {
   'pets-animals': 'niches.c10',
 };
 
-export default function CreatorsDirectoryView() {
+interface CreatorsDirectoryViewProps {
+  baseUrl?: string;
+}
+
+export default function CreatorsDirectoryView({ baseUrl }: CreatorsDirectoryViewProps) {
   const { lang, t, localizeHref } = useI18n();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -60,6 +64,13 @@ export default function CreatorsDirectoryView() {
       <SubpageHeader
         title={t('page.creators.title')}
         subtitle={t('page.creators.subtitle')}
+        baseUrl={baseUrl}
+        breadcrumbs={[
+          {
+            label: t('breadcrumb.topCreators'),
+            translationKey: 'breadcrumb.topCreators',
+          },
+        ]}
         primaryCta={{
           label: t('page.about.ctaPrimary'),
           href: '/',

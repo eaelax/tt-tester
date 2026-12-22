@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 import TikTokProfileViewer from '@/components/TikTokProfileViewer';
+import Breadcrumbs from '@/components/Breadcrumbs';
 import {
   CategoryData,
   CreatorData,
@@ -39,6 +40,22 @@ export default function CategoryDetailView({
         heroVariant="workbench"
         title={localizedCategoryName}
         subtitle={localizedSubtitle}
+        breadcrumbs={
+          <Breadcrumbs
+            items={[
+              {
+                label: 'Categories',
+                href: '/categories',
+                translationKey: 'breadcrumb.categories',
+              },
+              {
+                label: localizedCategoryName,
+              },
+            ]}
+            align="center"
+            includeSchema={false}
+          />
+        }
       >
         <div className="w-full flex flex-col">
           {/* Band 1: Featured Creators in this Niche */}

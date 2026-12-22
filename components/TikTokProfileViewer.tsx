@@ -200,10 +200,9 @@ export default function TikTokProfileViewer({
   subtitleVars,
   heroVariant = 'default',
   heroSize = 'default',
-  breadcrumbs: _breadcrumbs,
+  breadcrumbs,
   children,
 }: TikTokProfileViewerProps) {
-  void _breadcrumbs;
   const { t, translateText, localizeHref } = useI18n();
   const router = useRouter();
   const pathname = usePathname() || '/';
@@ -1053,6 +1052,7 @@ export default function TikTokProfileViewer({
           className={`w-full hero-studio-backdrop ${heroHeightClass} border-b border-[var(--border-subtle)]`}
         >
           <MotionFadeIn className="w-full max-w-6xl mx-auto px-4 sm:px-6 flex flex-col items-center text-center">
+            {breadcrumbs}
             {resolvedTitle && (
               <h1 className="text-[length:var(--h1-size)] font-bold tracking-tight text-[var(--ink-primary)] leading-[1.2] max-w-3xl">
                 {resolvedTitle}
@@ -1120,6 +1120,7 @@ export default function TikTokProfileViewer({
         </section>
       ) : (
         <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-4 flex flex-col items-center text-center">
+          {breadcrumbs}
           {(resolvedTitle || resolvedSubtitle) && (
             <div className="text-center max-w-2xl mx-auto mb-6">
               {resolvedTitle && (

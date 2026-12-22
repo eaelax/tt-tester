@@ -12,10 +12,19 @@ export interface BreadcrumbItem {
 
 interface BreadcrumbsProps {
   items: BreadcrumbItem[];
+  baseUrl?: string;
+  align?: 'start' | 'center';
+  includeSchema?: boolean;
 }
 
-export default function Breadcrumbs({ items }: BreadcrumbsProps) {
+export default function Breadcrumbs({
+  items,
+  baseUrl = 'https://tikprofilesviewer.com',
+  align = 'start',
+  includeSchema = true,
+}: BreadcrumbsProps) {
   const { t, translateText, localizeHref } = useI18n();
+  const normalizedBaseUrl = baseUrl.replace(/\/+$/, '');
 
   const resolveLabel = (item: BreadcrumbItem): string => {
     if (item.translationKey) {
@@ -29,14 +38,14 @@ export default function Breadcrumbs({ items }: BreadcrumbsProps) {
       '@type': 'ListItem',
       position: 1,
       name: t('breadcrumb.home'),
-      item: `https://tikprofilesviewer.com${localizeHref('/')}`,
+      item: `${normalizedBaseUrl}${localizeHref('/')}`,
     },
     ...items.map((item, idx) => ({
       '@type': 'ListItem',
       position: idx + 2,
       name: resolveLabel(item),
       ...(item.href
-        ? { item: `https://tikprofilesviewer.com${localizeHref(item.href)}` }
+        ? { item: `${normalizedBaseUrl}${localizeHref(item.href)}` }
         : {}),
     })),
   ];
@@ -49,11 +58,17 @@ export default function Breadcrumbs({ items }: BreadcrumbsProps) {
 
   return (
     <nav aria-label="Breadcrumb" className="w-full mb-4">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-      />
-      <ol className="flex items-center flex-wrap gap-1.5 text-xs text-[var(--ink-muted)] font-medium">
+      {includeSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+        />
+      )}
+      <ol
+        className={`flex items-center flex-wrap gap-1.5 text-xs text-[var(--ink-muted)] font-medium ${
+          align === 'center' ? 'justify-center' : 'justify-start'
+        }`}
+      >
         <li className="inline-flex items-center">
           <Link
             href={localizeHref('/')}

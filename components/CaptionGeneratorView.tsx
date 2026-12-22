@@ -17,7 +17,11 @@ const PRESET_TAGS: Record<string, string[]> = {
   Dance: ['#dancetrend', '#dance', '#choreography', '#music', '#trendingdance'],
 };
 
-export default function CaptionGeneratorView() {
+interface CaptionGeneratorViewProps {
+  baseUrl?: string;
+}
+
+export default function CaptionGeneratorView({ baseUrl }: CaptionGeneratorViewProps) {
   const { t } = useI18n();
   const [topic, setTopic] = useState('');
   const [niche, setNiche] = useState<(typeof NICHES)[number]>('Viral');
@@ -55,6 +59,13 @@ export default function CaptionGeneratorView() {
       <SubpageHeader
         title={t('page.captionGen.title')}
         subtitle={t('page.captionGen.subtitle')}
+        baseUrl={baseUrl}
+        breadcrumbs={[
+          {
+            label: t('page.captionGen.crumb'),
+            translationKey: 'page.captionGen.crumb',
+          },
+        ]}
         primaryCta={{
           label: t('page.about.ctaPrimary'),
           href: '/',

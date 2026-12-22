@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Check, ChevronRight } from 'lucide-react';
+import Breadcrumbs, { type BreadcrumbItem } from '@/components/Breadcrumbs';
 import { useI18n } from '@/lib/i18n/context';
 
 export interface SubpageCta {
@@ -18,6 +19,8 @@ export interface SubpageKeywordLink {
 interface SubpageHeaderProps {
   title: string;
   subtitle: string;
+  breadcrumbs?: BreadcrumbItem[];
+  baseUrl?: string;
   primaryCta?: SubpageCta;
   secondaryCta?: SubpageCta;
   keywords?: SubpageKeywordLink[];
@@ -28,6 +31,8 @@ interface SubpageHeaderProps {
 export default function SubpageHeader({
   title,
   subtitle,
+  breadcrumbs,
+  baseUrl,
   primaryCta,
   secondaryCta,
   keywords,
@@ -59,6 +64,10 @@ export default function SubpageHeader({
   return (
     <section className="w-full hero-studio-backdrop hero-header-uniform border-b border-[var(--border-subtle)]">
       <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 flex flex-col items-center text-center">
+        {breadcrumbs && breadcrumbs.length > 0 && (
+          <Breadcrumbs items={breadcrumbs} baseUrl={baseUrl} align="center" />
+        )}
+
         <h1 className="text-[length:var(--h1-size)] font-bold text-[var(--ink-primary)] tracking-tight leading-[1.2] max-w-3xl">
           {title}
         </h1>

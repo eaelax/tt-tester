@@ -14,7 +14,11 @@ import {
 import SubpageHeader from '@/components/SubpageHeader';
 import { useI18n } from '@/lib/i18n/context';
 
-export default function AboutPageView() {
+interface AboutPageViewProps {
+  baseUrl?: string;
+}
+
+export default function AboutPageView({ baseUrl }: AboutPageViewProps) {
   const { t, localizeHref } = useI18n();
 
   const articleSchema = {
@@ -35,6 +39,13 @@ export default function AboutPageView() {
       <SubpageHeader
         title={t('page.about.title')}
         subtitle={t('page.about.subtitle')}
+        baseUrl={baseUrl}
+        breadcrumbs={[
+          {
+            label: t('page.about.crumb'),
+            translationKey: 'page.about.crumb',
+          },
+        ]}
         primaryCta={{
           label: t('page.about.ctaPrimary'),
           href: '/',

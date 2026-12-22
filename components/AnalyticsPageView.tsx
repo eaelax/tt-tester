@@ -56,7 +56,11 @@ function formatNum(num: number | null | undefined): string {
   return num.toString();
 }
 
-export default function AnalyticsPageView() {
+interface AnalyticsPageViewProps {
+  baseUrl?: string;
+}
+
+export default function AnalyticsPageView({ baseUrl }: AnalyticsPageViewProps) {
   const { t } = useI18n();
   const [username, setUsername] = useState('');
   const [loading, setLoading] = useState(false);
@@ -170,6 +174,13 @@ export default function AnalyticsPageView() {
       <SubpageHeader
         title={t('page.analytics.title')}
         subtitle={t('page.analytics.subtitle')}
+        baseUrl={baseUrl}
+        breadcrumbs={[
+          {
+            label: t('page.analytics.crumb'),
+            translationKey: 'page.analytics.crumb',
+          },
+        ]}
         primaryCta={{
           label: t('page.about.ctaPrimary'),
           href: '/',

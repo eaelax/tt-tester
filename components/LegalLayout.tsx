@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import Breadcrumbs from '@/components/Breadcrumbs';
 import { useI18n } from '@/lib/i18n/context';
 import { getLocalizedLegalReviewDate } from '@/lib/i18n/legal-registry';
 
@@ -49,6 +50,7 @@ interface LegalLayoutProps {
   lastUpdated?: string;
   summary: string;
   currentPath: string;
+  baseUrl?: string;
   children: React.ReactNode;
 }
 
@@ -58,6 +60,7 @@ export default function LegalLayout({
   lastUpdated,
   summary,
   currentPath,
+  baseUrl,
   children,
 }: LegalLayoutProps) {
   const { lang, t, translateText, localizeHref } = useI18n();
@@ -76,6 +79,14 @@ export default function LegalLayout({
       <div className="w-full hero-studio-backdrop hero-header-uniform border-b border-[var(--border-subtle)]">
         <div className="w-full max-w-6xl mx-auto px-4 sm:px-6">
           <header>
+            <Breadcrumbs
+              items={[
+                { label: 'Legal Center', translationKey: 'breadcrumb.legalCenter' },
+                { label: translateText(title) },
+              ]}
+              baseUrl={baseUrl}
+            />
+
             <h1 className="text-[length:var(--h1-size)] font-bold text-[var(--ink-primary)] tracking-tight leading-tight">
               {translateText(title)}
             </h1>

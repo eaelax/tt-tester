@@ -18,6 +18,7 @@ import {
 import TikTokProfileViewer from '@/components/TikTokProfileViewer';
 import CreatorToolsSection from '@/components/CreatorToolsSection';
 import AdSlot from '@/components/AdSlot';
+import Breadcrumbs from '@/components/Breadcrumbs';
 import { useI18n } from '@/lib/i18n/context';
 
 export type ToolKey =
@@ -62,6 +63,7 @@ interface LocalizedToolViewProps {
   features: readonly ToolFeatureItem[];
   faqs: readonly ToolFaqItem[];
   showAdSlot?: boolean;
+  baseUrl?: string;
 }
 
 function renderFeatureIcon(iconName: ToolIconName) {
@@ -100,6 +102,7 @@ export default function LocalizedToolView({
   features,
   faqs,
   showAdSlot = false,
+  baseUrl,
 }: LocalizedToolViewProps) {
   const { lang, t } = useI18n();
 
@@ -132,6 +135,18 @@ export default function LocalizedToolView({
         subtitleKey={`page.${toolKey}.subtitle`}
         title={t(`page.${toolKey}.title`)}
         subtitle={t(`page.${toolKey}.subtitle`)}
+        breadcrumbs={
+          <Breadcrumbs
+            items={[
+              {
+                label: t(`page.${toolKey}.crumb`),
+                translationKey: `page.${toolKey}.crumb`,
+              },
+            ]}
+            baseUrl={baseUrl}
+            align="center"
+          />
+        }
       >
         <div className="w-full flex flex-col">
           {/* Band 1: Key Features */}

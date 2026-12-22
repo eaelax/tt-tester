@@ -14,7 +14,13 @@ import SubpageHeader from '@/components/SubpageHeader';
 import AdSlot from '@/components/AdSlot';
 import { useI18n } from '@/lib/i18n/context';
 
-export default function EngagementCalculatorView() {
+interface EngagementCalculatorViewProps {
+  baseUrl?: string;
+}
+
+export default function EngagementCalculatorView({
+  baseUrl,
+}: EngagementCalculatorViewProps) {
   const { t } = useI18n();
   const [likes, setLikes] = useState<number>(4500);
   const [comments, setComments] = useState<number>(320);
@@ -76,6 +82,13 @@ export default function EngagementCalculatorView() {
       <SubpageHeader
         title={t('page.engageCalc.title')}
         subtitle={t('page.engageCalc.subtitle')}
+        baseUrl={baseUrl}
+        breadcrumbs={[
+          {
+            label: t('page.engageCalc.crumb'),
+            translationKey: 'page.engageCalc.crumb',
+          },
+        ]}
         primaryCta={{
           label: t('page.about.ctaPrimary'),
           href: '/',

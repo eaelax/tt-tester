@@ -19,7 +19,11 @@ const CATEGORY_NAMES_MAP: Record<string, { nameKey: string; descKey: string }> =
   'pets-animals': { nameKey: 'niches.c10', descKey: 'niches.c10Desc' },
 };
 
-export default function CategoriesPageView() {
+interface CategoriesPageViewProps {
+  baseUrl?: string;
+}
+
+export default function CategoriesPageView({ baseUrl }: CategoriesPageViewProps) {
   const { t, localizeHref } = useI18n();
 
   const collectionSchema = {
@@ -40,6 +44,13 @@ export default function CategoriesPageView() {
       <SubpageHeader
         title={t('page.categories.title')}
         subtitle={t('page.categories.subtitle')}
+        baseUrl={baseUrl}
+        breadcrumbs={[
+          {
+            label: t('breadcrumb.categories'),
+            translationKey: 'breadcrumb.categories',
+          },
+        ]}
         primaryCta={{
           label: t('hero.ctaCreators'),
           href: '/creators',

@@ -14,7 +14,11 @@ import SubpageHeader from '@/components/SubpageHeader';
 import AdSlot from '@/components/AdSlot';
 import { useI18n } from '@/lib/i18n/context';
 
-export default function MoneyCalculatorView() {
+interface MoneyCalculatorViewProps {
+  baseUrl?: string;
+}
+
+export default function MoneyCalculatorView({ baseUrl }: MoneyCalculatorViewProps) {
   const { t } = useI18n();
   const [followers, setFollowers] = useState<number>(50000);
   const [avgViews, setAvgViews] = useState<number>(25000);
@@ -49,6 +53,13 @@ export default function MoneyCalculatorView() {
       <SubpageHeader
         title={t('page.moneyCalc.title')}
         subtitle={t('page.moneyCalc.subtitle')}
+        baseUrl={baseUrl}
+        breadcrumbs={[
+          {
+            label: t('page.moneyCalc.crumb'),
+            translationKey: 'page.moneyCalc.crumb',
+          },
+        ]}
         primaryCta={{
           label: t('page.about.ctaPrimary'),
           href: '/',
